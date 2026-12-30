@@ -1,0 +1,178 @@
+// Page wiring. All data stays in this browser (localStorage key below).
+import {
+  FIELDS, parseCSV, guessMapping, mappingComplete, detectDateOrder, importRows, mergeById, recordCalibration,
+  nextDue, statusOf, summarize, daysBetween, todayISO, toCSV, toICS, parseInterval,
+} from './calib.js';
+
+const KEY = 'jl-calibration-v1';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LABEL = { overdue: 'Overdue', due30: 'Due in 30 days', due60: 'Due in 31-60 days', due90: 'Due in 61-90 days', ok: 'OK', unknown: 'No date' };
+const FIELD_LABEL = { id: 'ID / tag *', description: 'Description', location: 'Location', last: 'Last calibration date *', interval: 'Interval *', unit: 'Interval unit', owner: 'Owner' };
+
+let list = load();
+let filter = 'all';
+let pending = null; // rows waiting for mapping
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { say('Could not save in this browser. Export a CSV to keep your data.'); }
+}
+function say(msg) { $('#status-msg').textContent = msg; }
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------- import ----------
+function startImport(text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) { say('Nothing to import: we need a header row and at least one instrument.'); return; }
+  pending = rows;
+  const map = guessMapping(rows[0]);
+  const box = $('#mapping-fields');
+  box.innerHTML = FIELDS.map((f) => `<label>${FIELD_LABEL[f]}<select data-field="${f}">
+    <option value="-1">(none)</option>${rows[0].map((h, i) => `<option value="${i}"${map[f] === i ? ' selected' : ''}>${esc(h || `Column ${i + 1}`)}</option>`).join('')}
+  </select></label>`).join('');
+  const order = detectDateOrder(rows.slice(1).map((r) => (map.last >= 0 ? r[map.last] : '')));
+  $('#date-order').value = order === 'dmy' ? 'dmy' : 'mdy';
+  $('#date-order-note').textContent = order === 'ambiguous'
+    ? 'Your dates could be month/day or day/month. Pick the right one.'
+    : order === 'iso' ? 'Dates look like YYYY-MM-DD.' : `Dates look like ${order === 'dmy' ? 'DD/MM/YYYY' : 'MM/DD/YYYY'}.`;
+  $('#date-order-row').classList.toggle('attention', order === 'ambiguous');
+  $('#mapping').hidden = false;
+  $('#mapping-intro').textContent = mappingComplete(map)
+    ? `Found ${rows.length - 1} rows. Check the columns, then import.`
+    : `Found ${rows.length - 1} rows. Some columns did not match: pick them below.`;
+  $('#mapping').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function finishImport() {
+  const map = {};
+  document.querySelectorAll('#mapping-fields select').forEach((s) => { map[s.dataset.field] = +s.value; });
+  if (!mappingComplete(map)) { $('#import-errors').innerHTML = '<li>Pick the ID, last calibration date and interval columns.</li>'; return; }
+  const { items, errors } = importRows(pending, map, { dateOrder: $('#date-order').value, unitHint: $('#unit-hint').value });
+  list = mergeById(list, items);
+  save(); render();
+  $('#import-errors').innerHTML = errors.slice(0, 20).map((e) => `<li>Row ${e.line}: ${esc(e.reason)}</li>`).join('')
+    + (errors.length > 20 ? `<li>and ${errors.length - 20} more</li>` : '');
+  if (!errors.length) $('#mapping').hidden = true;
+  pending = errors.length ? pending : null;
+  say(`Imported ${items.length} instruments${errors.length ? `, ${errors.length} rows need a look` : ''}.`);
+}
+
+// ---------- table ----------
+function render() {
+  const today = todayISO();
+  const s = summarize(list, today);
+  document.querySelectorAll('[data-filter]').forEach((b) => {
+    const f = b.dataset.filter;
+    b.querySelector('.n').textContent = f === 'all' ? s.total : s[f];
+    b.setAttribute('aria-pressed', String(f === filter));
+  });
+  const q = $('#search').value.trim().toLowerCase();
+  const rows = list
+    .map((i) => ({ i, due: nextDue(i), st: statusOf(i, today) }))
+    .filter((r) => filter === 'all' || r.st === filter)
+    .filter((r) => !q || [r.i.id, r.i.description, r.i.location, r.i.owner].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.i.id.localeCompare(b.i.id));
+  $('#empty').hidden = list.length > 0;
+  $('#table-wrap').hidden = list.length === 0;
+  $('#rows').innerHTML = rows.map(({ i, due, st }) => {
+    const left = due ? daysBetween(today, due) : null;
+    const leftTxt = left === null ? '' : left < 0 ? `${-left} days late` : left === 0 ? 'today' : `${left} days`;
+    return `<tr class="st-${st}">
+      <th scope="row">${esc(i.id)}</th><td>${esc(i.description)}</td><td>${esc(i.location)}</td><td>${esc(i.owner)}</td>
+      <td>${esc(i.last || '')}</td><td>${i.interval ? `${i.interval} ${i.unit}` : ''}</td>
+      <td>${esc(due || '')}</td><td>${leftTxt}</td><td><span class="badge">${LABEL[st]}</span></td>
+      <td class="actions"><button type="button" data-act="cal" data-id="${esc(i.id)}">Record calibration</button>
+      <button type="button" data-act="edit" data-id="${esc(i.id)}">Edit</button>
+      <button type="button" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.id)}">Delete</button></td></tr>`;
+  }).join('');
+  $('#shown').textContent = `${rows.length} of ${list.length} shown`;
+}
+
+// ---------- edit / record ----------
+let editing = null;
+function openEdit(id) {
+  editing = id;
+  const i = list.find((x) => x.id === id) || { id: '', description: '', location: '', owner: '', last: todayISO(), interval: 12, unit: 'months' };
+  const f = $('#edit-form');
+  for (const k of ['id', 'description', 'location', 'owner', 'last', 'interval', 'unit']) f.elements[k].value = i[k] ?? '';
+  $('#edit-title').textContent = id ? `Edit ${id}` : 'Add instrument';
+  $('#edit-dialog').showModal();
+}
+function saveEdit(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  const id = f.id.value.trim();
+  const iv = parseInterval(f.interval.value, f.unit.value);
+  if (!id || !iv) { $('#edit-error').textContent = 'ID and a positive interval are required.'; return; }
+  if (id !== editing && list.some((x) => x.id === id)) { $('#edit-error').textContent = 'That ID is already in the list.'; return; }
+  const old = list.find((x) => x.id === editing) || { history: [] };
+  const item = { ...old, id, description: f.description.value.trim(), location: f.location.value.trim(), owner: f.owner.value.trim(),
+    last: f.last.value || null, interval: iv.n, unit: iv.unit };
+  if (item.last && !(item.history || []).includes(item.last)) item.history = [...(item.history || []), item.last].sort();
+  list = editing ? list.map((x) => (x.id === editing ? item : x)) : [...list, item];
+  save(); render(); $('#edit-dialog').close(); $('#edit-error').textContent = '';
+  say(`Saved ${id}.`);
+}
+let calId = null;
+function openCal(id) {
+  calId = id;
+  $('#cal-title').textContent = `Record calibration: ${id}`;
+  $('#cal-date').value = todayISO();
+  $('#cal-dialog').showModal();
+}
+function saveCal(e) {
+  e.preventDefault();
+  const d = $('#cal-date').value;
+  if (!d) return;
+  list = list.map((x) => (x.id === calId ? recordCalibration(x, d) : x));
+  save(); render(); $('#cal-dialog').close();
+  const i = list.find((x) => x.id === calId);
+  say(`${calId} calibrated on ${d}. Next due ${nextDue(i) || 'not set'}.`);
+}
+
+// ---------- events ----------
+$('#file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (/\.xlsx?$/i.test(file.name)) { say('This is an Excel file. In Excel use File > Save As > CSV, or copy the cells and paste them in the box.'); return; }
+  startImport(await file.text());
+  e.target.value = '';
+});
+$('#paste-go').addEventListener('click', () => startImport($('#paste').value));
+$('#sample').addEventListener('click', async () => {
+  const r = await fetch('calibration-log-template.csv');
+  startImport(await r.text());
+});
+$('#import-go').addEventListener('click', finishImport);
+$('#import-cancel').addEventListener('click', () => { $('#mapping').hidden = true; pending = null; });
+$('#add').addEventListener('click', () => openEdit(null));
+$('#edit-form').addEventListener('submit', saveEdit);
+$('#edit-cancel').addEventListener('click', () => $('#edit-dialog').close());
+$('#cal-form').addEventListener('submit', saveCal);
+$('#cal-cancel').addEventListener('click', () => $('#cal-dialog').close());
+$('#search').addEventListener('input', render);
+document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
+$('#rows').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const id = b.dataset.id;
+  if (b.dataset.act === 'cal') openCal(id);
+  if (b.dataset.act === 'edit') openEdit(id);
+  if (b.dataset.act === 'del' && confirm(`Delete ${id}?`)) { list = list.filter((x) => x.id !== id); save(); render(); say(`Deleted ${id}.`); }
+});
+$('#export-csv').addEventListener('click', () => download(`calibration-log-${todayISO()}.csv`, toCSV(list, todayISO()), 'text/csv;charset=utf-8'));
+$('#export-ics').addEventListener('click', () => download('calibration-due-dates.ics', toICS(list), 'text/calendar;charset=utf-8'));
+$('#clear').addEventListener('click', () => {
+  if (confirm('Remove every instrument from this browser? Export a CSV first if you want a copy.')) { list = []; save(); render(); say('List cleared.'); }
+});
+window.addEventListener('storage', (e) => { if (e.key === KEY) { list = load(); render(); } });
+render();

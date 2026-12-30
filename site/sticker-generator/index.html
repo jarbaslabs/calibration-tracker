@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Calibration Sticker &amp; Label Generator (printable) | Jarbas Labs</title>
+<meta name="description" content="Make printable calibration stickers and labels free: instrument ID, calibration date, due date computed from the interval, calibrated by. 2x1 in, 70x38 mm sheets and round dots. Batch from CSV. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/sticker-generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free calibration sticker and label generator (printable)">
+<meta property="og:description" content="Calibration status labels with the due date worked out for you. Print at real size from your browser. Batch from CSV.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/sticker-generator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="sticker.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calibration Sticker Generator by Jarbas Labs",
+      "url": "https://jarbaslabs.dev/calibration/sticker-generator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "description": "Free printable calibration stickers and status labels: instrument ID, calibration date, computed due date, calibrated by. Common label sizes, color by status, batch from CSV. No signup.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What should a calibration sticker say?", "acceptedAnswer": { "@type": "Answer", "text": "At least the instrument ID, the date it was calibrated, the date the next calibration is due, and who calibrated it. Add a note for limits such as 'use 0-100 mm only'." } },
+        { "@type": "Question", "name": "Which label paper should I buy?", "acceptedAnswer": { "@type": "Answer", "text": "Any sheet of 2 x 1 inch labels or a 2 x 1 in label printer roll, 70 x 38 mm labels (A4, 3 across, 7 down) or 1 inch round dots. Polyester or laminated labels last longer on tools that get handled or cleaned." } },
+        { "@type": "Question", "name": "How do I print the labels at the right size?", "acceptedAnswer": { "@type": "Answer", "text": "Press Print, choose your label printer or a sheet of labels, set the scale to 100% (or 'Actual size'), and turn off 'Fit to page'. Print one test page on plain paper and hold it against the label sheet first." } },
+        { "@type": "Question", "name": "What do the colors mean?", "acceptedAnswer": { "@type": "Answer", "text": "On 'auto by status': green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is overdue or marked Do not use or Out of service." } },
+        { "@type": "Question", "name": "Is my data sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The labels are made in your browser. Nothing is uploaded and there is no account." } },
+        { "@type": "Question", "name": "Is a calibration label required by ISO 9001?", "acceptedAnswer": { "@type": "Answer", "text": "ISO 9001 clause 7.1.5 asks that measuring equipment be identified so its calibration status can be seen. A label is the most common way to do that; a tag, an etched ID linked to a register, or a color code can also work." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the generator</a>
+<header class="top no-print">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration tracker</a></p>
+    <h1>Calibration sticker generator</h1>
+    <p class="lead">Free printable calibration stickers and status labels. Type the instrument ID and the calibration date: the due date is worked out from the interval. Print at real size from your browser. No signup, nothing uploaded.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="gen-h" class="card no-print">
+    <h2 id="gen-h" class="sr">Make your labels</h2>
+    <div class="gen-grid">
+      <form id="form" class="fields" novalidate>
+        <fieldset class="mode">
+          <legend>Labels from</legend>
+          <label class="inline"><input type="radio" name="mode" value="single" checked> One instrument</label>
+          <label class="inline"><input type="radio" name="mode" value="batch"> A list (CSV)</label>
+        </fieldset>
+
+        <div id="single">
+          <label>Instrument ID <input name="id" value="CAL-001" autocomplete="off"></label>
+          <div class="row2">
+            <label>Calibrated date <input name="last" type="date"></label>
+            <label>Interval <input name="interval" value="12 months" aria-describedby="iv-help"></label>
+          </div>
+          <p id="iv-help" class="small">For example 12, 6 months, 90 days or 1 year. A plain number means months.</p>
+          <div class="row2">
+            <label>Due date <input name="due" type="date" aria-describedby="due-help"></label>
+            <label>Calibrated by <input name="by" value="QA Lab" autocomplete="off"></label>
+          </div>
+          <p id="due-help" class="small">Filled in from the date and interval. You can change it.</p>
+          <label>Note (optional) <input name="note" maxlength="60" placeholder="e.g. Use 0-100 mm only"></label>
+          <label>Copies <input name="copies" type="number" min="1" max="300" value="1"></label>
+        </div>
+
+        <div id="batch" hidden>
+          <label for="csv">Paste one instrument per line: ID, last calibration date, interval, calibrated by</label>
+          <textarea id="csv" name="csv" rows="6" placeholder="CAL-001,2026-01-15,12,QA Lab&#10;CAL-002,2026-06-30,6 months,Acme Metrology&#10;TW-07,03/10/2026,90 days,QA Lab"></textarea>
+          <p class="small">From Excel or Google Sheets: copy the four columns and paste. A header row is fine. <button type="button" id="sample" class="link">Fill in an example</button></p>
+          <label>Date format in the list
+            <select name="order"><option value="auto">Detect</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
+          </label>
+          <ul id="errors" class="errors" aria-live="polite"></ul>
+        </div>
+
+        <div class="row2">
+          <label>Label type
+            <select name="variant">
+              <option value="calibrated">Calibrated</option>
+              <option value="due">Calibration due</option>
+              <option value="donotuse">DO NOT USE</option>
+              <option value="oos">Out of service</option>
+            </select>
+          </label>
+          <label>Color
+            <select name="color">
+              <option value="auto">Auto by status</option>
+              <option value="green">Green</option>
+              <option value="yellow">Yellow</option>
+              <option value="red">Red</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Label size <select name="size" id="size"></select></label>
+          <label>Date format on label
+            <select name="fmt">
+              <option value="iso">2027-01-15</option>
+              <option value="mdy">01/15/2027</option>
+              <option value="dmy">15/01/2027</option>
+              <option value="dmonY">15-JAN-2027</option>
+            </select>
+          </label>
+        </div>
+        <p><button type="button" id="print" class="primary">Print labels</button> <span id="count" class="small" role="status" aria-live="polite"></span></p>
+        <p class="small">In the print dialog set scale to 100% (Actual size) and turn off "Fit to page".</p>
+      </form>
+
+      <div class="preview-box">
+        <h3>Preview (real size)</h3>
+        <div id="preview" class="preview" aria-label="Label preview"></div>
+      </div>
+    </div>
+    <p class="track"><a href="../">Track all your instruments free -&gt; /calibration/</a></p>
+  </section>
+
+  <div id="sheet" class="sheet print-only" aria-hidden="true"></div>
+
+  <section aria-labelledby="how-h" class="prose no-print">
+    <h2 id="how-h">What to put on a calibration status label</h2>
+    <ul>
+      <li><strong>Instrument ID</strong>: the same unique ID as in your calibration log, so anyone can find its record.</li>
+      <li><strong>Calibrated date</strong>: when it was last calibrated or verified.</li>
+      <li><strong>Due date</strong>: the last date it may be used. This is the field people actually read.</li>
+      <li><strong>Calibrated by</strong>: your lab, the outside lab, or the person who did the check.</li>
+      <li><strong>Limits</strong>, if any: a range or a use it is not fit for.</li>
+    </ul>
+    <p>Use a clear status for anything that must not be picked up: <strong>DO NOT USE</strong> for an instrument found out of tolerance or overdue, <strong>Out of service</strong> for one that is broken, lost or retired. Red labels for both make them hard to miss.</p>
+    <h3>Why ISO 9001 7.1.5 cares about status labels</h3>
+    <p>In plain words, clause 7.1.5 says that when measuring equipment needs traceable calibration, it must be calibrated or checked at set intervals, and identified so that anyone can see its calibration status. It must also be kept from adjustments or damage that would make the results wrong. A label with the ID and due date is the simplest way to show status at the point of use. Auditors often pick up a gauge from the bench and check that its label matches the register, so keep both in step.</p>
+    <p>The label is the visible half. The other half is the register: one list of every instrument and its due date. <a href="../">The free calibration tracker</a> keeps it in your browser and shows what is overdue or due in 30, 60 and 90 days.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What should a calibration sticker say?</summary><p>At least the instrument ID, the date it was calibrated, the date the next calibration is due, and who calibrated it. Add a note for limits such as "use 0-100 mm only".</p></details>
+    <details><summary>Which label paper should I buy?</summary><p>Any sheet of 2 x 1 inch labels or a 2 x 1 in label printer roll, 70 x 38 mm labels (A4, 3 across, 7 down) or 1 inch round dots. Polyester or laminated labels last longer on tools that get handled or cleaned.</p></details>
+    <details><summary>How do I print the labels at the right size?</summary><p>Press Print, choose your label printer or a sheet of labels, set the scale to 100% (or "Actual size"), and turn off "Fit to page". Print one test page on plain paper and hold it against the label sheet first.</p></details>
+    <details><summary>What do the colors mean?</summary><p>On "auto by status": green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is overdue or marked Do not use or Out of service.</p></details>
+    <details><summary>Is my data sent anywhere?</summary><p>No. The labels are made in your browser. Nothing is uploaded and there is no account.</p></details>
+    <details><summary>Is a calibration label required by ISO 9001?</summary><p>ISO 9001 clause 7.1.5 asks that measuring equipment be identified so its calibration status can be seen. A label is the most common way to do that; a tag, an etched ID linked to a register, or a color code can also work.</p></details>
+  </section>
+</main>
+
+<footer class="wrap small no-print">
+  <p>Calibration Sticker Generator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>.</p>
+</footer>
+
+<script type="module" src="ui.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

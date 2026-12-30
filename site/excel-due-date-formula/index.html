@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Due Date Formula in Excel (EDATE + overdue color) | Jarbas Labs</title>
+<meta name="description" content="Copy-ready Excel formulas for calibration due dates: EDATE for months, days and weeks, OVERDUE / DUE SOON status, days left, and conditional formatting step by step. Works in Google Sheets too. Free example CSV.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/excel-due-date-formula/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Excel formula for calibration due dates">
+<meta property="og:description" content="=EDATE(C2,D2) for the due date, an IF formula for OVERDUE / DUE SOON, and red/amber conditional formatting. Generate the formulas for your own columns.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/excel-due-date-formula/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+  .fx { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; align-items: center; margin: .6rem 0; }
+  .fx-label { grid-column: 1 / -1; margin: 0; font-weight: 600; font-size: .95rem; }
+  .fx code { display: block; padding: .45rem .6rem; background: #f3f6f5; border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; white-space: pre; font-size: .95rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .cta { font-weight: 600; }
+  .cta-box { border-left: 5px solid var(--brand); padding: .5rem 1rem; background: #f8fbfa; margin: 1rem 0; }
+  ol.steps li { margin: .3rem 0; }
+  [hidden] { display: none !important; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "Calculate calibration due dates in Excel and flag overdue instruments",
+      "url": "https://jarbaslabs.dev/calibration/excel-due-date-formula/",
+      "description": "Use EDATE to add the calibration interval to the last calibration date, an IF formula to show OVERDUE or DUE SOON, and conditional formatting to color the rows.",
+      "tool": [{ "@type": "HowToTool", "name": "Microsoft Excel or Google Sheets" }],
+      "step": [
+        { "@type": "HowToStep", "name": "Lay out the columns", "text": "Put the last calibration date in column C and the interval in months in column D, starting on row 2." },
+        { "@type": "HowToStep", "name": "Due date", "text": "In E2 type =EDATE(C2,D2) and format the cell as a date. For intervals in days use =C2+D2, for weeks =C2+D2*7." },
+        { "@type": "HowToStep", "name": "Status", "text": "In F2 type =IF(E2<TODAY(),\"OVERDUE\",IF(E2-TODAY()<=30,\"DUE SOON\",\"OK\"))." },
+        { "@type": "HowToStep", "name": "Days left", "text": "In G2 type =E2-TODAY() and format it as a number. Negative numbers are days overdue." },
+        { "@type": "HowToStep", "name": "Fill down", "text": "Select E2:G2 and drag the fill handle down to the last instrument." },
+        { "@type": "HowToStep", "name": "Color overdue rows", "text": "Select the rows, choose Conditional Formatting, New Rule, Use a formula, enter =AND($E2<>\"\",$E2<TODAY()) and pick a red fill. Add a second rule =AND($E2<>\"\",$E2>=TODAY(),$E2-TODAY()<=30) with an amber fill. The $E2<>\"\" part keeps empty rows uncolored." }
+      ],
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is the Excel formula for a calibration due date?", "acceptedAnswer": { "@type": "Answer", "text": "With the last calibration date in C2 and the interval in months in D2, use =EDATE(C2,D2). For an interval in days use =C2+D2, and for weeks =C2+D2*7." } },
+        { "@type": "Question", "name": "Why does EDATE show a number like 46402 instead of a date?", "acceptedAnswer": { "@type": "Answer", "text": "Excel stores dates as serial numbers. Format the cell as a date: Home, Number format, Short Date (or Ctrl+1, Date)." } },
+        { "@type": "Question", "name": "Why do I get #VALUE! from EDATE?", "acceptedAnswer": { "@type": "Answer", "text": "The last calibration date is text, not a real date. This often happens after pasting from another system. Re-enter the dates, or convert them with Data, Text to Columns, Date, or with =DATEVALUE(C2)." } },
+        { "@type": "Question", "name": "What does EDATE do with January 31 plus 1 month?", "acceptedAnswer": { "@type": "Answer", "text": "It returns February 28, or February 29 in a leap year. EDATE keeps the day of the month and uses the last day of the month when that day does not exist." } },
+        { "@type": "Question", "name": "Does EDATE work in Google Sheets?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. EDATE, TODAY, IF and AND work the same way in Google Sheets, and so do the conditional formatting formulas on this page." } },
+        { "@type": "Question", "name": "How do I color overdue calibrations red in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Select the rows, open Conditional Formatting, New Rule, Use a formula to determine which cells to format, enter =AND($E2<>\"\",$E2<TODAY()) (where E is the due date column) and choose a red fill." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the formula generator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Excel formula for calibration due dates</h1>
+    <p class="lead">The short answer: <code>=EDATE(C2,D2)</code> adds an interval in months to the last calibration date. Below, pick your columns and get every formula ready to paste, plus overdue colors. Works in Google Sheets too.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="gen-h" class="card">
+    <h2 id="gen-h">Generate the formulas for your sheet</h2>
+    <form id="gen">
+      <div class="calc-grid">
+        <label>Last calibration date column <input id="last" value="C" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>Interval column <input id="interval" value="D" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>Interval unit
+          <select id="unit">
+            <option value="months" selected>months</option><option value="years">years</option>
+            <option value="weeks">weeks</option><option value="days">days</option>
+            <option value="column">mixed: unit text in a column</option>
+          </select>
+        </label>
+        <label id="unitcol-wrap" hidden>Unit column (day/week/month/year, first letter counts) <input id="unitCol" value="H" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>First data row <input id="row" type="number" min="1" step="1" value="2" inputmode="numeric"></label>
+        <label>Due date goes in column <input id="due" value="E" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>Status goes in column <input id="status" value="F" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>Days left goes in column <input id="left" value="G" maxlength="3" autocapitalize="characters" spellcheck="false"></label>
+        <label>"Due soon" means within (days) <input id="soon" type="number" min="0" step="1" value="30" inputmode="numeric"></label>
+      </div>
+    </form>
+    <p id="gen-msg" class="msg errors" aria-live="polite"></p>
+    <div id="out" aria-live="polite"></div>
+    <p class="small">Type the formula in the first data row, then fill it down. If your Excel uses a comma as the decimal separator (much of Europe and Latin America), replace each <code>,</code> between arguments with <code>;</code>.</p>
+    <div class="btns">
+      <button type="button" id="csv" class="primary">Download example CSV with formulas</button>
+      <a href="../calibration-log-template.csv" download>Blank calibration log template (CSV)</a>
+    </div>
+    <div class="cta-box">
+      <p class="cta"><a href="../">Or drop your spreadsheet into the free tracker &rarr;</a></p>
+      <p class="small">Paste or import your Excel list and see overdue and 30/60/90-day instruments at once. No formulas, no signup, data stays in your browser.</p>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="f-h">
+    <h2 id="f-h">The formulas, one by one</h2>
+    <p>These assume the last calibration date in column C, the interval in column D, the due date in E, starting on row 2.</p>
+    <h3>Due date, interval in months</h3>
+    <div class="fx"><p class="fx-label">EDATE adds whole months and handles month ends</p><code>=EDATE(C2,D2)</code><button type="button" class="copy">Copy</button></div>
+    <h3>Interval in years</h3>
+    <div class="fx"><p class="fx-label">Turn years into months</p><code>=EDATE(C2,D2*12)</code><button type="button" class="copy">Copy</button></div>
+    <h3>Interval in days or weeks</h3>
+    <div class="fx"><p class="fx-label">Days: dates are numbers, so just add</p><code>=C2+D2</code><button type="button" class="copy">Copy</button></div>
+    <div class="fx"><p class="fx-label">Weeks</p><code>=C2+D2*7</code><button type="button" class="copy">Copy</button></div>
+    <h3>Status: OVERDUE, DUE SOON or OK</h3>
+    <div class="fx"><p class="fx-label">Due date in E2, "due soon" = 30 days</p><code>=IF(E2&lt;TODAY(),"OVERDUE",IF(E2-TODAY()&lt;=30,"DUE SOON","OK"))</code><button type="button" class="copy">Copy</button></div>
+    <h3>Days left (negative = overdue)</h3>
+    <div class="fx"><p class="fx-label">Format the cell as Number, not Date</p><code>=E2-TODAY()</code><button type="button" class="copy">Copy</button></div>
+    <p><code>TODAY()</code> updates every time the file opens, so the status is always current. To keep blank rows blank, wrap a formula like this: <code>=IF(C2="","",EDATE(C2,D2))</code>, and days left the same way: <code>=IF(E2="","",E2-TODAY())</code>.</p>
+
+    <h2 id="cf-h">Color overdue and due-soon rows (conditional formatting)</h2>
+    <h3>In Excel</h3>
+    <ol class="steps">
+      <li>Select the data rows, for example <code>A2:G500</code> (start on the first data row, not the header).</li>
+      <li>Home &rarr; Conditional Formatting &rarr; New Rule &rarr; <em>Use a formula to determine which cells to format</em>.</li>
+      <li>Enter <code>=AND($E2&lt;&gt;"",$E2&lt;TODAY())</code>, click Format, pick a red fill, OK.</li>
+      <li>Add a second rule: <code>=AND($E2&lt;&gt;"",$E2&gt;=TODAY(),$E2-TODAY()&lt;=30)</code> with an amber fill.</li>
+      <li>The <code>$</code> before E locks the column, so the whole row takes the color of its due date; <code>$E2&lt;&gt;""</code> keeps empty rows uncolored.</li>
+    </ol>
+    <h3>In Google Sheets</h3>
+    <ol class="steps">
+      <li>Select the rows, then Format &rarr; Conditional formatting.</li>
+      <li>Under Format rules choose <em>Custom formula is</em> and paste the same formula: <code>=AND($E2&lt;&gt;"",$E2&lt;TODAY())</code>, red fill.</li>
+      <li>Click <em>Add another rule</em> for <code>=AND($E2&lt;&gt;"",$E2&gt;=TODAY(),$E2-TODAY()&lt;=30)</code>, amber fill.</li>
+    </ol>
+    <p>EDATE, TODAY, IF and AND work the same in Google Sheets, so every formula on this page can be pasted there as is.</p>
+
+    <h2 id="err-h">Common errors</h2>
+    <h3>#VALUE! from EDATE</h3>
+    <p>The date in C2 is text that only looks like a date, common after pasting from another system or a CSV with a different date order. Check with <code>=ISNUMBER(C2)</code>: FALSE means text. Fix it with Data &rarr; Text to Columns &rarr; Date (pick the order, such as DMY), or with <code>=DATEVALUE(C2)</code>.</p>
+    <h3>EDATE shows a number like 46402</h3>
+    <p>That is the date as Excel stores it. Format the cell as a date: Home &rarr; Number format &rarr; Short Date.</p>
+    <h3>January 31 + 1 month = February 28</h3>
+    <p>EDATE keeps the day of the month, and when that day does not exist it uses the last day of the month: <code>=EDATE(DATE(2027,1,31),1)</code> is February 28, 2027 (February 29 in a leap year). Adding 30 days instead would give March 2. If your procedure rounds due dates to month end, use <code>=EOMONTH(C2,D2)</code>.</p>
+    <h3>Everything shows OVERDUE</h3>
+    <p>Empty rows have a date of 0 (year 1900), which is in the past. Use the <code>IF(C2="","",...)</code> wrapper above.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What is the Excel formula for a calibration due date?</summary><p>With the last calibration date in C2 and the interval in months in D2, use =EDATE(C2,D2). For an interval in days use =C2+D2, and for weeks =C2+D2*7.</p></details>
+    <details><summary>Why does EDATE show a number like 46402 instead of a date?</summary><p>Excel stores dates as serial numbers. Format the cell as a date: Home, Number format, Short Date (or Ctrl+1, Date).</p></details>
+    <details><summary>Why do I get #VALUE! from EDATE?</summary><p>The last calibration date is text, not a real date. This often happens after pasting from another system. Re-enter the dates, or convert them with Data, Text to Columns, Date, or with =DATEVALUE(C2).</p></details>
+    <details><summary>What does EDATE do with January 31 plus 1 month?</summary><p>It returns February 28, or February 29 in a leap year. EDATE keeps the day of the month and uses the last day of the month when that day does not exist.</p></details>
+    <details><summary>Does EDATE work in Google Sheets?</summary><p>Yes. EDATE, TODAY, IF and AND work the same way in Google Sheets, and so do the conditional formatting formulas on this page.</p></details>
+    <details><summary>How do I color overdue calibrations red in Excel?</summary><p>Select the rows, open Conditional Formatting, New Rule, Use a formula to determine which cells to format, enter =AND($E2&lt;&gt;"",$E2&lt;TODAY()) (where E is the due date column) and choose a red fill.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../due-date-calculator/">Calibration due date calculator</a>: one date or a pasted list, month-end and grace periods, calendar file.</li>
+      <li><a href="../sticker-generator/">Calibration sticker generator</a>: printable labels with the due date filled in.</li>
+      <li><a href="../">Free calibration tracker</a>: import your spreadsheet, see what is overdue, export CSV and calendar.</li>
+    </ul>
+    <p class="cta"><a href="../">Or drop your spreadsheet into the free tracker &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Excel calibration due date formulas by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../log-template/">calibration log template</a>. Not affiliated with Microsoft, Google or ISO.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

@@ -1,0 +1,4 @@
+ID,Description,Location,Last calibration,Interval,Unit,Owner
+CAL-001,"Digital caliper 0-150 mm",Inspection room,2026-01-15,12,months,Quality
+CAL-002,"Outside micrometer 0-25 mm",Line 2,2026-06-30,6,months,Production
+CAL-003,"Torque wrench 20-100 Nm",Assembly,2026-11-01,90,days,Maintenance

@@ -1,0 +1,9 @@
+{
+  "name": "calibration-tracker",
+  "private": true,
+  "type": "module",
+  "description": "Free gage calibration tracker by Jarbas Labs. Static site, data in the browser.",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Due Date Calculator (interval, month-end, grace) | Jarbas Labs</title>
+<meta name="description" content="Free calibration due date calculator. Enter the last calibration date and the interval in days, weeks, months or years. Get the due date, days left or overdue, a reminder date and a calendar file. Batch mode for a whole list.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/due-date-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calibration due date calculator">
+<meta property="og:description" content="Last calibration date + interval = next due date. Month-end rounding, reminders, grace periods, batch mode and .ics export. Free, no signup.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/due-date-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+  .check { display: flex; gap: .5rem; align-items: center; font-weight: 600; margin: .6rem 0; }
+  .check input { width: auto; display: inline; margin: 0; }
+  .result { border-left: 5px solid var(--green); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .result.st-overdue { border-color: var(--red); } .result.st-due30 { border-color: var(--orange); } .result.st-due60 { border-color: var(--amber); }
+  .result .due { font-size: 1.25rem; margin: .3rem 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .cta { font-weight: 600; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calibration Due Date Calculator",
+      "url": "https://jarbaslabs.dev/calibration/due-date-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Calculate the next calibration due date from the last calibration date and the interval. Month-end rounding, reminder date, grace period, batch mode, CSV and .ics export.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I calculate a calibration due date?", "acceptedAnswer": { "@type": "Answer", "text": "Add the calibration interval to the date of the last calibration. A 12-month interval from 2026-03-15 gives 2027-03-15. If the same day does not exist in the target month, use the last day of that month." } },
+        { "@type": "Question", "name": "What is January 31 plus 1 month?", "acceptedAnswer": { "@type": "Answer", "text": "February 28, or February 29 in a leap year. The calculator keeps the day of the month and falls back to the last day of the month when that day does not exist." } },
+        { "@type": "Question", "name": "What does round to end of month mean?", "acceptedAnswer": { "@type": "Answer", "text": "Many labs set every due date to the last day of the month it falls in. An instrument calibrated on March 10 with a 6-month interval is then due on September 30, not September 10. It is easier to plan, but check that your procedure allows it." } },
+        { "@type": "Question", "name": "Is a grace period allowed for calibration?", "acceptedAnswer": { "@type": "Answer", "text": "Only if your own calibration procedure defines one. ISO 9001 does not set a grace period. If you use one, write it down and do not use the instrument for product acceptance after the grace period ends." } },
+        { "@type": "Question", "name": "Does ISO 9001 say how often to calibrate?", "acceptedAnswer": { "@type": "Answer", "text": "No. It asks you to calibrate or verify at specified intervals, or before use, but you choose the interval based on the manufacturer's advice, how the instrument is used and its calibration history." } },
+        { "@type": "Question", "name": "Is my data sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. All calculations run in your browser. Nothing you type is uploaded or stored." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Calibration due date calculator</h1>
+    <p class="lead">Last calibration date + interval = next due date. Handles month ends, leap years, reminders and grace periods. Free, no signup, runs in your browser.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Find the next calibration due date</h2>
+    <form id="calc">
+      <div class="calc-grid">
+        <label>Last calibration date <input id="last" type="date" required></label>
+        <label>Interval <input id="n" type="number" min="1" step="1" value="12" inputmode="numeric" required></label>
+        <label>Unit
+          <select id="unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option><option value="years">years</option></select>
+        </label>
+        <label>Remind me (days before) <input id="remind" type="number" min="0" step="1" value="30" inputmode="numeric"></label>
+        <label>Grace period (days, optional) <input id="grace" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+        <label>Instrument ID (optional, for the calendar) <input id="name" type="text" placeholder="CAL-001 caliper"></label>
+      </div>
+      <label class="check"><input id="monthend" type="checkbox"> Round the due date to the end of the month</label>
+    </form>
+    <div id="result" class="result" aria-live="polite"></div>
+    <div class="btns">
+      <button type="button" id="ics" class="primary">Add to calendar (.ics)</button>
+    </div>
+    <p class="cta"><a href="../">Track all your instruments free &rarr;</a> <span class="small">Unlimited instruments, overdue and 30/60/90-day views, no signup.</span></p>
+  </section>
+
+  <section aria-labelledby="batch-h" class="card">
+    <h2 id="batch-h">Batch mode: due dates for a whole list</h2>
+    <label for="batch">Paste one instrument per line: ID, last calibration date, interval (copy three columns from Excel or Google Sheets)</label>
+    <textarea id="batch" rows="6" placeholder="CAL-001, 2026-01-15, 12 months&#10;CAL-002, 2026-06-30, 6&#10;TW-09, 2026-12-01, 2 weeks"></textarea>
+    <div class="calc-grid">
+      <label>Dates like 03/04/2026 mean
+        <select id="order"><option value="auto" selected>detect automatically</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
+      </label>
+    </div>
+    <p class="small">An interval without a unit counts as months. Units: days, weeks, months, years. The month-end option above applies here too.</p>
+    <div class="btns">
+      <button type="button" id="batch-go" class="primary">Calculate due dates</button>
+      <button type="button" id="batch-copy" disabled>Copy as CSV</button>
+      <button type="button" id="batch-csv" disabled>Download CSV</button>
+    </div>
+    <p id="batch-msg" class="msg" aria-live="polite"></p>
+    <div id="batch-table" class="table-wrap"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How calibration intervals work</h2>
+    <p>The next due date is the date of the last calibration plus the interval. Intervals are usually set in months (6, 12 or 24) for gauges, calipers, micrometers and torque wrenches, and in days or weeks for instruments that drift fast or see heavy use.</p>
+    <p>Months are not all the same length, so the calculator keeps the same day of the month. When that day does not exist, it uses the last day of the month: January 31 plus 1 month is February 28 (February 29 in a leap year), and February 29, 2024 plus 1 year is February 28, 2025. Intervals in days or weeks are counted exactly.</p>
+    <h3>The month-end convention</h3>
+    <p>Many quality teams round every due date to the end of its month, so one monthly list covers all instruments due that month. An instrument calibrated on March 10 with a 6-month interval is due on September 30. It gives the lab a little slack, but only use it if your calibration procedure says so.</p>
+    <h3>Grace periods</h3>
+    <p>Some procedures allow a short grace period after the due date, for example 7 or 14 days, while the instrument is out at the lab. The standard does not grant one: it exists only if your own procedure defines it. Inside the grace period the calculator marks the instrument as such; after it ends, the instrument is overdue and should be tagged out of use.</p>
+    <h3>What ISO 9001 asks (clause 7.1.5, in plain words)</h3>
+    <p>When measurements are used to show that products meet requirements, the instruments must be calibrated or verified at specified intervals, or before use, against standards traceable to national or international standards. Their calibration status must be identifiable, and if one is found out of tolerance you must check whether earlier results are still valid. The standard does not say how often: you set the interval from the manufacturer's advice, how the instrument is used, and its history.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>How do I calculate a calibration due date?</summary><p>Add the calibration interval to the date of the last calibration. A 12-month interval from 2026-03-15 gives 2027-03-15. If the same day does not exist in the target month, use the last day of that month.</p></details>
+    <details><summary>What is January 31 plus 1 month?</summary><p>February 28, or February 29 in a leap year. The calculator keeps the day of the month and falls back to the last day of the month when that day does not exist.</p></details>
+    <details><summary>What does round to end of month mean?</summary><p>Many labs set every due date to the last day of the month it falls in. An instrument calibrated on March 10 with a 6-month interval is then due on September 30, not September 10. It is easier to plan, but check that your procedure allows it.</p></details>
+    <details><summary>Is a grace period allowed for calibration?</summary><p>Only if your own calibration procedure defines one. ISO 9001 does not set a grace period. If you use one, write it down and do not use the instrument for product acceptance after the grace period ends.</p></details>
+    <details><summary>Does ISO 9001 say how often to calibrate?</summary><p>No. It asks you to calibrate or verify at specified intervals, or before use, but you choose the interval based on the manufacturer's advice, how the instrument is used and its calibration history.</p></details>
+    <details><summary>Is my data sent anywhere?</summary><p>No. All calculations run in your browser. Nothing you type is uploaded or stored.</p></details>
+
+    <p class="cta"><a href="../">Track all your instruments free &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Calibration Due Date Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../excel-due-date-formula/">Excel formula for calibration due dates</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../log-template/">calibration log template</a>. Not affiliated with ISO.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Calibration Tracking Software (No Signup) | Gage Calibration Tracker</title>
+<meta name="description" content="Free gage calibration tracking in your browser. Paste or import your Excel/CSV instrument list and see what is overdue or due in 30, 60 and 90 days. Unlimited instruments, no signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free calibration tracking software (no signup)">
+<meta property="og:description" content="Import your instrument list and see overdue and upcoming calibrations. Unlimited instruments, data stays in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calibration Tracker by Jarbas Labs",
+      "url": "https://jarbaslabs.dev/calibration/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "description": "Free gage and instrument calibration tracking. Import a CSV, see overdue and due dates, record calibrations, export CSV and calendar files. No signup, unlimited instruments.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is it really free with no signup?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The tracker runs in your browser. There is no account and no limit on the number of instruments." } },
+        { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "In your browser's local storage on this computer. Nothing is uploaded. Export a CSV regularly as a backup, and to move the list to another computer." } },
+        { "@type": "Question", "name": "Can I import my Excel calibration log?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save the sheet as CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours." } },
+        { "@type": "Question", "name": "How is the next due date calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29)." } },
+        { "@type": "Question", "name": "Does this make me ISO 9001 compliant?", "acceptedAnswer": { "@type": "Answer", "text": "No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what ISO 9001 clause 7.1.5 asks for. Your certificates and procedures still matter." } },
+        { "@type": "Question", "name": "Can I get due dates in my calendar?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the tracker</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a></p>
+    <h1>Free calibration tracking software (no signup)</h1>
+    <p class="lead">Gage calibration tracking for small shops. Paste your instrument list, see what is overdue or due in 30, 60 and 90 days, record calibrations and export a calendar. Unlimited instruments. Your data stays in this browser.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="import-h" class="card">
+    <h2 id="import-h">1. Bring your instrument list</h2>
+    <p>Columns we look for: ID, description, location, last calibration date, interval (months or days), owner. Names do not need to match: you can pick them.</p>
+    <div class="import-grid">
+      <div>
+        <label for="file">Open a CSV file</label>
+        <input id="file" type="file" accept=".csv,.txt,text/csv">
+        <p class="small"><a href="calibration-log-template.csv" download>Download the CSV template</a> or <button type="button" id="sample" class="link">try it with sample data</button>.</p>
+      </div>
+      <div>
+        <label for="paste">Or paste rows from Excel or Google Sheets (with the header row)</label>
+        <textarea id="paste" rows="5" placeholder="ID,Description,Location,Last calibration,Interval,Unit,Owner&#10;CAL-001,Caliper 150 mm,Inspection,2026-01-15,12,months,Quality"></textarea>
+        <button type="button" id="paste-go">Read pasted rows</button>
+      </div>
+    </div>
+
+    <div id="mapping" hidden>
+      <h3>Match your columns</h3>
+      <p id="mapping-intro"></p>
+      <div id="mapping-fields" class="map-grid"></div>
+      <div class="map-grid">
+        <label id="date-order-row">Date format
+          <select id="date-order"><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
+          <span id="date-order-note" class="small"></span>
+        </label>
+        <label>If the interval has no unit, it is in
+          <select id="unit-hint"><option value="months">months</option><option value="days">days</option></select>
+        </label>
+      </div>
+      <p><button type="button" id="import-go" class="primary">Import</button> <button type="button" id="import-cancel">Cancel</button></p>
+      <ul id="import-errors" class="errors" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="list-h" class="card">
+    <h2 id="list-h">2. See what is due</h2>
+    <div class="filters" role="group" aria-label="Filter by status">
+      <button type="button" data-filter="all" aria-pressed="true">All <span class="n">0</span></button>
+      <button type="button" data-filter="overdue" class="f-overdue">Overdue <span class="n">0</span></button>
+      <button type="button" data-filter="due30" class="f-due30">Due in 30 days <span class="n">0</span></button>
+      <button type="button" data-filter="due60" class="f-due60">31-60 days <span class="n">0</span></button>
+      <button type="button" data-filter="due90" class="f-due90">61-90 days <span class="n">0</span></button>
+      <button type="button" data-filter="ok" class="f-ok">OK <span class="n">0</span></button>
+      <button type="button" data-filter="unknown">No date <span class="n">0</span></button>
+    </div>
+    <div class="toolbar">
+      <label class="search">Search <input id="search" type="search" placeholder="ID, description, location, owner"></label>
+      <button type="button" id="add" class="primary">Add instrument</button>
+      <button type="button" id="export-csv">Export CSV</button>
+      <button type="button" id="export-ics">Export calendar (.ics)</button>
+      <button type="button" id="clear" class="danger">Clear list</button>
+    </div>
+    <p id="status-msg" class="msg" role="status" aria-live="polite"></p>
+    <p id="empty">No instruments yet. Import a list above or add one.</p>
+    <div id="table-wrap" class="table-wrap" hidden>
+      <p id="shown" class="small"></p>
+      <table>
+        <thead><tr><th scope="col">ID</th><th scope="col">Description</th><th scope="col">Location</th><th scope="col">Owner</th><th scope="col">Last calibration</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col">Days left</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="small">Saved in this browser only (local storage). Export a CSV as a backup, or to move the list to another computer.</p>
+  </section>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" method="dialog">
+      <h2 id="edit-title">Add instrument</h2>
+      <label>ID / tag <input name="id" required></label>
+      <label>Description <input name="description"></label>
+      <label>Location <input name="location"></label>
+      <label>Owner <input name="owner"></label>
+      <label>Last calibration date <input name="last" type="date"></label>
+      <div class="row2">
+        <label>Interval <input name="interval" type="number" min="1" step="1" required></label>
+        <label>Unit <select name="unit"><option value="months">months</option><option value="days">days</option></select></label>
+      </div>
+      <p id="edit-error" class="errors" role="alert"></p>
+      <p><button class="primary">Save</button> <button type="button" id="edit-cancel">Cancel</button></p>
+    </form>
+  </dialog>
+
+  <dialog id="cal-dialog" aria-labelledby="cal-title">
+    <form id="cal-form" method="dialog">
+      <h2 id="cal-title">Record calibration</h2>
+      <label>Calibrated on <input id="cal-date" type="date" required></label>
+      <p class="small">The next due date is computed from this date and the interval.</p>
+      <p><button class="primary">Save</button> <button type="button" id="cal-cancel">Cancel</button></p>
+    </form>
+  </dialog>
+
+  <section aria-labelledby="how-h" class="prose">
+    <h2 id="how-h">How gage calibration tracking works</h2>
+    <p>Every measuring instrument that decides whether a part is good (calipers, micrometers, gauges, torque wrenches, scales, thermometers) drifts over time. Calibration compares it to a reference that is itself traceable to national or international standards, and records the result.</p>
+    <p>Each instrument gets a <strong>calibration interval</strong>: how long it may be used before the next check. The next due date is simply the last calibration date plus that interval. Intervals usually come from the manufacturer's advice, how often and how hard the instrument is used, and its history: an instrument that keeps coming back out of tolerance needs a shorter interval, one that is always stable may earn a longer one. Write down why you chose each interval.</p>
+    <h3>What ISO 9001 clause 7.1.5 asks, in plain words</h3>
+    <p>Clause 7.1.5 (monitoring and measuring resources) says that when you use measurements to show that products meet requirements, the instruments must be fit for that job. Where measurement traceability is required, they must be calibrated or verified at set intervals (or before use) against traceable standards, identified so their calibration status is visible, and protected from adjustments, damage or wear that would spoil the results. If an instrument is found out of tolerance, you must check whether earlier results are still valid and act on it. You keep records as evidence.</p>
+    <p>This tracker covers the "set intervals" and "status visible" parts: one list, one due date per instrument, and a clear view of what is overdue. Keep your calibration certificates and your procedure alongside it.</p>
+    <h3>Tips for a clean calibration log</h3>
+    <ul>
+      <li>Give every instrument a unique ID and put it on a label or tag.</li>
+      <li>Tag instruments that are overdue or out of service so nobody picks them up.</li>
+      <li>Plan by looking 30, 60 and 90 days ahead, so outside labs have time.</li>
+      <li>Export the calendar file once a month, or after each import, so the dates land in the calendar of the person who sends instruments out.</li>
+    </ul>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>Is it really free with no signup?</summary><p>Yes. The tracker runs in your browser. There is no account and no limit on the number of instruments.</p></details>
+    <details><summary>Where is my data stored?</summary><p>In your browser's local storage on this computer. Nothing is uploaded. Export a CSV regularly as a backup, and to move the list to another computer. Clearing browser data deletes the list.</p></details>
+    <details><summary>Can I import my Excel calibration log?</summary><p>Yes. Save the sheet as CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours. Dates can be YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY.</p></details>
+    <details><summary>How is the next due date calculated?</summary><p>Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29).</p></details>
+    <details><summary>Does this make me ISO 9001 compliant?</summary><p>No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what clause 7.1.5 asks for. Your certificates and procedures still matter.</p></details>
+    <details><summary>Can I get due dates in my calendar?</summary><p>Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before.</p></details>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Calibration Log Template (Excel + CSV, no email) | Jarbas Labs</title>
+<meta name="description" content="Download a free calibration log template: Excel .xlsx with next due date and Overdue / Due in 30 status formulas and red/amber colors, plus CSV. No email, no signup. Opens in the free calibration tracker.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/log-template/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Calibration Log Template (Excel + CSV, no email)">
+<meta property="og:description" content="Calibration log template with ID, interval, last calibration, next due, as found, as left, certificate number and status. Formulas included. Direct download.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/log-template/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .dl { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: .75rem 0; }
+  .dl a { display: block; padding: .8rem 1rem; border: 2px solid var(--brand); border-radius: 8px; text-decoration: none; color: var(--brand); background: #fff; }
+  .dl a strong { display: block; font-size: 1.05rem; }
+  .dl a.main { background: var(--brand); color: #fff; }
+  .dl a:hover { background: #eef3f2; } .dl a.main:hover { background: #164f50; }
+  .cta { font-weight: 600; }
+  .cta-box { border-left: 5px solid var(--brand); padding: .5rem 1rem; background: #f8fbfa; margin: 1rem 0; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Free Calibration Log Template (Excel + CSV, no email)",
+      "url": "https://jarbaslabs.dev/calibration/log-template/",
+      "description": "Free calibration log template in Excel (.xlsx with formulas and conditional formatting) and CSV, direct download without email.",
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "DigitalDocument",
+      "name": "Calibration log template (.xlsx)",
+      "url": "https://jarbaslabs.dev/calibration/log-template/calibration-log-template.xlsx",
+      "encodingFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "isAccessibleForFree": true,
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to fill in a calibration log",
+      "url": "https://jarbaslabs.dev/calibration/log-template/",
+      "step": [
+        { "@type": "HowToStep", "name": "List every instrument", "text": "One row per gage or instrument, with a unique ID that matches the label on it, a description and where it lives." },
+        { "@type": "HowToStep", "name": "Set the interval", "text": "Type the interval as a number and pick the unit: days, weeks, months or years." },
+        { "@type": "HowToStep", "name": "Enter the last calibration", "text": "Type the date of the last calibration. Next due and Status fill in by themselves." },
+        { "@type": "HowToStep", "name": "Record the result", "text": "Write the as-found and as-left condition, the certificate number and who calibrated it." },
+        { "@type": "HowToStep", "name": "Review what is due", "text": "Overdue rows turn red and rows due in the next 30 days turn amber. Sort or filter by Status." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is this calibration log template really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The links download the files directly. There is no form, no email and no signup." } },
+        { "@type": "Question", "name": "What columns should a calibration log have?", "acceptedAnswer": { "@type": "Answer", "text": "At minimum: a unique instrument ID, description, location, calibration interval, last calibration date, next due date, the as-found and as-left results, the certificate number, who calibrated it, and the current status." } },
+        { "@type": "Question", "name": "How is the next due date calculated?", "acceptedAnswer": { "@type": "Answer", "text": "The Excel file uses EDATE to add months or years to the last calibration date, and plain addition for days and weeks. The unit column decides which one is used." } },
+        { "@type": "Question", "name": "Which CSV should I download?", "acceptedAnswer": { "@type": "Answer", "text": "If your Excel shows the CSV in one column, or your computer uses a comma as the decimal mark (much of Europe and Latin America), use the semicolon version. Otherwise use the standard CSV. Google Sheets reads either. If Next due or Status shows #NAME? (Excel in a language other than English), use the .xlsx file instead." } },
+        { "@type": "Question", "name": "What is the difference between as found and as left?", "acceptedAnswer": { "@type": "Answer", "text": "As found is the condition of the instrument when it arrived for calibration, before any adjustment. As left is its condition after calibration and any adjustment. An out-of-tolerance as-found result means you may need to review parts measured with it since the last calibration." } },
+        { "@type": "Question", "name": "Does this template make me ISO 9001 or ISO 17025 compliant?", "acceptedAnswer": { "@type": "Answer", "text": "No template can do that by itself. It gives you the records auditors usually look for; your procedure, traceable calibrations and how you act on out-of-tolerance results still matter." } },
+        { "@type": "Question", "name": "Can I track this without a spreadsheet?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Import the CSV into the free calibration tracker on this site. It shows overdue and 30/60/90-day instruments, records new calibrations and exports CSV and calendar files, with your data kept in your browser." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#download">Skip to the downloads</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Free Calibration Log Template (Excel + CSV, no email)</h1>
+    <p class="lead">A calibration log template with the columns auditors look for. The Excel file works out the next due date, shows Overdue or Due in 30, and colors the rows. Click and it downloads: no form, no email.</p>
+  </div>
+</header>
+
+<main id="download" class="wrap">
+  <section aria-labelledby="dl-h" class="card">
+    <h2 id="dl-h">Download the calibration log template</h2>
+    <div class="dl">
+      <a class="main" href="calibration-log-template.xlsx" download><strong>Excel (.xlsx)</strong>Formulas, red/amber colors, unit drop-down, 199 rows ready</a>
+      <a href="calibration-log-template.csv" download><strong>CSV</strong>For US/UK Excel, Google Sheets, or the tracker</a>
+      <a href="calibration-log-template-semicolon.csv" download><strong>CSV with semicolons</strong>For European Excel (comma as decimal mark)</a>
+    </div>
+    <p class="small">Each file has 3 example rows (a caliper, a micrometer, a torque wrench): overwrite them with your own. Columns: ID, Description, Location, Interval, Interval unit, Last calibration, Next due, As found, As left, Certificate no., Calibrated by, Status.</p>
+    <div class="cta-box">
+      <p class="cta"><a href="../">Open this file in the free tracker &rarr;</a></p>
+      <p class="small">Fill in the CSV, then import it into the tracker to see what is overdue and due in 30/60/90 days, log new calibrations and export calendar reminders. No signup, unlimited instruments, data stays in your browser.</p>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="what-h">
+    <h2 id="what-h">What an auditor expects in a calibration log</h2>
+    <p>Quality standards such as ISO 9001 and IATF 16949 ask you to keep measuring equipment calibrated at set intervals and to keep evidence of it. In practice an auditor picks a gage off the shop floor and asks you to show:</p>
+    <ul>
+      <li><strong>That it is identified.</strong> A unique ID on the instrument that matches a row in the log, so its status can be checked.</li>
+      <li><strong>That it is in date.</strong> The last calibration date, the interval and the next due date, with nothing overdue still in use.</li>
+      <li><strong>The result.</strong> The as-found and as-left condition, and the certificate that traces the calibration back to national standards.</li>
+      <li><strong>What you did when it was out.</strong> If the as-found result was out of tolerance, a note of how you checked the parts measured with it since the last good calibration.</li>
+      <li><strong>Who did it.</strong> The lab or person that calibrated it.</li>
+    </ul>
+    <p>This template covers every one of those in one row per instrument. Keep the certificates themselves in a folder named by certificate number.</p>
+
+    <h2 id="cols-h">The columns</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Column</th><th scope="col">What to write</th></tr></thead>
+        <tbody>
+          <tr><td>ID</td><td>The number on the instrument's label, such as CAL-001. Unique.</td></tr>
+          <tr><td>Description</td><td>Type and range: "Digital caliper 0-150 mm".</td></tr>
+          <tr><td>Location</td><td>Where it is kept or used.</td></tr>
+          <tr><td>Interval / Interval unit</td><td>12 and months, 90 and days. Units: days, weeks, months, years.</td></tr>
+          <tr><td>Last calibration</td><td>The date on the latest certificate.</td></tr>
+          <tr><td>Next due</td><td>Formula, fills in by itself (EDATE for months and years).</td></tr>
+          <tr><td>As found / As left</td><td>In tolerance, out of tolerance, adjusted, or the measured error.</td></tr>
+          <tr><td>Certificate no.</td><td>The certificate or report number from the lab.</td></tr>
+          <tr><td>Calibrated by</td><td>The external lab or the in-house person.</td></tr>
+          <tr><td>Status</td><td>Formula: Overdue, Due in 30 or OK, updated every time the file opens.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="how-h">How to fill it in</h2>
+    <ol>
+      <li>Download the Excel file and replace the 3 example rows with your instruments.</li>
+      <li>For each one, type the interval, pick the unit from the drop-down and type the last calibration date.</li>
+      <li>Next due and Status fill in. Overdue rows turn red, rows due in the next 30 days turn amber.</li>
+      <li>After each calibration, update the last calibration date and the results. Use the filter on Status to plan the month.</li>
+    </ol>
+    <p>The formulas are in plain sight if you want to change them. For the details see <a href="../excel-due-date-formula/">the Excel formula for calibration due dates</a>.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>Is this calibration log template really free?</summary><p>Yes. The links download the files directly. There is no form, no email and no signup.</p></details>
+    <details><summary>What columns should a calibration log have?</summary><p>At minimum: a unique instrument ID, description, location, calibration interval, last calibration date, next due date, the as-found and as-left results, the certificate number, who calibrated it, and the current status.</p></details>
+    <details><summary>How is the next due date calculated?</summary><p>The Excel file uses EDATE to add months or years to the last calibration date, and plain addition for days and weeks. The unit column decides which one is used.</p></details>
+    <details><summary>Which CSV should I download?</summary><p>If your Excel shows the CSV in one column, or your computer uses a comma as the decimal mark (much of Europe and Latin America), use the semicolon version. Otherwise use the standard CSV. Google Sheets reads either. If Next due or Status shows #NAME? (Excel in a language other than English), use the .xlsx file instead.</p></details>
+    <details><summary>What is the difference between as found and as left?</summary><p>As found is the condition of the instrument when it arrived for calibration, before any adjustment. As left is its condition after calibration and any adjustment. An out-of-tolerance as-found result means you may need to review parts measured with it since the last calibration.</p></details>
+    <details><summary>Does this template make me ISO 9001 or ISO 17025 compliant?</summary><p>No template can do that by itself. It gives you the records auditors usually look for; your procedure, traceable calibrations and how you act on out-of-tolerance results still matter.</p></details>
+    <details><summary>Can I track this without a spreadsheet?</summary><p>Yes. Import the CSV into the <a href="../">free calibration tracker</a> on this site. It shows overdue and 30/60/90-day instruments, records new calibrations and exports CSV and calendar files, with your data kept in your browser.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../">Free calibration tracker</a>: import your log, see what is overdue, export CSV and calendar.</li>
+      <li><a href="../due-date-calculator/">Calibration due date calculator</a>: one date or a pasted list, month-end and grace periods.</li>
+      <li><a href="../sticker-generator/">Calibration sticker generator</a>: printable labels with the due date filled in.</li>
+      <li><a href="../excel-due-date-formula/">Excel formula for calibration due dates</a>: EDATE, status and conditional formatting.</li>
+    </ul>
+    <p class="cta"><a href="../">Open this file in the free tracker &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Calibration log template by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no email. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>. Not affiliated with Microsoft, Google or ISO.</p>
+</footer>
+
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

@@ -1,0 +1,114 @@
+// Pure logic for the calibration due date calculator. No DOM. Reuses the tracker's date code.
+import { addInterval, daysBetween, daysInMonth, parseCSV, parseDate, parseInterval, detectDateOrder, foldLine } from '../calib.js';
+
+/** Last day of the month that contains isoDate. */
+export function endOfMonth(isoDate) {
+  const [y, m] = isoDate.split('-').map(Number);
+  return `${y}-${String(m).padStart(2, '0')}-${String(daysInMonth(y, m)).padStart(2, '0')}`;
+}
+
+/** Turn n + unit ('days' | 'weeks' | 'months' | 'years') into the tracker's {n, unit} (days or months). */
+export function normalizeInterval(n, unit) {
+  const k = Math.round(Number(n));
+  if (!Number.isFinite(k) || k <= 0) return null;
+  if (unit === 'days') return { n: k, unit: 'days' };
+  if (unit === 'weeks') return { n: k * 7, unit: 'days' };
+  if (unit === 'months') return { n: k, unit: 'months' };
+  if (unit === 'years') return { n: k * 12, unit: 'months' };
+  return null;
+}
+
+/**
+ * Compute the due date.
+ * opts: { last: 'YYYY-MM-DD', n, unit, monthEnd: bool, remindDays: number, graceDays: number, today: 'YYYY-MM-DD' }
+ * Returns { due, daysLeft, status: 'overdue'|'due-today'|'grace'|'upcoming', reminder, graceEnd } or null.
+ */
+export function computeDue({ last, n, unit, monthEnd = false, remindDays = 0, graceDays = 0, today }) {
+  if (!last) return null;
+  const iv = normalizeInterval(n, unit);
+  if (!iv) return null;
+  let due = addInterval(last, iv.n, iv.unit);
+  if (monthEnd) due = endOfMonth(due);
+  const r = Math.max(0, Math.round(Number(remindDays) || 0));
+  const g = Math.max(0, Math.round(Number(graceDays) || 0));
+  const reminder = r ? addInterval(due, -r, 'days') : null;
+  const graceEnd = g ? addInterval(due, g, 'days') : null;
+  const daysLeft = today ? daysBetween(today, due) : null;
+  let status = null;
+  if (today) {
+    if (daysLeft > 0) status = 'upcoming';
+    else if (daysLeft === 0) status = 'due-today';
+    else if (graceEnd && daysBetween(today, graceEnd) >= 0) status = 'grace';
+    else status = 'overdue';
+  }
+  return { due, daysLeft, status, reminder, graceEnd };
+}
+
+/** Plain English for days left: "in 12 days", "today", "3 days overdue". */
+export function describeDays(daysLeft) {
+  if (daysLeft === 0) return 'Due today';
+  const n = Math.abs(daysLeft);
+  const d = n === 1 ? 'day' : 'days';
+  return daysLeft > 0 ? `${n} ${d} left` : `${n} ${d} overdue`;
+}
+
+/**
+ * Batch mode. Lines like "CAL-001, 2026-01-15, 12 months" (comma, semicolon or tab).
+ * A first line whose date cannot be read is treated as a header and skipped.
+ * Interval without a unit means months. Returns { rows, errors, dateOrder }.
+ */
+export function parseBatch(text, { order = 'auto', monthEnd = false, today } = {}) {
+  const lines = parseCSV(text);
+  let dateOrder = order;
+  if (order === 'auto') {
+    const d = detectDateOrder(lines.map((l) => l[1]));
+    dateOrder = d === 'dmy' ? 'dmy' : 'mdy';
+  }
+  const rows = [], errors = [];
+  lines.forEach((cells, k) => {
+    const line = k + 1;
+    const [id = '', rawDate = '', rawIv = '', ...rest] = cells;
+    const ivText = rest.length && /^\d+([.,]\d+)?$/.test(rawIv) ? `${rawIv} ${rest[0]}` : rawIv;
+    const last = parseDate(rawDate, dateOrder);
+    if (!last) {
+      if (k === 0) return; // header row
+      errors.push({ line, reason: `could not read date "${rawDate}"` });
+      return;
+    }
+    if (!id) { errors.push({ line, reason: 'missing ID' }); return; }
+    const iv = parseInterval(ivText, 'months');
+    if (!iv) { errors.push({ line, reason: `could not read interval "${ivText}"` }); return; }
+    const res = computeDue({ last, n: iv.n, unit: iv.unit, monthEnd, today });
+    rows.push({ id, last, interval: iv.n, unit: iv.unit, due: res.due, daysLeft: res.daysLeft, status: res.status });
+  });
+  rows.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+  return { rows, errors, dateOrder };
+}
+
+const csvCell = (v) => {
+  const s = String(v ?? '');
+  return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+export function batchToCSV(rows) {
+  const out = [['ID', 'Last calibration', 'Interval', 'Unit', 'Due date', 'Days left'].join(',')];
+  for (const r of rows) out.push([r.id, r.last, r.interval, r.unit, r.due, r.daysLeft ?? ''].map(csvCell).join(','));
+  return out.join('\r\n') + '\r\n';
+}
+
+const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+
+/** One all-day event on the due date, with an alarm remindDays before (if > 0). */
+export function dueICS({ due, title = 'Calibration due', remindDays = 0, now = new Date() }) {
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const start = due.replace(/-/g, '');
+  const end = addInterval(due, 1, 'days').replace(/-/g, '');
+  const uid = `${start}-${title.replace(/[^A-Za-z0-9._-]/g, '_')}@calibration.jarbaslabs.dev`;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Due Date Calculator//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${icsEscape(title)}`, 'TRANSP:TRANSPARENT'];
+  const r = Math.round(Number(remindDays) || 0);
+  if (r > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${title} in ${r} days`)}`, `TRIGGER:-P${r}D`, 'END:VALARM');
+  lines.push('END:VEVENT', 'END:VCALENDAR');
+  return lines.map(foldLine).join('\r\n') + '\r\n';
+}
