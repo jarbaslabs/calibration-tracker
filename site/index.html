@@ -93,7 +93,7 @@
       <button type="button" data-filter="all" aria-pressed="true">All <span class="n">0</span></button>
       <button type="button" data-filter="failed" class="f-failed">Failed <span class="n">0</span></button>
       <button type="button" data-filter="overdue" class="f-overdue">Overdue <span class="n">0</span></button>
-      <button type="button" data-filter="due30" class="f-due30">Due in 30 days <span class="n">0</span></button>
+      <button type="button" data-filter="due30" class="f-due30">Due within 30 days <span class="n">0</span></button>
       <button type="button" data-filter="due60" class="f-due60">31-60 days <span class="n">0</span></button>
       <button type="button" data-filter="due90" class="f-due90">61-90 days <span class="n">0</span></button>
       <button type="button" data-filter="ok" class="f-ok">OK <span class="n">0</span></button>
@@ -116,6 +116,7 @@
         <thead><tr><th scope="col">ID</th><th scope="col">Description</th><th scope="col">Location</th><th scope="col">Owner</th><th scope="col">Last calibration</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col">Days left</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
+      <ul id="cards" class="cards" aria-label="Instruments"></ul>
     </div>
     <p class="small">Saved in this browser only (local storage). Export a CSV as a backup, or to move the list to another computer.</p>
   </section>

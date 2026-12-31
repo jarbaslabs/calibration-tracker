@@ -19,6 +19,7 @@ Tools on the site:
 - `site/calib.js`: pure logic (CSV parse, column mapping, dates, intervals, status buckets, CSV/ICS export). No DOM.
   Status `failed` ("Failed - do not use") wins over the due date when the newest record's As left fails (`isFailResult`: Fail, OOT, Out of tolerance, Reject, NOK, NG, Do not use...). As found alone never counts. Tests: `test/failed.test.js`.
 - `site/app.js`: page wiring (import, mapping UI, table, dialogs, localStorage).
+- `site/cards.js`: phone view (<= 600 px): one card per instrument with status and days left, instead of a side-scrolling table. Tests: `test/cards.test.js`.
 - `site/calibration-log-template.csv`: downloadable template, also the "sample data".
 - `site/sitemap-entry.xml`: the line to add to the main jarbaslabs.dev sitemap.
 - `test/calib.test.js`: node:test tests for calib.js.

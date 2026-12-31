@@ -112,7 +112,7 @@ export function parseDate(value, order = 'mdy') {
   m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?:[ T].*)?$/);
   if (m) {
     let y = +m[3];
-    if (m[3].length === 2) y += 2000;
+    if (m[3].length === 2) y += y < 30 ? 2000 : 1900; // Excel's two-digit-year rule
     const [a, b] = [+m[1], +m[2]];
     const [mo, d] = order === 'dmy' ? [b, a] : [a, b];
     return valid(y, mo, d) ? iso(y, mo, d) : null;
@@ -124,15 +124,20 @@ export function parseDate(value, order = 'mdy') {
     return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
   }
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-  m = s.match(/^(\d{1,2})[ -]([A-Za-z]{3})[A-Za-z]*\.?[ -,]*(\d{4})$/);
+  // 14-Mar-2025, 14 Mar 2025, 14-Mar-25 (Excel d-mmm-yy), 14.Mar.2025. Hyphen goes last in the class (a range otherwise).
+  const yr = (t) => (t.length === 2 ? (+t < 30 ? 2000 : 1900) + +t : +t);
+  m = s.match(/^(\d{1,2})[ ./-]?([A-Za-z]{3})[A-Za-z]*\.?[ .,/-]{0,3}(\d{4}|\d{2})$/);
   if (m) {
     const mo = MONTHS.indexOf(m[2].toLowerCase()) + 1;
-    return mo && valid(+m[3], mo, +m[1]) ? iso(+m[3], mo, +m[1]) : null;
+    const y = yr(m[3]);
+    return mo && valid(y, mo, +m[1]) ? iso(y, mo, +m[1]) : null;
   }
-  m = s.match(/^([A-Za-z]{3})[A-Za-z]*\.? (\d{1,2}),? (\d{4})$/);
+  // Mar 14, 2025 / Mar-14-2025 / March 14 25
+  m = s.match(/^([A-Za-z]{3})[A-Za-z]*\.?[ -](\d{1,2})(?:st|nd|rd|th)?,?[ -](\d{4}|\d{2})$/);
   if (m) {
     const mo = MONTHS.indexOf(m[1].toLowerCase()) + 1;
-    return mo && valid(+m[3], mo, +m[2]) ? iso(+m[3], mo, +m[2]) : null;
+    const y = yr(m[3]);
+    return mo && valid(y, mo, +m[2]) ? iso(y, mo, +m[2]) : null;
   }
   return null;
 }
@@ -257,12 +262,14 @@ export const todayISO = (d = new Date()) => iso(d.getFullYear(), d.getMonth() + 
 
 /** Turn parsed rows into instruments. rows[0] is the header. Returns {items, errors}. */
 export function importRows(rows, mapping, { dateOrder = 'mdy', unitHint = 'months' } = {}) {
-  const items = [], errors = [];
+  const items = [], errors = [], seen = new Map();
   const get = (r, f) => (mapping[f] >= 0 ? (r[mapping[f]] ?? '').trim() : '');
   rows.slice(1).forEach((r, k) => {
     const line = k + 2;
     const id = get(r, 'id');
     if (!id) { errors.push({ line, reason: 'missing ID' }); return; }
+    if (seen.has(id)) errors.push({ line, reason: `duplicate ID "${id}" (also on row ${seen.get(id)}): rows were merged, this later row wins`, duplicate: true });
+    else seen.set(id, line);
     const rawLast = get(r, 'last');
     const last = rawLast ? parseDate(rawLast, dateOrder) : null;
     if (rawLast && !last) errors.push({ line, reason: `could not read date "${rawLast}"` });

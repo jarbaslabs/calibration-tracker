@@ -206,6 +206,16 @@ export function addToTrackerList(storedText, item) {
   list = list.map((i) => { try { return normalizeItem(i); } catch { return null; } }).filter(Boolean);
   // A certificate for an older calibration adds to the history but does not move "last" back in time.
   const old = list.find((i) => i.id === item.id);
-  const inc = old && typeof old.last === 'string' && old.last > item.last ? { ...item, last: old.last } : item;
+  let inc = old && typeof old.last === 'string' && old.last > item.last ? { ...item, last: old.last } : item;
+  // An instrument already in the tracker keeps its own interval, description and location: the form's defaults
+  // (12 months) must never silently move a due date. The certificate only adds its record and the newer date.
+  if (old) {
+    inc = { ...inc };
+    for (const k of ['description', 'location']) {
+      if (old[k] !== undefined && old[k] !== null && old[k] !== '') delete inc[k];
+    }
+    // Interval and unit go together: the tracker's default unit ('months') must not relabel the form's "90 days".
+    if (old.interval != null) { delete inc.interval; delete inc.unit; }
+  }
   return mergeById(list, [inc]);
 }

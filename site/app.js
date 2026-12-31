@@ -4,11 +4,12 @@ import {
   nextDue, statusOf, summarize, daysBetween, todayISO, toCSV, toICS, parseInterval, intervalText,
   normalizeItem, latestRecord, historyCSV, stickerCSV, STICKER_HANDOFF_KEY,
 } from './calib.js';
+import { cardHTML } from './cards.js';
 
 const KEY = 'jl-calibration-v1';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LABEL = { failed: 'Failed - do not use', overdue: 'Overdue', due30: 'Due in 30 days', due60: 'Due in 31-60 days', due90: 'Due in 61-90 days', ok: 'OK', unknown: 'No date' };
+const LABEL = { failed: 'Failed - do not use', overdue: 'Overdue', due30: 'Due within 30 days', due60: 'Due in 31-60 days', due90: 'Due in 61-90 days', ok: 'OK', unknown: 'No date' };
 const FIELD_LABEL = { id: 'ID / tag *', description: 'Description', location: 'Location', last: 'Last calibration date *', interval: 'Interval *', unit: 'Interval unit', owner: 'Owner',
   asFound: 'As found', asLeft: 'As left', cert: 'Certificate no.', by: 'Calibrated by' };
 
@@ -62,13 +63,22 @@ function finishImport() {
   document.querySelectorAll('#mapping-fields select').forEach((s) => { map[s.dataset.field] = +s.value; });
   if (!mappingComplete(map)) { $('#import-errors').innerHTML = '<li>Pick the ID, last calibration date and interval columns.</li>'; return; }
   const { items, errors } = importRows(pending, map, { dateOrder: $('#date-order').value, unitHint: $('#unit-hint').value });
+  const before = new Set(list.map((i) => i.id));
   list = mergeById(list, items);
+  const ids = new Set(items.map((i) => i.id));
+  const added = [...ids].filter((id) => !before.has(id)).length;
+  const dup = items.length - ids.size;
   save(); render();
   $('#import-errors').innerHTML = errors.slice(0, 20).map((e) => `<li>Row ${e.line}: ${esc(e.reason)}</li>`).join('')
     + (errors.length > 20 ? `<li>and ${errors.length - 20} more</li>` : '');
-  if (!errors.length) $('#mapping').hidden = true;
-  pending = errors.length ? pending : null;
-  say(`Imported ${items.length} instruments${errors.length ? `, ${errors.length} rows need a look` : ''}.`);
+  const updated = ids.size - added;
+  // Duplicate IDs are merged, not lost: only rows that could not be read keep the panel open.
+  const look = new Set(errors.filter((e) => !e.duplicate).map((e) => e.line)).size;
+  if (!look) $('#mapping').hidden = true;
+  pending = look ? pending : null;
+  say(`Imported ${ids.size} instrument${ids.size === 1 ? "" : "s"} (${added} new${updated ? `, ${updated} updated` : ''})`
+    + `${dup ? `, ${dup} duplicate ID${dup > 1 ? 's' : ''} merged` : ''}`
+    + `${look ? `, ${look} row${look > 1 ? "s" : ""} need${look > 1 ? "" : "s"} a look: fix those cells in your sheet and paste again (rows already here are updated, not doubled)` : ''}.`);
 }
 
 // ---------- table ----------
@@ -93,11 +103,11 @@ function render() {
     const hist = i.history || [];
     const isOpen = openHist.has(i.id);
     const left = due ? daysBetween(today, due) : null;
-    const leftTxt = left === null ? '' : left < 0 ? `${-left} days late` : left === 0 ? 'today' : `${left} days`;
+    const leftTxt = left === null ? '' : left < 0 ? `${-left} day${left === -1 ? '' : 's'} late` : left === 0 ? 'today' : `${left} day${left === 1 ? '' : 's'}`;
     return `<tr class="st-${st}">
       <th scope="row">${esc(i.id)}</th><td>${esc(i.description)}</td><td>${esc(i.location)}</td><td>${esc(i.owner)}</td>
       <td>${esc(i.last || '')}</td><td>${esc(intervalText(i.interval, i.unit))}</td>
-      <td>${esc(due || '')}</td><td>${leftTxt}</td><td><span class="badge">${LABEL[st]}</span></td>
+      <td>${esc(due || '')}</td><td>${leftTxt}</td><td><span class="badge">${left === 0 && st !== 'failed' ? 'Due today' : LABEL[st]}</span></td>
       <td class="actions"><button type="button" data-act="cal" data-id="${esc(i.id)}">Record calibration</button>
       <button type="button" data-act="hist" data-id="${esc(i.id)}" aria-expanded="${isOpen}">History (${hist.length})</button>
       <button type="button" data-act="sticker" data-id="${esc(i.id)}" aria-label="Print sticker for ${esc(i.id)}">Print sticker</button>
@@ -105,6 +115,7 @@ function render() {
       <button type="button" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.id)}">Delete</button></td></tr>`
       + (isOpen ? historyRow(i) : '');
   }).join('');
+  $('#cards').innerHTML = rows.map(({ i, due, st }, n) => cardHTML({ i, due, st, left: due ? daysBetween(today, due) : null }, openHist.has(i.id), n)).join('');
   $('#shown').textContent = `${rows.length} of ${list.length} shown`;
 }
 
@@ -199,7 +210,7 @@ $('#cal-form').addEventListener('submit', saveCal);
 $('#cal-cancel').addEventListener('click', () => $('#cal-dialog').close());
 $('#search').addEventListener('input', render);
 document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
-$('#rows').addEventListener('click', (e) => {
+$('#table-wrap').addEventListener('click', (e) => { // table rows and phone cards
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const id = b.dataset.id;

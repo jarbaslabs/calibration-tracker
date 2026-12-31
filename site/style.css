@@ -62,3 +62,28 @@ footer { padding: 1.5rem 1rem 2rem; }
 tr.hist > td { background: #f7faf9; padding: .5rem .75rem; }
 .hist-table { width: auto; font-size: .88rem; }
 .hist-table caption { text-align: left; font-weight: 600; padding-bottom: .25rem; }
+/* Phone view (<= 600 px): one card per instrument instead of the wide table, so Next due and Status are seen
+   without sideways scrolling. A separate <ul> (not the table restyled), which keeps both semantic. */
+.cards { display: none; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 600px) {
+  .table-wrap > table { display: none; }
+  .cards { display: grid; gap: .75rem; }
+  .c article { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: .75rem .85rem; background: var(--card); }
+  .c.st-overdue article { border-left-color: var(--red); } .c.st-due30 article { border-left-color: var(--orange); }
+  .c.st-due60 article { border-left-color: var(--amber); } .c.st-due90 article { border-left-color: var(--blue); }
+  .c.st-ok article { border-left-color: var(--green); }
+  .c.st-failed article { border-left: 6px double #5c0f0a; background: #fdf1f0; }
+  .c-head { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: baseline; justify-content: space-between; }
+  .c-head h3 { margin: 0; font-size: 1rem; line-height: 1.35; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+  .c-id { font-size: 1.1rem; font-weight: 700; } .c-desc { display: block; font-weight: 400; color: var(--muted); }
+  .c .badge { font-size: .9rem; }
+  .c-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem .75rem; margin: .5rem 0 .65rem; line-height: 1.3; }
+  .c-facts div { min-width: 0; } .c-facts dt { font-size: .8rem; color: var(--muted); } .c-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .c-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .c-actions button { min-height: 44px; flex: 1 1 auto; padding: .4rem .6rem; font-size: .95rem; white-space: nowrap; }
+  .c-actions button[data-act=cal] { flex-basis: 52%; font-weight: 600; border-color: var(--brand); color: var(--brand); } /* full width, not filled: the page keeps one primary button */
+  .c-hist { margin: .6rem 0 0; padding-left: 1.2rem; font-size: .9rem; } .c-hist span { display: block; color: var(--muted); }
+  /* 44 px targets on the phone for the rest of the tracker controls too (GUIA 6, WCAG 2.5.8). */
+  .filters button, .toolbar button { min-height: 44px; }
+  .table-wrap { overflow-x: visible; }
+}

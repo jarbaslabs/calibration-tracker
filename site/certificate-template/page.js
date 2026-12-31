@@ -124,10 +124,14 @@ function toTracker() {
   if (r.error) { say(r.error); return; }
   let stored = null;
   try { stored = localStorage.getItem(TRACKER_KEY); } catch { /* blocked */ }
-  try { localStorage.setItem(TRACKER_KEY, JSON.stringify(addToTrackerList(stored, r.item))); }
+  let merged;
+  try { merged = addToTrackerList(stored, r.item); localStorage.setItem(TRACKER_KEY, JSON.stringify(merged)); }
   catch { say('This browser blocked local storage. Download the CSV instead.'); return; }
+  const saved = merged.find((i) => i.id === r.item.id) || r.item;
+  const kept = saved.interval !== r.item.interval || saved.unit !== r.item.unit;
   const msg = $('#msg');
-  msg.textContent = `${r.item.id} saved in the tracker in this browser, due ${nextDueDate(r.item.last, r.item.interval, r.item.unit)}. `;
+  msg.textContent = `${r.item.id} saved in the tracker in this browser, due ${nextDueDate(saved.last, saved.interval, saved.unit)}`
+    + (kept ? ` (kept the tracker's interval of ${saved.interval} ${saved.unit}; change it in the tracker if needed). ` : '. ');
   msg.append(el('a', { href: '../' }, 'Open the tracker'));
 }
 
