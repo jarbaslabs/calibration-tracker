@@ -330,13 +330,26 @@ export function latestRecord(inst) {
   return r || { date: inst.last || '', asFound: '', asLeft: '', cert: '', by: '' };
 }
 
-/** Merge imported items into a list by ID (imported wins; calibration records of both are kept). */
+const blank = (v) => v == null || (typeof v === 'string' && v.trim() === '');
+
+/**
+ * Merge imported items into a list by ID (imported wins; calibration records of both are kept).
+ * A blank imported cell never erases a saved value: a sheet without a Location column, or with an empty cell,
+ * keeps the old location. The unit only comes with an interval, so '90' days is never re-read as 90 months.
+ */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 export function mergeById(list, incoming) {
   const map = new Map(list.map((i) => [i.id, i]));
   for (const i of incoming) {
     const old = map.get(i.id) || {};
-    const merged = { ...old, ...i };
-    if (old.history || i.history) merged.history = [...(old.history || []), ...(i.history || [])];
+    const merged = { ...old };
+    for (const [k, v] of Object.entries(i)) {
+      if (k === 'history' || UNSAFE_KEYS.has(k) || blank(v)) continue;
+      if (k === 'unit' && blank(i.interval) && !blank(old.interval)) continue;
+      merged[k] = v;
+    }
+    const arr = (h) => (Array.isArray(h) ? h : []);
+    if (old.history || i.history) merged.history = [...arr(old.history), ...arr(i.history)];
     map.set(i.id, normalizeItem(merged) || merged);
   }
   return [...map.values()];

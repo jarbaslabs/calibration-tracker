@@ -42,7 +42,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "Is there a free alternative to GAGEtrak?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Jarbas Labs calibration tracker is free with unlimited gages and no signup, and runs in your browser. Gaugelog (up to 30 instruments), GagePilot (up to 25) and GageList also have free versions that need an account. None of them is a full replacement for GAGEtrak Pro features such as gage R&R (MSA) or crib management." } },
         { "@type": "Question", "name": "How do I move my gages out of GAGEtrak?", "acceptedAnswer": { "@type": "Answer", "text": "Export or copy your gage list from GAGEtrak to Excel or CSV with the Gage ID, description, last calibration date, calibration frequency and frequency units columns (next due date helps too). Paste it on this page or open the file, check the preview, then click Open in the free tracker or download the converted CSV." } },
-        { "@type": "Question", "name": "Which columns does the converter understand?", "acceptedAnswer": { "@type": "Answer", "text": "It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date, Calibration Frequency, Frequency Units and Next Due Date, plus common variants such as Cal Freq or Next Cal Due. Other columns are ignored. If the last calibration date is missing it is worked out from the next due date minus the frequency." } },
+        { "@type": "Question", "name": "Which columns does the converter understand?", "acceptedAnswer": { "@type": "Answer", "text": "It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date (or Calibration Date, Cal Date, Date Calibrated), Calibration Frequency, Frequency Units and Next Due Date, plus As Found, As Left, Result, Certificate No. and Calibrated By or Technician, and common variants such as Cal Freq or Next Cal Due. Other columns are ignored. It reads .xlsx files and CSV; for old .xls files or an Access .mdb/.accdb database it tells you how to save as .xlsx or CSV first. If the last calibration date is missing it is worked out from the next due date minus the frequency." } },
         { "@type": "Question", "name": "What does GAGEtrak do that this free tracker does not?", "acceptedAnswer": { "@type": "Answer", "text": "A lot: multiple users on a shared database, an email server that sends reminders, calibration certificates and bar-coded labels, gage R&R and MSA studies, crib and check-out management, procedures, audit trail and a REST API. The free tracker keeps one list in one browser, shows what is overdue or due in 30, 60 or 90 days, records calibrations, and exports CSV and calendar files." } },
         { "@type": "Question", "name": "How much does GAGEtrak cost?", "acceptedAnswer": { "@type": "Answer", "text": "GAGEtrak does not publish prices on its website (checked on 2026-12-30). It sells perpetual and subscription licenses with node-locked or concurrent seats and offers a free trial and demo. Capterra lists its pricing as contact vendor." } },
         { "@type": "Question", "name": "Is my gage list uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The conversion runs in your browser. Open in the free tracker saves the list only in this browser's local storage. Nothing is sent to a server and there is no account." } }
@@ -64,11 +64,11 @@
 
 <main id="tool" class="wrap">
   <section aria-labelledby="in-h" class="card">
-    <h2 id="in-h">1. Paste your GAGEtrak gage export</h2>
+    <h2 id="in-h">1. Paste or open your GAGEtrak gage export</h2>
     <label for="src">CSV or cells copied from Excel, with a header row such as Gage ID, Description, Last Calibration Date, Calibration Frequency, Frequency Units, Next Due Date</label>
     <textarea id="src" rows="7" spellcheck="false"></textarea>
     <div class="row-opts">
-      <label>Or open a CSV file <input id="file" type="file" accept=".csv,.txt,text/csv"></label>
+      <label>Or open an Excel (.xlsx) or CSV file <input id="file" type="file" accept=".xlsx,.xlsm,.csv,.txt,.xls,.mdb,.accdb,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <label>Dates like 03/04/2026 mean
         <select id="order"><option value="auto" selected>detect (US if unclear)</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
       </label>
@@ -78,6 +78,7 @@
       <button type="button" id="example">Use example export</button>
     </div>
     <p class="small">Columns are matched by header name, in any order; extra columns are ignored. Frequency units: Days, Weeks, Months or Years.</p>
+    <p class="small">Calibration history export (one row per calibration)? Each Gage ID becomes one gage: the newest date is its last calibration and every date is kept in its history, with As found, As left, certificate and calibrated by.</p>
   </section>
 
   <section aria-labelledby="out-h" class="card">
@@ -120,7 +121,7 @@
     <h2 id="how-h">How to move your gage list</h2>
     <ol>
       <li>In GAGEtrak, export or copy your gage list to Excel or CSV. Include Gage ID, Description, Last Calibration Date, Calibration Frequency and Frequency Units; Next Due Date, Location and Responsible help too.</li>
-      <li>Paste the cells (with the header row) above, or open the CSV file, and click Convert.</li>
+      <li>Paste the cells (with the header row) above, or open the .xlsx or CSV file, and click Convert. A calibration history export works too.</li>
       <li>Check the column matches and the preview. Fix any line the converter lists, then convert again.</li>
       <li>Click Open in the free tracker, or download the tracker CSV to keep a copy and import it later.</li>
     </ol>
@@ -129,7 +130,7 @@
     <h2 id="faq-h">FAQ</h2>
     <details><summary>Is there a free alternative to GAGEtrak?</summary><p>Yes. The Jarbas Labs calibration tracker is free with unlimited gages and no signup, and runs in your browser. Gaugelog (up to 30 instruments), GagePilot (up to 25) and GageList also have free versions that need an account. None of them is a full replacement for GAGEtrak Pro features such as gage R&amp;R (MSA) or crib management.</p></details>
     <details><summary>How do I move my gages out of GAGEtrak?</summary><p>Export or copy your gage list from GAGEtrak to Excel or CSV with the Gage ID, description, last calibration date, calibration frequency and frequency units columns (next due date helps too). Paste it on this page or open the file, check the preview, then click Open in the free tracker or download the converted CSV.</p></details>
-    <details><summary>Which columns does the converter understand?</summary><p>It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date, Calibration Frequency, Frequency Units and Next Due Date, plus common variants such as Cal Freq or Next Cal Due. Other columns are ignored. If the last calibration date is missing it is worked out from the next due date minus the frequency.</p></details>
+    <details><summary>Which columns does the converter understand?</summary><p>It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date (or Calibration Date, Cal Date, Date Calibrated), Calibration Frequency, Frequency Units and Next Due Date, plus As Found, As Left, Result, Certificate No. and Calibrated By or Technician, and common variants such as Cal Freq or Next Cal Due. Other columns are ignored. It reads .xlsx files and CSV; for old .xls files or an Access .mdb/.accdb database it tells you how to save as .xlsx or CSV first. If the last calibration date is missing it is worked out from the next due date minus the frequency.</p></details>
     <details><summary>What does GAGEtrak do that this free tracker does not?</summary><p>A lot: multiple users on a shared database, an email server that sends reminders, calibration certificates and bar-coded labels, gage R&amp;R and MSA studies, crib and check-out management, procedures, audit trail and a REST API. The free tracker keeps one list in one browser, shows what is overdue or due in 30, 60 or 90 days, records calibrations, and exports CSV and calendar files.</p></details>
     <details><summary>How much does GAGEtrak cost?</summary><p>GAGEtrak does not publish prices on its website (checked on 2026-12-30). It sells perpetual and subscription licenses with node-locked or concurrent seats and offers a free trial and demo. Capterra lists its pricing as contact vendor.</p></details>
     <details><summary>Is my gage list uploaded anywhere?</summary><p>No. The conversion runs in your browser. Open in the free tracker saves the list only in this browser's local storage. Nothing is sent to a server and there is no account.</p></details>
