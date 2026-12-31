@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Certificate Template (free, printable) | Jarbas Labs</title>
+<meta name="description" content="Free calibration certificate template and sample format: fill in the form, get a printable internal calibration certificate (PDF, A4 or Letter) with as found / as left, tolerance and pass/fail worked out. Presets for weighing scale, pressure gauge, caliper, micrometer, thermometer and torque wrench. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/certificate-template/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calibration Certificate Template (free, printable)">
+<meta property="og:description" content="Fill in a form and print or save as PDF an internal calibration certificate with test points, as found, as left and pass/fail. Runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/certificate-template/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="certificate.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calibration Certificate Template (free, printable)",
+      "url": "https://jarbaslabs.dev/calibration/certificate-template/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "description": "Fill-in calibration certificate template that prints or saves as PDF an internal calibration record with test points, as found, as left, tolerance and pass/fail. Data stays in the browser.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What should a calibration certificate include?", "acceptedAnswer": { "@type": "Answer", "text": "A unique certificate number, the instrument with its ID and serial number, the calibration date and next due date, the reference standard used and how it is traceable, the environmental conditions, the test points with as-found and as-left readings against the tolerance, the result, who calibrated it and who approved it." } },
+        { "@type": "Question", "name": "Is this an accredited calibration certificate?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is an internal calibration record, and every printout says so. Only an accredited laboratory can issue an accredited certificate. Many quality systems accept in-house calibration for many instruments when the method, the traceable reference and the records are in place." } },
+        { "@type": "Question", "name": "Can I save the certificate as a PDF?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Click Print or save as PDF and pick Save as PDF (or Microsoft Print to PDF) in the print dialog. Choose A4 or Letter there; the layout fits both." } },
+        { "@type": "Question", "name": "Is there an Excel or Word version of this calibration certificate format?", "acceptedAnswer": { "@type": "Answer", "text": "Download CSV gives you the same data as a file that opens in Excel or Google Sheets. For a fixed document, save the PDF. You can also copy the printed page into Word." } },
+        { "@type": "Question", "name": "How is pass or fail worked out?", "acceptedAnswer": { "@type": "Answer", "text": "For each test point the error is the reading minus the nominal value. The point passes when the error is within plus or minus the tolerance. The tolerance can be a value in the unit or a percentage of the nominal value, such as 4%. If As left is empty, the as-found reading is used, meaning no adjustment was made." } },
+        { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "Only in your browser. Nothing is sent to a server. Add to tracker saves the instrument in the free calibration tracker on this same site, also in your browser." } },
+        { "@type": "Question", "name": "When do I need an accredited calibration laboratory?", "acceptedAnswer": { "@type": "Answer", "text": "When a customer, a contract, a regulation or your own procedure asks for it, and usually for the reference standards you use to calibrate in-house. ISO 9001 clause 7.1.5 asks for traceable calibration, not for accreditation as such." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip no-print" href="#form">Skip to the form</a>
+<header class="top no-print">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Calibration Certificate Template (free, printable)</h1>
+    <p class="lead">Fill in the form and print an internal calibration certificate, or save it as a PDF. Pick the instrument for typical test points; pass or fail is worked out from the tolerance. Nothing leaves your browser.</p>
+  </div>
+</header>
+
+<main id="form" class="wrap">
+  <section class="card no-print" aria-labelledby="f-h">
+    <h2 id="f-h">Fill in the calibration certificate</h2>
+    <div class="cert-grid">
+      <label>Instrument type
+        <select id="preset">
+          <option value="generic">Generic instrument</option>
+          <option value="scale">Weighing scale</option>
+          <option value="pressure">Pressure gauge</option>
+          <option value="caliper">Vernier caliper</option>
+          <option value="micrometer">Micrometer</option>
+          <option value="thermometer">Thermometer</option>
+          <option value="torque">Torque wrench</option>
+        </select>
+      </label>
+      <label>Certificate no. <input data-f="certNo" maxlength="200" placeholder="IC-2026-001"></label>
+      <label>Instrument <input data-f="instrument" maxlength="2000" placeholder="Digital caliper 0-150 mm"></label>
+      <label>Instrument ID <input data-f="instrumentId" maxlength="200" placeholder="CAL-001"></label>
+      <label>Serial no. <input data-f="serial" maxlength="200"></label>
+      <label>Manufacturer / model <input data-f="manufacturer" maxlength="2000"></label>
+      <label>Location <input data-f="location" maxlength="2000" placeholder="QC lab"></label>
+      <label>Calibration date <input data-f="date" type="date"></label>
+      <div class="row2">
+        <label>Interval <input data-f="interval" type="number" min="1" max="1200" step="1" inputmode="numeric" value="12"></label>
+        <label>Unit
+          <select data-f="unitInterval"><option value="months">months</option><option value="years">years</option><option value="weeks">weeks</option><option value="days">days</option></select>
+        </label>
+      </div>
+      <label>Next due <span class="small" id="due-calc"></span> <input data-f="dueOverride" type="date" aria-describedby="due-help"></label>
+      <label>Reference standard used <input data-f="refStandard" maxlength="2000" placeholder="Gauge block set, grade 0"></label>
+      <label>Reference standard ID <input data-f="refId" maxlength="200" placeholder="GB-01"></label>
+      <label>Traceability of the reference <input data-f="traceability" maxlength="2000" placeholder="Certificate no. and lab of the reference, its due date"></label>
+      <div class="row2">
+        <label>Temperature <input data-f="temperature" maxlength="200" placeholder="20 °C ± 1"></label>
+        <label>Humidity <input data-f="humidity" maxlength="200" placeholder="45 %RH"></label>
+      </div>
+      <label>Calibrated by <input data-f="technician" maxlength="200"></label>
+      <label>Approved by <input data-f="approvedBy" maxlength="200"></label>
+    </div>
+    <p class="small" id="due-help">Next due fills in from the date and interval. Type a date only to override it.</p>
+
+    <h3 id="pts-h">Test points</h3>
+    <div class="row2 narrow">
+      <label>Units of the readings <input data-f="units" maxlength="40" placeholder="mm"></label>
+    </div>
+    <div class="table-wrap">
+      <table class="pts" aria-labelledby="pts-h">
+        <thead><tr><th scope="col">Nominal</th><th scope="col">As found</th><th scope="col">As left</th><th scope="col">Tolerance ±</th><th scope="col">Result</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="pts"></tbody>
+      </table>
+    </div>
+    <p class="small">Tolerance: a value in the unit (0.03) or a percentage of nominal (4%). Leave As left empty when nothing was adjusted. Preset points are typical examples: use the spec of your own instrument.</p>
+    <p><button type="button" id="add-pt">Add test point</button></p>
+    <label>Notes <textarea data-f="notes" rows="3" maxlength="10000" placeholder="Method, adjustments made, out-of-tolerance action"></textarea></label>
+
+    <div class="toolbar actions-bar">
+      <button type="button" class="primary" id="print">Print or save as PDF</button>
+      <button type="button" id="csv">Download CSV</button>
+      <button type="button" id="tracker">Add to tracker</button>
+      <button type="button" id="clear" class="danger">Clear form</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <h2 class="no-print" id="prev-h">Preview</h2>
+  <article id="cert" class="cert" aria-labelledby="prev-h">
+    <header class="cert-head">
+      <div>
+        <p class="cert-kind">Internal calibration record</p>
+        <h2 class="cert-title">Calibration Certificate</h2>
+      </div>
+      <p class="cert-no">No. <span id="o-certNo"></span></p>
+    </header>
+    <table class="cert-info">
+      <tbody>
+        <tr><th scope="row">Instrument</th><td id="o-instrument"></td><th scope="row">Instrument ID</th><td id="o-instrumentId"></td></tr>
+        <tr><th scope="row">Serial no.</th><td id="o-serial"></td><th scope="row">Manufacturer / model</th><td id="o-manufacturer"></td></tr>
+        <tr><th scope="row">Location</th><td id="o-location"></td><th scope="row">Calibration date</th><td id="o-date"></td></tr>
+        <tr><th scope="row">Interval</th><td id="o-interval"></td><th scope="row">Next due</th><td id="o-due"></td></tr>
+        <tr><th scope="row">Reference standard</th><td id="o-refStandard"></td><th scope="row">Reference ID</th><td id="o-refId"></td></tr>
+        <tr><th scope="row">Traceability</th><td colspan="3" id="o-traceability"></td></tr>
+        <tr><th scope="row">Temperature</th><td id="o-temperature"></td><th scope="row">Humidity</th><td id="o-humidity"></td></tr>
+      </tbody>
+    </table>
+    <h3 class="cert-sub">Results <span id="o-units"></span></h3>
+    <table class="cert-pts">
+      <thead><tr><th scope="col">Nominal</th><th scope="col">As found</th><th scope="col">Error</th><th scope="col">As left</th><th scope="col">Error</th><th scope="col">Tolerance ±</th><th scope="col">Result</th></tr></thead>
+      <tbody id="o-pts"></tbody>
+      <tfoot class="cert-repeat"><tr><td colspan="7">Internal calibration record. Not an accredited calibration certificate.</td></tr></tfoot>
+    </table>
+    <p class="cert-result">Result: <strong id="o-result"></strong> <span id="o-found"></span></p>
+    <p class="cert-notes"><strong>Notes:</strong> <span id="o-notes"></span></p>
+    <div class="cert-sign">
+      <p>Calibrated by<br><strong id="o-technician"></strong><span class="line">Signature / date</span></p>
+      <p>Approved by<br><strong id="o-approvedBy"></strong><span class="line">Signature / date</span></p>
+    </div>
+    <p class="cert-footer" id="cert-footer">Internal calibration record. Not an accredited calibration certificate.</p>
+  </article>
+
+  <section class="prose no-print" aria-labelledby="what-h">
+    <h2 id="what-h">What a calibration certificate format includes</h2>
+    <p>Whether you calibrate in-house or check a lab's certificate, the same items show up on every good calibration certificate sample:</p>
+    <ul>
+      <li><strong>Identification.</strong> A unique certificate number and the instrument's ID, serial number, maker and location, so the paper matches the label on the gage.</li>
+      <li><strong>Dates.</strong> When it was calibrated and when it is due next.</li>
+      <li><strong>The reference standard and its traceability.</strong> What you measured against (gauge blocks, test weights, a reference gauge), its ID, and the certificate that links it to national standards.</li>
+      <li><strong>Conditions.</strong> Temperature and humidity, when they affect the reading.</li>
+      <li><strong>Results.</strong> Each test point with the nominal value, the as-found reading, the as-left reading after any adjustment, the tolerance and pass or fail.</li>
+      <li><strong>People.</strong> Who did it and who reviewed it.</li>
+    </ul>
+    <p>ISO 9001 clause 7.1.5 asks that measuring equipment be calibrated against standards traceable to international or national standards, identified, and protected, and that you check earlier results when an instrument is found out of tolerance. It does not ask for an accredited laboratory as such. You need one when a customer, contract, regulation or your own procedure says so, and usually for the reference standards you use in-house. See the <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>.</p>
+    <p>Every printout of this template carries the line "Internal calibration record. Not an accredited calibration certificate." It is a record of your own work, not a document issued by an accredited laboratory.</p>
+
+    <h2 id="how-h">How to use it</h2>
+    <ol>
+      <li>Pick the instrument type: weighing scale, pressure gauge, vernier caliper, micrometer, thermometer, torque wrench or generic. Typical test points fill the table.</li>
+      <li>Fill in the instrument, the reference standard you used and its traceability, the conditions and the readings.</li>
+      <li>Click Print or save as PDF. Choose A4 or Letter in the print dialog. Only the certificate is printed.</li>
+      <li>Click Add to tracker so the free tracker reminds you of the next due date, or download the CSV for Excel.</li>
+    </ol>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What should a calibration certificate include?</summary><p>A unique certificate number, the instrument with its ID and serial number, the calibration date and next due date, the reference standard used and how it is traceable, the environmental conditions, the test points with as-found and as-left readings against the tolerance, the result, who calibrated it and who approved it.</p></details>
+    <details><summary>Is this an accredited calibration certificate?</summary><p>No. It is an internal calibration record, and every printout says so. Only an accredited laboratory can issue an accredited certificate. Many quality systems accept in-house calibration for many instruments when the method, the traceable reference and the records are in place.</p></details>
+    <details><summary>Can I save the certificate as a PDF?</summary><p>Yes. Click Print or save as PDF and pick Save as PDF (or Microsoft Print to PDF) in the print dialog. Choose A4 or Letter there; the layout fits both.</p></details>
+    <details><summary>Is there an Excel or Word version of this calibration certificate format?</summary><p>Download CSV gives you the same data as a file that opens in Excel or Google Sheets. For a fixed document, save the PDF. You can also copy the printed page into Word.</p></details>
+    <details><summary>How is pass or fail worked out?</summary><p>For each test point the error is the reading minus the nominal value. The point passes when the error is within plus or minus the tolerance. The tolerance can be a value in the unit or a percentage of the nominal value, such as 4%. If As left is empty, the as-found reading is used, meaning no adjustment was made.</p></details>
+    <details><summary>Where is my data stored?</summary><p>Only in your browser. Nothing is sent to a server. Add to tracker saves the instrument in the <a href="../">free calibration tracker</a> on this same site, also in your browser.</p></details>
+    <details><summary>When do I need an accredited calibration laboratory?</summary><p>When a customer, a contract, a regulation or your own procedure asks for it, and usually for the reference standards you use to calibrate in-house. ISO 9001 clause 7.1.5 asks for traceable calibration, not for accreditation as such.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../">Free calibration tracker</a>: every instrument, what is overdue, history and calendar reminders.</li>
+      <li><a href="../sticker-generator/">Calibration sticker generator</a>: printable labels with the due date.</li>
+      <li><a href="../log-template/">Calibration log template</a>: Excel and CSV with due date formulas.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap small no-print">
+  <p>Calibration certificate template by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>. Not affiliated with ISO.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

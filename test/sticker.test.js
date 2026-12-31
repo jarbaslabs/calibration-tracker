@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { escapeHTML, formatDate, dueFrom, autoColor, resolveColor, parseBatch, labelHTML, SIZES } from '../site/sticker-generator/sticker.js';
+import { escapeHTML, formatDate, dueFrom, autoColor, resolveColor, parseBatch, labelHTML, SIZES, resolveLabel, VARIANTS } from '../site/sticker-generator/sticker.js';
 
 test('escapeHTML escapes markup and quotes', () => {
   assert.equal(escapeHTML('<img src=x onerror="a()">&\''), '&lt;img src=x onerror=&quot;a()&quot;&gt;&amp;&#39;');
@@ -81,4 +81,42 @@ test('page: title, H1, canonical, JSON-LD parses, no external scripts', () => {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
   const live = html.replace(/<!--[\s\S]*?-->/g, '');
   assert.ok(!/<script[^>]+src="https?:/.test(live));
+});
+
+test('auto by status: overdue prints OVERDUE - DO NOT USE, no date is skipped, never green CALIBRATED', () => {
+  const today = '2026-12-30';
+  const over = resolveLabel({ id: 'GA-011', last: '2026-10-31', due: '2026-11-30' }, { colorChoice: 'auto', variant: 'calibrated', today });
+  assert.deepEqual(over, { variant: 'overdue', color: 'red' });
+  const html = labelHTML({ id: 'GA-011', last: '2026-10-31', due: '2026-11-30' }, { variant: over.variant, color: over.color });
+  assert.ok(html.includes('OVERDUE \u2013 DO NOT USE') && html.includes('c-red') && !html.includes('CALIBRATED'));
+  assert.equal(VARIANTS.overdue, 'OVERDUE \u2013 DO NOT USE');
+  const none = resolveLabel({ id: 'BL-001', last: null, due: null }, { colorChoice: 'auto', variant: 'calibrated', today });
+  assert.deepEqual(none, { skip: 'BL-001 skipped: no calibration date' });
+  assert.ok(resolveLabel({ id: 'X', last: null, due: null }, { colorChoice: 'green', variant: 'due', today }).skip);
+  assert.deepEqual(resolveLabel({ id: 'X', last: null, due: null }, { colorChoice: 'auto', variant: 'oos', today }), { variant: 'oos', color: 'red' });
+  assert.deepEqual(resolveLabel({ id: 'OK', last: '2026-12-01', due: '2027-12-01' }, { colorChoice: 'auto', variant: 'calibrated', today }), { variant: 'calibrated', color: 'green' });
+  // A fixed color keeps the chosen label type.
+  assert.deepEqual(resolveLabel({ id: 'GA-011', last: '2026-10-31', due: '2026-11-30' }, { colorChoice: 'yellow', variant: 'calibrated', today }), { variant: 'calibrated', color: 'yellow' });
+});
+
+test('batch CSV: the tracker export is matched by header name', () => {
+  const csv = 'ID,Description,Location,Last calibration,Interval,Unit,Owner,Next due,Status,Status code\r\n'
+    + 'GA-010,Caliper,Cell 1,2026-12-30,12,months,Ana,2027-12-30,OK,ok\r\n'
+    + 'GA-020,Probe,,2026-12-01,90,days,,2027-03-01,Due in 61-90 days,due90\r\n'
+    + 'BL-001,Blocks,,,,months,,,No date or interval,unknown\r\n';
+  const r = parseBatch(csv);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.labels.length, 3);
+  assert.deepEqual(r.labels[0], { id: 'GA-010', last: '2026-12-30', interval: '12 months', due: '2027-12-30', by: 'Ana', line: 2 });
+  assert.equal(r.labels[1].due, '2027-03-01');
+  assert.equal(r.labels[2].last, null);
+  const byCol = parseBatch('Instrument,Owner,Calibrated by,Cal date,Frequency\nM-1,Bob,Acme Lab,2026-06-30,6 months');
+  assert.equal(byCol.labels[0].by, 'Acme Lab');
+  assert.equal(byCol.labels[0].due, '2026-12-30');
+});
+
+test('batch CSV: an error is shown when nothing parses', () => {
+  const r = parseBatch('ID,Last calibration,Interval\n,2026-01-01,12\nX,someday,12');
+  assert.equal(r.labels.length, 0);
+  assert.ok(r.errors.some((e) => /No labels/.test(e)));
 });

@@ -1,6 +1,6 @@
 // Page wiring for the calibration due date calculator. Nothing leaves the browser.
 import { computeDue, describeDays, parseBatch, batchToCSV, dueICS } from './due.js';
-import { todayISO } from '../calib.js';
+import { todayISO, intervalText } from '../calib.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (iso) => {
@@ -43,7 +43,7 @@ $('ics').addEventListener('click', () => {
   if (!current) return;
   const name = $('name').value.trim();
   const title = `Calibration due${name ? ': ' + name : ''}`;
-  download(`calibration-due-${current.due}.ics`, dueICS({ due: current.due, title, remindDays: $('remind').value }), 'text/calendar');
+  download(`calibration-due-${current.due}.ics`, dueICS({ due: current.due, title, remindDays: $('remind').value, today }), 'text/calendar');
 });
 calc();
 
@@ -55,7 +55,7 @@ $('batch-go').addEventListener('click', () => {
   const st = (r) => (r.status === 'overdue' ? 'st-overdue' : r.daysLeft <= 30 ? 'st-due30' : r.daysLeft <= 90 ? 'st-due60' : 'st-ok');
   $('batch-table').innerHTML = rows.length ? `<table><caption class="sr">Due dates, soonest first</caption>
     <thead><tr><th scope="col">ID</th><th scope="col">Last calibration</th><th scope="col">Interval</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>
-    <tbody>${rows.map((r) => `<tr class="${st(r)}"><th scope="row">${esc(r.id)}</th><td>${r.last}</td><td>${r.interval} ${r.unit}</td><td>${r.due}</td><td><span class="badge">${describeDays(r.daysLeft)}</span></td></tr>`).join('')}</tbody></table>` : '';
+    <tbody>${rows.map((r) => `<tr class="${st(r)}"><th scope="row">${esc(r.id)}</th><td>${r.last}</td><td>${intervalText(r.interval, r.unit)}</td><td>${r.due}</td><td><span class="badge">${describeDays(r.daysLeft)}</span></td></tr>`).join('')}</tbody></table>` : '';
   const msg = [`${rows.length} instrument${rows.length === 1 ? '' : 's'} read${rows.length ? ` (dates read as ${dateOrder === 'dmy' ? 'DD/MM/YYYY' : 'MM/DD/YYYY or ISO'})` : ''}.`];
   if (errors.length) msg.push(`Skipped: ${errors.map((e) => `line ${e.line} ${esc(e.reason)}`).join('; ')}.`);
   $('batch-msg').innerHTML = msg.join(' ');

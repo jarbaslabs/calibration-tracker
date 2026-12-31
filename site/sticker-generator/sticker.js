@@ -1,11 +1,12 @@
 // Pure logic for the calibration sticker generator. No DOM. Reuses the tracker's date logic.
-import { parseCSV, detectDelimiter, parseDate, detectDateOrder, parseInterval, addInterval, daysBetween } from '../calib.js';
+import { parseCSV, detectDelimiter, parseDate, detectDateOrder, parseInterval, addInterval, daysBetween, guessMapping, isFailResult } from '../calib.js';
 
 export const VARIANTS = {
   calibrated: 'CALIBRATED',
   due: 'CALIBRATION DUE',
   donotuse: 'DO NOT USE',
   oos: 'OUT OF SERVICE',
+  overdue: 'OVERDUE \u2013 DO NOT USE',
 };
 
 // Real label sizes. cols/rows: how many fit on one printed page; page: @page rule for printing.
@@ -53,8 +54,27 @@ export const resolveColor = (choice, dueISO, today, variant) =>
   ['green', 'yellow', 'red'].includes(choice) ? choice : autoColor(dueISO, today, variant);
 
 /**
+ * What to print for one label. A "Calibrated" or "Calibration due" label needs a calibration date:
+ * without one the label is skipped with a reason (never a green CALIBRATED label). With "Auto by status",
+ * an overdue instrument prints as "OVERDUE - DO NOT USE" in red, and one the tracker marks failed as "DO NOT USE" in red.
+ * Returns {variant, color} or {skip: 'reason'}.
+ */
+export function resolveLabel(label, { colorChoice = 'auto', variant = 'calibrated', today }) {
+  const v = VARIANTS[variant] ? variant : 'calibrated';
+  const needsDate = v === 'calibrated' || v === 'due';
+  if (needsDate && !label.last) return { skip: `${label.id || 'Label'} skipped: no calibration date` };
+  if (colorChoice === 'auto' && needsDate && label.failed) return { variant: 'donotuse', color: 'red' };
+  if (colorChoice === 'auto' && needsDate && label.due && today && label.due < today) return { variant: 'overdue', color: 'red' };
+  return { variant: v, color: resolveColor(colorChoice, label.due, today, v) };
+}
+
+const BY_NAMES = ['calibratedby', 'by', 'calibrator', 'technician', 'performedby', 'lab', 'provider'];
+const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
  * Batch lines "ID,last date,interval,by" (comma, semicolon or tab; header row optional).
- * Returns {labels: [{id,last,interval,due,by,line}], errors: [string], dateOrder}.
+ * With a header row, columns are matched by name (ID, Last calibration, Interval, Unit, Calibrated by or
+ * Owner), so the tracker's own CSV export works as is. Returns {labels: [{id,last,interval,due,by,line}], errors: [string], dateOrder}.
  */
 export function parseBatch(text, { dateOrder = 'auto', unitHint = 'months' } = {}) {
   const src = String(text ?? '').trim();
@@ -62,23 +82,40 @@ export function parseBatch(text, { dateOrder = 'auto', unitHint = 'months' } = {
   const rows = parseCSV(src, detectDelimiter(src));
   let start = 0;
   if (rows.length && !parseDate(rows[0][1]) && /id|tag|instrument|gage|gauge|date|last/i.test(rows[0].join(' '))) start = 1;
+  // Column positions: by header name when there is a header with ID and a date, else ID, date, interval, by.
+  let col = { id: 0, last: 1, interval: 2, unit: -1, by: 3, status: -1 };
+  if (start === 1) {
+    const m = guessMapping(rows[0]);
+    if (m.id >= 0 && m.last >= 0) {
+      const heads = rows[0].map(norm);
+      const byIdx = heads.findIndex((h) => BY_NAMES.includes(h));
+      const stIdx = heads.findIndex((h) => h === 'status' || h === 'statuscode');
+      col = { id: m.id, last: m.last, interval: m.interval, unit: m.unit, by: byIdx >= 0 ? byIdx : m.owner, status: stIdx };
+    }
+  }
+  const cell = (r, k) => (col[k] >= 0 ? (r[col[k]] ?? '').trim() : '');
   let order = dateOrder;
   if (order === 'auto') {
-    const found = detectDateOrder(rows.slice(start).map((r) => r[1]));
+    const found = detectDateOrder(rows.slice(start).map((r) => r[col.last]));
     order = found === 'dmy' ? 'dmy' : 'mdy';
   }
   const labels = [], errors = [];
   rows.slice(start).forEach((r, i) => {
     const line = i + start + 1;
-    const id = (r[0] ?? '').trim();
+    if (!r.some((c) => String(c ?? '').trim())) return; // blank line
+    const id = cell(r, 'id');
     if (!id) { errors.push(`Line ${line}: missing instrument ID`); return; }
-    const rawDate = (r[1] ?? '').trim();
+    const rawDate = cell(r, 'last');
     const last = parseDate(rawDate, order);
     if (rawDate && !last) { errors.push(`Line ${line}: cannot read the date "${rawDate}"`); return; }
-    const interval = (r[2] ?? '').trim();
+    const rawIv = cell(r, 'interval'), unit = cell(r, 'unit');
+    const interval = rawIv && unit && /^\d+(\.\d+)?$/.test(rawIv) ? `${rawIv} ${unit}` : rawIv;
     if (interval && !parseInterval(interval, unitHint)) { errors.push(`Line ${line}: cannot read the interval "${interval}"`); return; }
-    labels.push({ id, last, interval, due: dueFrom(last, interval, unitHint), by: (r[3] ?? '').trim(), line });
+    const st = cell(r, 'status'); // tracker handoff/export: 'failed' or 'Failed - do not use'
+    const failed = /^failed$/i.test(st) || isFailResult(st);
+    labels.push({ id, last, interval, due: dueFrom(last, interval, unitHint), by: cell(r, 'by'), line, ...(failed ? { failed: true } : {}) });
   });
+  if (!labels.length) errors.push('No labels: no row could be read. Use columns ID, Last calibration, Interval and Calibrated by (a header row is optional), or paste the tracker CSV export.');
   return { labels, errors, dateOrder: order };
 }
 
@@ -93,7 +130,7 @@ export function labelHTML(label, { variant = 'calibrated', color = 'green', size
   const s = SIZES[size] ? size : '2x1';
   const row = (k, val) => (val ? `<div class="lr"><span class="lk">${k}</span> <span class="lv">${e(val)}</span></div>` : '');
   if (SIZES[s].round) {
-    const short = { calibrated: 'CAL', due: 'CAL DUE', donotuse: 'DO NOT USE', oos: 'OUT OF SERVICE' }[v];
+    const short = { calibrated: 'CAL', due: 'CAL DUE', donotuse: 'DO NOT USE', oos: 'OUT OF SERVICE', overdue: 'OVERDUE' }[v];
     return `<div class="label sz-${s} c-${c}"><div class="lh">${short}</div>`
       + `<div class="lid">${e(label.id)}</div>`
       + (label.due ? `<div class="ldue">DUE ${e(formatDate(label.due, fmt))}</div>` : '') + '</div>';

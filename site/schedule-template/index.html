@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Schedule Template for Instruments (Excel, free) | Jarbas Labs</title>
+<meta name="description" content="Free calibration schedule template. Paste your instrument list from Excel (ID, description, last calibration, interval) and get a 12-month calibration schedule with overdue items, a calendar file for Outlook or Google Calendar, a CSV and a clean printout. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/schedule-template/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calibration schedule template">
+<meta property="og:description" content="Paste your instrument list, get a month-by-month calibration schedule for the next 12 months. Export .ics and CSV, print on one page. Free, runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/schedule-template/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .row-opts { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; align-items: center; }
+  .pill { display: inline-block; padding: .05rem .55rem; border-radius: 999px; background: #eef3f2; font-weight: 600; font-size: .9rem; }
+  .pill.red { background: #fbe3e1; color: var(--red); } .pill.orange { background: #fdebd6; color: var(--orange); }
+  table.sched { font-size: .85rem; }
+  table.sched th, table.sched td { padding: .3rem .35rem; text-align: center; border: 1px solid var(--line); }
+  table.sched tbody th, table.sched tbody td:nth-child(2) { text-align: left; }
+  table.sched caption { text-align: left; font-size: .85rem; color: var(--muted); padding: .3rem 0; caption-side: top; }
+  table.sched tfoot { font-weight: 700; background: #f3f6f5; }
+  .nw { white-space: nowrap; }
+  .od { background: #fff6f5; }
+  tr.is-overdue th { border-left: 4px solid var(--red); }
+  .due { display: inline-block; min-width: 1.8em; padding: .05rem .3rem; border-radius: 4px; background: #e3f0e8; color: var(--green); font-weight: 700; }
+  .due.soon { background: #fdebd6; color: var(--orange); }
+  .due.over { background: #fbe3e1; color: var(--red); white-space: nowrap; }
+  .due.proj { outline: 1px dashed currentColor; }
+  .cta { font-weight: 600; }
+  .card { min-width: 0; }
+  #grid { overflow-x: auto; max-width: 100%; }
+  table.sched { min-width: 760px; }
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    body { background: #fff; font-size: 10pt; }
+    .skip, .top, footer, .no-print, .prose { display: none !important; }
+    .card { border: 0; padding: 0; margin: 0; }
+    .table-wrap { overflow: visible; }
+    table.sched { font-size: 8pt; width: 100%; }
+    table.sched thead th { position: static; }
+    table.sched tr { break-inside: avoid; }
+    .due, .od, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.sched caption { color: #000; font-size: 9pt; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calibration Schedule Template",
+      "url": "https://jarbaslabs.dev/calibration/schedule-template/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Turn an instrument list (ID, description, last calibration date, interval) into a 12-month calibration schedule. Highlights overdue instruments, exports an .ics calendar and a CSV, and prints on one landscape page.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is a calibration schedule?", "acceptedAnswer": { "@type": "Answer", "text": "A list of every measuring instrument with the date its next calibration is due, usually laid out month by month for the coming year. It lets the quality team plan lab visits and spot overdue instruments before an audit." } },
+        { "@type": "Question", "name": "What columns does a calibration schedule template need?", "acceptedAnswer": { "@type": "Answer", "text": "At least an instrument ID, a description, the last calibration date and the calibration interval. Location, owner and the calibration provider are useful extras. The due date is the last calibration date plus the interval." } },
+        { "@type": "Question", "name": "Can I use my Excel calibration list?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Select the columns in Excel or Google Sheets, copy and paste them into the box, or save the sheet as CSV and open it here. A header row is matched by name; without one, the columns are read as ID, description, last calibration and interval." } },
+        { "@type": "Question", "name": "How do I put calibration due dates in Outlook or Google Calendar?", "acceptedAnswer": { "@type": "Answer", "text": "Click Download calendar (.ics) and import the file into Outlook, Google Calendar or Apple Calendar. Each due date becomes an all-day event with a reminder a few days before. Importing it again updates the same events instead of adding copies in most calendars." } },
+        { "@type": "Question", "name": "How are overdue instruments shown?", "acceptedAnswer": { "@type": "Answer", "text": "Instruments whose due date has already passed are listed in the red Overdue column. Their later due dates in the schedule are dashed: they assume the instrument is calibrated today. ISO 9001 clause 7.1.5 expects overdue instruments to be identified and kept out of use." } },
+        { "@type": "Question", "name": "Is my instrument list uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The schedule is built in your browser. Nothing you paste is sent to a server or stored, and there is no account." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the schedule</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Calibration schedule template</h1>
+    <p class="lead">Paste your instrument list and get a month-by-month calibration schedule for the next 12 months, with overdue instruments in red. Export to Outlook or Google Calendar, CSV for Excel, or print it. Free, no signup, runs in your browser.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="in-h" class="card no-print">
+    <h2 id="in-h">1. Your instrument list</h2>
+    <label for="list">Paste from Excel or Google Sheets: ID, description, last calibration date, interval (a header row is optional)</label>
+    <textarea id="list" rows="7" spellcheck="false"></textarea>
+    <div class="row-opts">
+      <label>Or open a CSV file <input id="file" type="file" accept=".csv,.txt,text/csv"></label>
+      <label>Dates like 03/04/2026 mean
+        <select id="order"><option value="auto" selected>detect automatically</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
+      </label>
+    </div>
+    <div class="btns">
+      <button type="button" id="go" class="primary">Build schedule</button>
+      <button type="button" id="example">Load example</button>
+      <button type="button" id="tracker" class="link">Use the list saved in the free tracker</button>
+    </div>
+    <p class="small">Intervals: "12", "12 months", "6m", "90 days", "2 weeks", "1 year", "annual". A number alone counts as months.</p>
+  </section>
+
+  <section aria-labelledby="out-h" class="card">
+    <h2 id="out-h" class="no-print">2. Calibration schedule, next 12 months</h2>
+    <p id="summary" aria-live="polite"></p>
+    <p id="msg" class="msg small no-print" aria-live="polite"></p>
+    <div class="btns no-print">
+      <button type="button" id="ics" class="primary">Download calendar (.ics)</button>
+      <label class="nw" style="margin:0">Remind <input id="remind" type="number" min="0" step="1" value="7" inputmode="numeric" style="display:inline;width:4.5em"> days before</label>
+      <button type="button" id="csv">Download CSV</button>
+      <label class="nw" style="margin:0"><span class="sr">CSV separator</span>
+        <select id="sep" style="display:inline;width:auto"><option value=",">comma (,)</option><option value=";">semicolon (;) for European Excel</option></select>
+      </label>
+      <button type="button" id="print">Print (landscape)</button>
+    </div>
+    <div id="grid" class="table-wrap" role="region" aria-label="Schedule grid, scrolls sideways" tabindex="0"></div>
+    <p class="small">Green: due later. Orange: due within 30 days. Red: overdue. Dashed: projected, if the overdue instrument is calibrated today.</p>
+    <p class="cta no-print"><a href="../">Track every instrument free, record calibrations as you go &rarr;</a> <span class="small">Unlimited instruments, overdue and 30/60/90-day views, no signup.</span></p>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">What a calibration schedule is for</h2>
+    <p>A calibration schedule shows, for every gauge, caliper, micrometer, torque wrench, scale or thermometer, when its next calibration is due. Laid out month by month, it tells you how many instruments go to the lab each month, which ones you must recall from the shop floor, and what is already overdue. Auditors for ISO 9001 (clause 7.1.5) and ISO/IEC 17025 usually ask to see it.</p>
+    <p>Each due date is the last calibration date plus the interval. Month intervals keep the same day of the month and fall back to the month end when that day does not exist, so January 31 plus 1 month is February 28, or February 29 in a leap year. Repeat dates are counted from the last calibration, so a monthly instrument calibrated on January 31 stays on the month end all year instead of drifting to the 28th.</p>
+
+    <h2 id="excel-h">How to use it with Excel</h2>
+    <ol>
+      <li>Keep your master list in Excel with columns ID, Description, Last calibration, Interval (and Unit if you mix days and months). No list yet? Start from the free <a href="../log-template/">calibration log template</a>.</li>
+      <li>Select those columns, including the header row, copy, and paste them in the box above. Or save the sheet as CSV and open the file.</li>
+      <li>Click Build schedule. Check the red Overdue column first.</li>
+      <li>Download the CSV to keep the 12-month schedule next to your list (pick semicolon if your Excel uses commas for decimals), the .ics to get reminders in Outlook or Google Calendar, or print it for the quality board.</li>
+    </ol>
+    <p>Prefer formulas inside the sheet? See the <a href="../excel-due-date-formula/">Excel calibration due date formula</a>.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What is a calibration schedule?</summary><p>A list of every measuring instrument with the date its next calibration is due, usually laid out month by month for the coming year. It lets the quality team plan lab visits and spot overdue instruments before an audit.</p></details>
+    <details><summary>What columns does a calibration schedule template need?</summary><p>At least an instrument ID, a description, the last calibration date and the calibration interval. Location, owner and the calibration provider are useful extras. The due date is the last calibration date plus the interval.</p></details>
+    <details><summary>Can I use my Excel calibration list?</summary><p>Yes. Select the columns in Excel or Google Sheets, copy and paste them into the box, or save the sheet as CSV and open it here. A header row is matched by name; without one, the columns are read as ID, description, last calibration and interval.</p></details>
+    <details><summary>How do I put calibration due dates in Outlook or Google Calendar?</summary><p>Click Download calendar (.ics) and import the file into Outlook, Google Calendar or Apple Calendar. Each due date becomes an all-day event with a reminder a few days before. Importing it again updates the same events instead of adding copies in most calendars.</p></details>
+    <details><summary>How are overdue instruments shown?</summary><p>Instruments whose due date has already passed are listed in the red Overdue column. Their later due dates in the schedule are dashed: they assume the instrument is calibrated today. ISO 9001 clause 7.1.5 expects overdue instruments to be identified and kept out of use.</p></details>
+    <details><summary>Is my instrument list uploaded anywhere?</summary><p>No. The schedule is built in your browser. Nothing you paste is sent to a server or stored, and there is no account.</p></details>
+
+    <p class="cta"><a href="../">Open the free calibration tracker &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Calibration schedule template by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>. Not affiliated with Microsoft, Google or ISO.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

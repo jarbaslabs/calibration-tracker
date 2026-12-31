@@ -75,6 +75,18 @@ test('ICS for one due date has an all-day event and the reminder', () => {
   assert.doesNotMatch(dueICS({ due: '2027-01-15' }), /VALARM/);
 });
 
+test('ICS for a past due date goes on today, flagged OVERDUE', () => {
+  const ics = dueICS({ due: '2026-11-30', title: 'Calibration due: GA-011', remindDays: 7, now: new Date('2026-12-30T12:00:00Z'), today: '2026-12-30' });
+  const un = ics.replace(/\r\n /g, '');
+  assert.match(un, /DTSTART;VALUE=DATE:20261230\r\n/);
+  assert.match(un, /SUMMARY:OVERDUE \(was due 2026-11-30\): Calibration due: GA-011/);
+  assert.match(un, /TRIGGER:PT9H/);
+  assert.doesNotMatch(un, /20261130/);
+  const future = dueICS({ due: '2027-01-15', title: 'X', today: '2026-12-30' });
+  assert.match(future, /DTSTART;VALUE=DATE:20270115/);
+  assert.doesNotMatch(future, /OVERDUE/);
+});
+
 test('page: keyword in title and H1, canonical, JSON-LD parses, no external scripts', () => {
   const html = readFileSync(new URL('../site/due-date-calculator/index.html', import.meta.url), 'utf8');
   assert.match(html, /<title>Calibration Due Date Calculator \(interval, month-end, grace\) \| Jarbas Labs<\/title>/);

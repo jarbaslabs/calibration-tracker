@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   detectDelimiter, parseCSV, guessMapping, mappingComplete, parseDate, detectDateOrder, parseInterval,
-  addInterval, nextDue, statusOf, summarize, importRows, mergeById, recordCalibration, toCSV, toICS, foldLine,
+  addInterval, nextDue, statusOf, summarize, importRows, mergeById, recordCalibration, toCSV, toICS, foldLine, icsDate, intervalText, STATUS_TEXT,
 } from '../site/calib.js';
 
 test('delimiter detection', () => {
@@ -22,7 +22,7 @@ test('CSV parsing: quotes, doubled quotes, newlines, CRLF, BOM, blank rows', () 
 
 test('header mapping', () => {
   const m = guessMapping(['Gage ID', 'Description', 'Location', 'Last Calibration Date', 'Frequency', 'Unit', 'Responsible']);
-  assert.deepEqual(m, { id: 0, description: 1, location: 2, last: 3, interval: 4, unit: 5, owner: 6 });
+  assert.deepEqual(m, { id: 0, description: 1, location: 2, last: 3, interval: 4, unit: 5, owner: 6, asFound: -1, asLeft: -1, cert: -1, by: -1 });
   assert.ok(mappingComplete(m));
   const bad = guessMapping(['foo', 'bar']);
   assert.equal(mappingComplete(bad), false);
@@ -97,7 +97,7 @@ test('import rows from the template file', () => {
   assert.deepEqual(errors, []);
   assert.equal(items.length, 3);
   assert.deepEqual(items[2], { id: 'CAL-003', description: 'Torque wrench 20-100 Nm', location: 'Assembly', owner: 'Maintenance',
-    last: '2026-11-01', interval: 90, unit: 'days', history: ['2026-11-01'] });
+    last: '2026-11-01', interval: 90, unit: 'days', history: [{ date: '2026-11-01', asFound: '', asLeft: '', cert: '', by: '' }] });
   assert.equal(nextDue(items[0]), '2027-01-15');
 });
 
@@ -117,7 +117,7 @@ test('merge and record calibration', () => {
   assert.equal(merged[0].last, '2026-06-01');
   const r = recordCalibration({ id: 'A', last: '2026-01-01', interval: 12, unit: 'months', history: ['2026-01-01'] }, '2026-12-30');
   assert.equal(r.last, '2026-12-30');
-  assert.deepEqual(r.history, ['2026-01-01', '2026-12-30']);
+  assert.deepEqual(r.history.map((h) => h.date), ['2026-01-01', '2026-12-30']);
   assert.equal(nextDue(r), '2027-12-30');
 });
 
@@ -126,7 +126,9 @@ test('CSV export round-trips', () => {
   const csv = toCSV(list, '2026-12-30');
   assert.match(csv, /^ID,Description/);
   const rows = parseCSV(csv);
-  assert.deepEqual(rows[1], ['A,1', 'Says "hi"', '', '2026-01-31', '1', 'months', 'Q', '2026-02-28', 'overdue']);
+  assert.deepEqual(rows[0].slice(8, 10), ['Status', 'Status code']);
+  assert.deepEqual(rows[0].slice(-4), ['As found', 'As left', 'Certificate no.', 'Calibrated by']);
+  assert.deepEqual(rows[1], ['A,1', 'Says "hi"', '', '2026-01-31', '1', 'months', 'Q', '2026-02-28', 'Overdue', 'overdue', '', '', '', '']);
   const back = importRows(rows, guessMapping(rows[0])).items[0];
   assert.equal(back.id, 'A,1');
   assert.equal(nextDue(back), '2026-02-28');
@@ -137,16 +139,55 @@ test('ICS: valid structure, all-day events, escaping, folding', () => {
     { id: 'CAL-1', description: 'Caliper; 150, mm', location: 'Lab', owner: 'Q', last: '2026-01-31', interval: 1, unit: 'months' },
     { id: 'CAL-2', last: null, interval: 12, unit: 'months' },
   ];
-  const ics = toICS(list, new Date('2026-12-30T12:00:00Z'));
+  const ics = toICS(list, new Date('2026-12-30T12:00:00Z'), '2026-01-01');
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'));
   assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 1);
   assert.match(ics, /DTSTART;VALUE=DATE:20260228/);
   assert.match(ics, /DTEND;VALUE=DATE:20260301/);
   assert.match(ics, /DTSTAMP:20261230T120000Z/);
-  assert.match(ics, /Caliper\; 150\\, mm/);
+  assert.match(ics, /Caliper\\; 150\\, mm/);
   for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   const long = 'DESCRIPTION:' + 'é'.repeat(100);
   const folded = foldLine(long);
   assert.equal(folded.split('\r\n ').join(''), long);
+});
+
+test('ICS: overdue items go on today, flagged OVERDUE, with a same-day reminder', () => {
+  const list = [
+    { id: 'OLD', last: '2025-01-15', interval: 12, unit: 'months' },
+    { id: 'NEW', last: '2026-12-01', interval: 1, unit: 'months' },
+  ];
+  const ics = toICS(list, new Date('2026-12-30T12:00:00Z'), '2026-12-30');
+  const [, old, neu] = ics.split('BEGIN:VEVENT');
+  const unfold = (t) => t.replace(/\r\n /g, '');
+  assert.match(old, /DTSTART;VALUE=DATE:20261230/);
+  assert.match(unfold(old), /SUMMARY:OVERDUE calibration \(was due 2026-01-15\): OLD/);
+  assert.match(old, /TRIGGER:PT9H/);
+  assert.doesNotMatch(old, /TRIGGER:-P7D/);
+  assert.match(neu, /DTSTART;VALUE=DATE:20270101/);
+  assert.match(neu, /SUMMARY:Calibration due: NEW/);
+  assert.match(unfold(neu), /Interval: 1 month\\n|Interval: 1 month\r/);
+  assert.equal(icsDate('2026-01-01', '2026-12-30').overdue, true);
+  assert.deepEqual(icsDate('2027-01-01', '2026-12-30'), { date: '2027-01-01', overdue: false });
+});
+
+test('intervalText is singular for 1', () => {
+  assert.equal(intervalText(1, 'months'), '1 month');
+  assert.equal(intervalText(12, 'months'), '12 months');
+  assert.equal(intervalText(1, 'days'), '1 day');
+  assert.equal(intervalText(90, 'days'), '90 days');
+  assert.equal(intervalText(null, 'months'), '');
+  assert.equal(STATUS_TEXT.due30, 'Due within 30 days');
+});
+
+test('lists saved by older versions with the interval as text still compute due dates', () => {
+  assert.equal(nextDue({ last: '2026-01-15', interval: '12', unit: 'months' }), '2027-01-15');
+  assert.equal(nextDue({ last: '2026-01-31', interval: '1' }), '2026-02-28');
+  assert.equal(statusOf({ last: '2025-06-01', interval: '12', unit: 'months' }, '2026-12-30'), 'overdue');
+});
+
+test('.ics escapes semicolons in text', () => {
+  const ics = toICS([{ id: 'M1', description: 'Mic; 0-25', last: '2026-11-01', interval: 12, unit: 'months' }], new Date('2026-12-30T12:00:00Z'), '2026-12-30');
+  assert.match(ics, /SUMMARY:Calibration due: M1 Mic\\; 0-25/);
 });

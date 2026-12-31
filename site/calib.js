@@ -1,6 +1,8 @@
 // Pure logic for the calibration tracker. No DOM. Used by the page and by node:test.
 
-export const FIELDS = ['id', 'description', 'location', 'last', 'interval', 'unit', 'owner'];
+export const FIELDS = ['id', 'description', 'location', 'last', 'interval', 'unit', 'owner', 'asFound', 'asLeft', 'cert', 'by'];
+/** Audit fields kept per calibration record (our log template has them too). */
+export const AUDIT = ['asFound', 'asLeft', 'cert', 'by'];
 
 const ALIASES = {
   id: ['id', 'asset', 'assetid', 'assetno', 'gage', 'gageid', 'gauge', 'gaugeid', 'instrument', 'instrumentid', 'tag', 'tagno', 'serial', 'serialno', 'serialnumber', 'number', 'no', 'code'],
@@ -10,7 +12,13 @@ const ALIASES = {
   interval: ['interval', 'calibrationinterval', 'calinterval', 'frequency', 'freq', 'period', 'intervalmonths', 'intervaldays', 'months', 'days', 'cycle'],
   unit: ['unit', 'intervalunit', 'units', 'frequencyunit', 'periodunit'],
   owner: ['owner', 'responsible', 'custodian', 'assignedto', 'user', 'person', 'contact'],
+  asFound: ['asfound', 'found', 'asfoundcondition', 'asfoundresult', 'asfoundstatus', 'conditionasfound', 'asreceived'],
+  asLeft: ['asleft', 'left', 'asleftcondition', 'asleftresult', 'asleftstatus', 'conditionasleft', 'asreturned'],
+  cert: ['certificateno', 'certificatenumber', 'certificate', 'certno', 'certnumber', 'certificateid', 'cert', 'certid', 'calibrationcertificate', 'report', 'reportno'],
+  by: ['calibratedby', 'technician', 'performedby', 'calibrator', 'tech', 'by', 'calibrationby', 'doneby', 'calibrationlab', 'calibrationprovider'],
 };
+// Too short or too generic for the "contains" pass ("Days left" must not become As left).
+const NO_PARTIAL = new Set(['found', 'left', 'cert', 'tech', 'report', 'certid']);
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -63,11 +71,12 @@ export function guessMapping(headers) {
       if (i >= 0) { map[f] = i; used.add(i); break; }
     }
   }
-  // Second pass: partial matches (e.g. "Last calibration date (yyyy-mm-dd)").
-  for (const f of FIELDS) {
+  // Second pass: partial matches (e.g. "Last calibration date (yyyy-mm-dd)"). Audit fields first, so
+  // "Certificate number" is never taken as the ID.
+  for (const f of [...AUDIT, ...FIELDS.filter((x) => !AUDIT.includes(x))]) {
     if (map[f] >= 0) continue;
     for (const alias of ALIASES[f]) {
-      if (alias.length < 4) continue;
+      if (alias.length < 4 || NO_PARTIAL.has(alias)) continue;
       const i = h.findIndex((x, j) => !used.has(j) && x.includes(alias));
       if (i >= 0) { map[f] = i; used.add(i); break; }
     }
@@ -175,8 +184,9 @@ export const daysBetween = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 86400000
 
 /** Add an interval. Months clamp to the month end: Jan 31 + 1 month = Feb 28 (or 29). */
 export function addInterval(isoDate, n, unit) {
+  n = Number(n); // lists saved by older versions may hold the interval as text ("12")
   const [y, m, d] = isoDate.split('-').map(Number);
-  if (unit === 'days') {
+  if (unitKey(unit) === 'days') {
     const dt = new Date(Date.UTC(y, m - 1, d) + n * 86400000);
     return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
   }
@@ -185,13 +195,48 @@ export function addInterval(isoDate, n, unit) {
   return iso(ny, nm, Math.min(d, daysInMonth(ny, nm)));
 }
 
+/** 'days' for "days", "Days", "d", "dias"; 'months' for anything else. */
+export const unitKey = (unit) => (/^\s*d/i.test(typeof unit === 'string' ? unit : '') ? 'days' : 'months');
+
 export function nextDue(inst) {
   if (!inst.last || !inst.interval) return null;
   return addInterval(inst.last, inst.interval, inst.unit || 'months');
 }
 
-/** overdue | due30 | due60 | due90 | ok | unknown */
+/**
+ * True when free text says the instrument failed: Fail, Failed, Out of tolerance, OOT, Out of spec, Reject(ed),
+ * Not OK, NOK, NG, Do not use, Non-conforming, Out of service, Scrapped, Retired. Conservative: empty text, numbers,
+ * any pass wording (Pass, OK, In/Within tolerance, "Pass after adjustment") and negated failures ("Not failed") are false.
+ */
+export function isFailResult(text) {
+  let s = String(prim(text) ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  if (s.length > 2000) s = s.slice(0, 2000); // bound regex work on hostile input
+  if (!s || (/\d/.test(s) && /^[-+\u00b1]?[\d.,\s]*[a-z%\u00b5\u03bc\u00b0/]{0,4}$/.test(s))) return false; // empty or a reading like "10.002 mm"
+  // Clauses about the As found condition do not describe As left ("Failed as found, adjusted", "Fail (as found)").
+  s = s.replace(/\s*[([]\s*(as[\s-]?found)\s*[)\]]/g, ' $1').split(/[,;()\[\]]+|\s+-\s+|\s+\u2013\s+/).filter((c) => !/\bas[\s-]?found\b/.test(c)).join(', ').trim();
+  if (!s) return false;
+  // Negated pass wording is a failure.
+  if (/\b(not|isn't|is not|wasn't|was not)\s+(pass|passed|ok|okay|in tol\w*|within tol\w*|in spec\w*|within spec\w*|acceptable)\b/.test(s)) return true;
+  if (/\bnon[\s-]?conform\w*/.test(s)) return true;
+  // Drop negated failures ("not failed", "no failures", "did not fail") before looking for pass or fail words.
+  s = s.replace(/\b(not|no|never|non|didn't|did not|without)[\s-]+(fail\w*|out of \w+|oot|reject\w*)/g, ' ');
+  if (/\b(pass|passed|passes|ok|okay|in tol\w*|within tol\w*|in spec\w*|within spec\w*|acceptable)\b/.test(s)) return false;
+  return /\bfail(s|ed|ing|ure)?\b/.test(s)
+    || /\bout[\s-]+of[\s-]+(tol\w*|spec\w*|cal\w*|service|limits?)\b/.test(s)
+    || /\b(exceed\w*|beyond|outside)\s+(the\s+)?(tol\w*|spec\w*|limits?)\b/.test(s)
+    || /\b(oot|nok|rejected|reject|scrapped|scrap|retired|condemned|inoperative)\b/.test(s)
+    || /\bdo(?: not|n't) use\b/.test(s)
+    || /^n\.?g\.?$/.test(s);
+}
+
+/**
+ * failed | overdue | due30 | due60 | due90 | ok | unknown.
+ * 'failed' (ISO 9001 7.1.5: not fit for use) wins over the due date when the newest record's As left fails.
+ * Only As left counts: As found "Fail" with As left empty is ambiguous (it may have been adjusted), so the
+ * due date decides. Recording a new calibration with a passing As left brings the due-date status back.
+ */
 export function statusOf(inst, today) {
+  if (isFailResult(latestRecord(inst).asLeft)) return 'failed';
   const due = nextDue(inst);
   if (!due) return 'unknown';
   const left = daysBetween(today, due);
@@ -203,7 +248,7 @@ export function statusOf(inst, today) {
 }
 
 export function summarize(list, today) {
-  const out = { overdue: 0, due30: 0, due60: 0, due90: 0, ok: 0, unknown: 0, total: list.length };
+  const out = { failed: 0, overdue: 0, due30: 0, due60: 0, due90: 0, ok: 0, unknown: 0, total: list.length };
   for (const i of list) out[statusOf(i, today)]++;
   return out;
 }
@@ -224,45 +269,153 @@ export function importRows(rows, mapping, { dateOrder = 'mdy', unitHint = 'month
     const unitCol = get(r, 'unit');
     const iv = parseInterval(get(r, 'interval'), unitCol || unitHint);
     if (get(r, 'interval') && !iv) errors.push({ line, reason: `could not read interval "${get(r, 'interval')}"` });
+    const rec = { date: last, asFound: get(r, 'asFound'), asLeft: get(r, 'asLeft'), cert: get(r, 'cert'), by: get(r, 'by') };
     items.push({
       id, description: get(r, 'description'), location: get(r, 'location'), owner: get(r, 'owner'),
-      last, interval: iv ? iv.n : null, unit: iv ? iv.unit : unitHint, history: last ? [last] : [],
+      last, interval: iv ? iv.n : null, unit: iv ? iv.unit : unitKey(unitHint), history: last ? [rec] : [],
     });
   });
   return { items, errors };
 }
 
-/** Merge imported items into a list by ID (imported wins). */
+const hasDetails = (r) => AUDIT.some((k) => r[k]);
+// Stored data can be anything (hand-edited or hostile localStorage): objects become '' so String() never throws.
+const prim = (v) => (v !== null && typeof v === 'object' ? '' : v);
+const clean = (v) => String(prim(v) ?? '').trim();
+
+/** One history record {date, asFound, asLeft, cert, by}. Older versions saved plain date strings. */
+export function normalizeRecord(r) {
+  if (typeof r === 'string') return { date: r, asFound: '', asLeft: '', cert: '', by: '' };
+  if (!r || typeof r !== 'object') return null;
+  const date = parseDate(prim(r.date));
+  if (!date) return null;
+  return { date, asFound: clean(r.asFound), asLeft: clean(r.asLeft), cert: clean(r.cert), by: clean(r.by) };
+}
+
+/**
+ * Bring an instrument saved by any version up to date: history as records sorted by date, interval as a
+ * number (old lists may hold "12" or "12 months"), unit as 'months' or 'days'. Returns null when unusable.
+ */
+export function normalizeItem(raw) {
+  if (!raw || typeof raw !== 'object' || clean(raw.id) === '') return null;
+  const item = { ...raw, id: clean(raw.id) };
+  for (const k of ['description', 'location', 'owner']) item[k] = clean(raw[k]);
+  item.last = raw.last ? parseDate(prim(raw.last)) : null;
+  if (raw.interval == null || raw.interval === '') item.interval = null;
+  else {
+    const iv = parseInterval(prim(raw.interval), unitKey(raw.unit));
+    item.interval = iv ? iv.n : null;
+    item.unit = iv ? iv.unit : unitKey(raw.unit);
+  }
+  item.unit = item.unit ? unitKey(item.unit) : 'months';
+  const recs = (Array.isArray(raw.history) ? raw.history : []).map(normalizeRecord).filter(Boolean);
+  const byDate = new Map();
+  for (const r of recs) { const o = byDate.get(r.date); if (!o || hasDetails(r) || !hasDetails(o)) byDate.set(r.date, r); }
+  if (item.last && !byDate.has(item.last)) byDate.set(item.last, normalizeRecord(item.last));
+  item.history = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return item;
+}
+
+/** The newest calibration record, or an empty one. */
+export function latestRecord(inst) {
+  const h = inst.history || [];
+  const r = h.length ? normalizeRecord(h[h.length - 1]) : null;
+  return r || { date: inst.last || '', asFound: '', asLeft: '', cert: '', by: '' };
+}
+
+/** Merge imported items into a list by ID (imported wins; calibration records of both are kept). */
 export function mergeById(list, incoming) {
   const map = new Map(list.map((i) => [i.id, i]));
-  for (const i of incoming) map.set(i.id, { ...(map.get(i.id) || {}), ...i });
+  for (const i of incoming) {
+    const old = map.get(i.id) || {};
+    const merged = { ...old, ...i };
+    if (old.history || i.history) merged.history = [...(old.history || []), ...(i.history || [])];
+    map.set(i.id, normalizeItem(merged) || merged);
+  }
   return [...map.values()];
 }
 
-/** Record a calibration: new last date, keep a short history. */
-export function recordCalibration(inst, dateISO) {
-  const history = [...(inst.history || [])];
-  if (!history.includes(dateISO)) history.push(dateISO);
-  history.sort();
+/**
+ * Record a calibration: new last date, and a history record with the optional audit details
+ * {asFound, asLeft, cert, by}. A bare record on the same date (from an import or an edit) is replaced.
+ */
+export function recordCalibration(inst, dateISO, details = {}) {
+  const rec = { date: dateISO, asFound: clean(details.asFound), asLeft: clean(details.asLeft), cert: clean(details.cert), by: clean(details.by) };
+  const history = (inst.history || []).map(normalizeRecord).filter(Boolean)
+    .filter((r) => !(r.date === dateISO && !hasDetails(r)));
+  history.push(rec);
+  history.sort((a, b) => a.date.localeCompare(b.date));
   return { ...inst, last: dateISO, history };
 }
 
+/**
+ * Neutralize spreadsheet formulas in user text (CSV/formula injection): a cell starting with = + - @ tab or CR
+ * gets a leading apostrophe, so Excel and Sheets show it as text instead of running it.
+ */
+export const formulaSafe = (v) => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; };
+
 const csvCell = (v) => {
-  const s = String(v ?? '');
+  const s = formulaSafe(v);
   return /[",;\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
+/** Plain-English status for people; the short code (overdue, due30...) stays for formulas and filters. */
+export const STATUS_TEXT = {
+  failed: 'Failed - do not use', overdue: 'Overdue', due30: 'Due within 30 days', due60: 'Due in 31-60 days', due90: 'Due in 61-90 days',
+  ok: 'OK', unknown: 'No date or interval',
+};
+
+/** "1 month", "12 months", "1 day", "90 days". */
+export function intervalText(n, unit = 'months') {
+  if (!n) return '';
+  const u = unit === 'days' ? 'day' : 'month';
+  return `${n} ${u}${Number(n) === 1 ? '' : 's'}`;
+}
+
 export function toCSV(list, today) {
-  const head = ['ID', 'Description', 'Location', 'Last calibration', 'Interval', 'Unit', 'Owner', 'Next due', 'Status'];
+  const head = ['ID', 'Description', 'Location', 'Last calibration', 'Interval', 'Unit', 'Owner', 'Next due', 'Status', 'Status code',
+    'As found', 'As left', 'Certificate no.', 'Calibrated by'];
   const lines = [head.join(',')];
   for (const i of list) {
+    const st = today ? statusOf(i, today) : '';
+    const r = latestRecord(i);
     lines.push([i.id, i.description, i.location, i.last, i.interval, i.unit, i.owner, nextDue(i),
-      today ? statusOf(i, today) : ''].map(csvCell).join(','));
+      st ? STATUS_TEXT[st] : '', st, r.asFound, r.asLeft, r.cert, r.by].map(csvCell).join(','));
   }
   return lines.join('\r\n') + '\r\n';
 }
 
-const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+/** Every calibration record, one row each, oldest first per instrument: the audit trail. */
+export function historyCSV(list) {
+  const head = ['ID', 'Description', 'Location', 'Calibration date', 'As found', 'As left', 'Certificate no.', 'Calibrated by'];
+  const lines = [head.join(',')];
+  for (const i of list) {
+    for (const r of (i.history || []).map(normalizeRecord).filter(Boolean)) {
+      lines.push([i.id, i.description, i.location, r.date, r.asFound, r.asLeft, r.cert, r.by].map(csvCell).join(','));
+    }
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+/** localStorage key the sticker generator reads once when opened with ?from=tracker. */
+export const STICKER_HANDOFF_KEY = 'jl-calibration-sticker-handoff';
+
+/**
+ * CSV for the sticker generator: ID, last date, interval, unit, calibrated by (latest record, else owner), and
+ * Status = 'failed' when the latest As left failed, so the sticker prints DO NOT USE.
+ */
+export function stickerCSV(list) {
+  const lines = [['ID', 'Last calibration', 'Interval', 'Unit', 'Calibrated by', 'Status'].join(',')];
+  // Only our own parser reads this (never a spreadsheet), so no formula apostrophe: it would print on the sticker.
+  const cellQ = (v) => { const s = String(v ?? ''); return /[",;\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  for (const i of list) {
+    const r = latestRecord(i);
+    lines.push([i.id, i.last, i.interval, i.unit, r.by || i.owner, isFailResult(r.asLeft) ? 'failed' : ''].map(cellQ).join(','));
+  }
+  return lines.join('\r\n') + '\r\n';
+}
+
+const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 
 /** Fold lines to 75 octets as RFC 5545 asks (continuation lines start with a space). */
 export function foldLine(line) {
@@ -279,24 +432,40 @@ export function foldLine(line) {
   return out.join('\r\n ');
 }
 
-/** All-day events on each next-due date, with a reminder 7 days before. */
-export function toICS(list, now = new Date()) {
+/**
+ * Where an .ics event goes. A due date already past would land in the past and never remind,
+ * so overdue items go on `today` and are flagged. Returns {date, overdue}.
+ */
+export function icsDate(due, today) {
+  if (today && due < today) return { date: today, overdue: true };
+  return { date: due, overdue: false };
+}
+
+/**
+ * All-day events on each next-due date, with a reminder 7 days before. Overdue items go on today,
+ * with OVERDUE in the title and a reminder at 9:00 that day.
+ */
+export function toICS(list, now = new Date(), today = todayISO(now)) {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:Calibration due dates'];
   for (const i of list) {
     const due = nextDue(i);
     if (!due) continue;
-    const start = due.replace(/-/g, '');
-    const end = addInterval(due, 1, 'days').replace(/-/g, '');
+    const at = icsDate(due, today);
+    const start = at.date.replace(/-/g, '');
+    const end = addInterval(at.date, 1, 'days').replace(/-/g, '');
     const uidPart = String(i.id).replace(/[^A-Za-z0-9._-]/g, '_');
-    const desc = [i.description, i.location && `Location: ${i.location}`, i.owner && `Owner: ${i.owner}`,
-      i.last && `Last calibration: ${i.last}`, i.interval && `Interval: ${i.interval} ${i.unit}`].filter(Boolean).join('\n');
-    lines.push('BEGIN:VEVENT', `UID:${uidPart}-${start}@calibration.jarbaslabs.dev`, `DTSTAMP:${stamp}`,
+    const desc = [at.overdue && `OVERDUE since ${due}: tag it out of use until it is calibrated.`,
+      i.description, i.location && `Location: ${i.location}`, i.owner && `Owner: ${i.owner}`,
+      i.last && `Last calibration: ${i.last}`, i.interval && `Interval: ${intervalText(i.interval, i.unit)}`].filter(Boolean).join('\n');
+    const title = `${at.overdue ? `OVERDUE calibration (was due ${due})` : 'Calibration due'}: ${i.id}${i.description ? ' ' + i.description : ''}`;
+    lines.push('BEGIN:VEVENT', `UID:${uidPart}-${at.overdue ? 'overdue' : start}@calibration.jarbaslabs.dev`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${icsEscape(`Calibration due: ${i.id}${i.description ? ' ' + i.description : ''}`)}`,
-      `DESCRIPTION:${icsEscape(desc)}`, 'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`Calibration due in 7 days: ${i.id}`)}`, 'TRIGGER:-P7D', 'END:VALARM',
+      `SUMMARY:${icsEscape(title)}`, `DESCRIPTION:${icsEscape(desc)}`, 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY',
+      ...(at.overdue ? [`DESCRIPTION:${icsEscape(`OVERDUE calibration: ${i.id}`)}`, 'TRIGGER:PT9H']
+        : [`DESCRIPTION:${icsEscape(`Calibration due in 7 days: ${i.id}`)}`, 'TRIGGER:-P7D']), 'END:VALARM',
       'END:VEVENT');
   }
   lines.push('END:VCALENDAR');

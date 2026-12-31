@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO 9001 Clause 7.1.5 Calibration Requirements: Checklist | Jarbas Labs</title>
+<meta name="description" content="Free interactive ISO 9001 7.1.5 calibration checklist: identification, intervals, traceability, status labels, protection, out-of-tolerance review and records. Tick items, save in your browser, print or export to Markdown.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/iso-9001-7-1-5/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ISO 9001 7.1.5 calibration checklist">
+<meta property="og:description" content="What auditors usually check for calibrated measuring equipment under ISO 9001 clause 7.1.5, as a checklist you can tick, print and export.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/iso-9001-7-1-5/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .grp { border: 1px solid var(--line); border-radius: 8px; margin: .6rem 0; padding: .3rem .9rem .5rem; }
+  .grp legend { font-weight: 700; padding: 0 .3rem; }
+  .item { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; padding: .4rem 0; border-top: 1px solid #eef1f0; }
+  .item:first-of-type { border-top: 0; }
+  .item input { width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; }
+  .item label { font-weight: 500; margin: 0; }
+  .item .ev { grid-column: 2; margin: .15rem 0 0; }
+  .prog-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  progress { width: min(320px, 100%); height: 1rem; accent-color: var(--brand); }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+  .cta { font-weight: 600; }
+  .cta-box { border-left: 5px solid var(--brand); padding: .5rem 1rem; background: #f8fbfa; margin: 1rem 0; }
+  @media print {
+    .top, .btns, .no-print, footer, .prose, .skip { display: none !important; }
+    body { background: #fff; } .card { border: 0; padding: 0; }
+    .item .ev a { color: inherit; text-decoration: none; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "ISO 9001 7.1.5 calibration checklist",
+      "url": "https://jarbaslabs.dev/calibration/iso-9001-7-1-5/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "description": "Interactive checklist of what auditors usually check for calibrated measuring equipment under ISO 9001 clause 7.1.5. Saves in the browser, prints and exports to Markdown or text.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does ISO 9001 clause 7.1.5 cover?", "acceptedAnswer": { "@type": "Answer", "text": "Monitoring and measuring resources. In short: the instruments you use to check product or process must be fit for the job, and where measurements must be traceable they are calibrated or verified at set intervals, identified, protected, and handled properly when found out of tolerance, with records kept." } },
+        { "@type": "Question", "name": "Does ISO 9001 say how often to calibrate?", "acceptedAnswer": { "@type": "Answer", "text": "No. It asks for specified intervals or checks before use, but you choose them. Common starting points are the manufacturer's advice, how often and how hard the instrument is used, and its history: shorten the interval if it is often found out of tolerance, lengthen it if it is always well within." } },
+        { "@type": "Question", "name": "Do I need an accredited calibration lab?", "acceptedAnswer": { "@type": "Answer", "text": "ISO 9001 asks for traceability to national or international standards, not accreditation as such. An ISO/IEC 17025 accredited lab is the easiest way to show traceability, and some customers or sector standards (such as IATF 16949) require it. Check your customer requirements." } },
+        { "@type": "Question", "name": "What if an instrument is found out of tolerance?", "acceptedAnswer": { "@type": "Answer", "text": "Take it out of use and tag it, then review whether results measured with it since its last good calibration are still valid. Act on what you find, for example re-inspect or recall affected parts, and keep a record of the review and the action." } },
+        { "@type": "Question", "name": "Does every measuring instrument need calibration?", "acceptedAnswer": { "@type": "Answer", "text": "Only those whose results are used to show that product or service meets requirements, and where traceability is required or you rely on it. Instruments used for reference only can be marked as such, for example with a 'not calibrated, reference only' label." } },
+        { "@type": "Question", "name": "What records should I keep for calibration?", "acceptedAnswer": { "@type": "Answer", "text": "Usually a list of instruments with ID, interval and due date, the calibration certificates, as-found and as-left results, who calibrated each one, and records of out-of-tolerance reviews. Keep them findable by instrument ID." } },
+        { "@type": "Question", "name": "Is this checklist official or certification advice?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is a general guide written in our own words, not the text of the standard and not advice for your certification. Read the standard itself and your certification body's requirements." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#check">Skip to the checklist</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>ISO 9001 7.1.5 calibration checklist</h1>
+    <p class="lead">What auditors usually check for measuring equipment under ISO 9001 clause 7.1.5, in plain English. Tick what you have; it saves in this browser. Print it or export it for your audit file.</p>
+  </div>
+</header>
+
+<main id="check" class="wrap">
+  <section aria-labelledby="cl-h" class="card">
+    <h2 id="cl-h">Calibration requirements checklist</h2>
+    <div class="prog-row">
+      <progress id="prog" value="0" max="14" aria-labelledby="prog-text"></progress>
+      <span id="prog-text" role="status" aria-live="polite">0 of 14 done (0%)</span>
+    </div>
+    <div class="btns">
+      <button type="button" id="btn-print" class="primary">Print</button>
+      <button type="button" id="btn-md">Download Markdown</button>
+      <button type="button" id="btn-txt">Download text</button>
+      <button type="button" id="btn-copy">Copy</button>
+      <button type="button" id="btn-reset" class="danger">Clear</button>
+    </div>
+    <p id="msg" class="msg small" role="status" aria-live="polite"></p>
+    <div id="checklist"><noscript><p>The checklist needs JavaScript. The same items are listed below under "What auditors ask".</p></noscript></div>
+    <p class="small">Each item links to the column of the free tracker or the free tool that covers it. Your ticks stay in this browser only; nothing is sent anywhere.</p>
+    <div class="cta-box no-print">
+      <p class="cta"><a href="../">Keep your instruments in the free calibration tracker &rarr;</a></p>
+      <p class="small">See what is overdue and due in 30/60/90 days, log calibrations, export CSV and calendar reminders. No signup, unlimited instruments.</p>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="what-h">
+    <h2 id="what-h">What clause 7.1.5 is about</h2>
+    <p>ISO 9001 clause 7.1.5 covers monitoring and measuring resources. The idea is simple: if you use a measurement to decide that a part or a service is good, the instrument has to be fit for that job. When the measurement needs to be traceable, the instrument is calibrated or verified at set intervals against standards that trace back to national or international ones, labelled so its status is visible, kept safe from adjustments and damage, and handled properly when it turns out to be wrong. You keep records as evidence.</p>
+    <p>This page is a general guide in our own words. It is not the text of the standard and not certification advice: read the standard itself and ask your certification body when in doubt.</p>
+
+    <h2 id="ask-h">What auditors ask</h2>
+    <p>An auditor usually picks a gage off the shop floor and follows it back to your records. Typical questions, paraphrased:</p>
+    <ul>
+      <li>"Show me the list of your measuring equipment. Is this caliper on it?"</li>
+      <li>"How do I know this instrument is in calibration?" (they look for the label and the due date)</li>
+      <li>"How did you decide on a 12-month interval?"</li>
+      <li>"Show me the certificate. Where does it say it is traceable?"</li>
+      <li>"Is anything overdue still being used?"</li>
+      <li>"This one was found out of tolerance last time. What did you do about the parts measured with it?"</li>
+      <li>"How do you stop people from adjusting it or using a damaged one?"</li>
+      <li>"Who is responsible for the calibration program, and how often is the due list reviewed?"</li>
+    </ul>
+
+    <h2 id="tools-h">Free tools that cover the checklist</h2>
+    <ul>
+      <li><a href="../">Free calibration tracker</a>: the instrument list, due dates and overdue view.</li>
+      <li><a href="../sticker-generator/">Calibration sticker generator</a>: status labels, including DO NOT USE.</li>
+      <li><a href="../due-date-calculator/">Calibration due date calculator</a>: intervals and next due dates.</li>
+      <li><a href="../log-template/">Calibration log template</a>: records with as found, as left and certificate number.</li>
+      <li><a href="../excel-due-date-formula/">Excel formula for calibration due dates</a>: if you stay in a spreadsheet.</li>
+    </ul>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What does ISO 9001 clause 7.1.5 cover?</summary><p>Monitoring and measuring resources. In short: the instruments you use to check product or process must be fit for the job, and where measurements must be traceable they are calibrated or verified at set intervals, identified, protected, and handled properly when found out of tolerance, with records kept.</p></details>
+    <details><summary>Does ISO 9001 say how often to calibrate?</summary><p>No. It asks for specified intervals or checks before use, but you choose them. Common starting points are the manufacturer's advice, how often and how hard the instrument is used, and its history: shorten the interval if it is often found out of tolerance, lengthen it if it is always well within.</p></details>
+    <details><summary>Do I need an accredited calibration lab?</summary><p>ISO 9001 asks for traceability to national or international standards, not accreditation as such. An ISO/IEC 17025 accredited lab is the easiest way to show traceability, and some customers or sector standards (such as IATF 16949) require it. Check your customer requirements.</p></details>
+    <details><summary>What if an instrument is found out of tolerance?</summary><p>Take it out of use and tag it, then review whether results measured with it since its last good calibration are still valid. Act on what you find, for example re-inspect or recall affected parts, and keep a record of the review and the action.</p></details>
+    <details><summary>Does every measuring instrument need calibration?</summary><p>Only those whose results are used to show that product or service meets requirements, and where traceability is required or you rely on it. Instruments used for reference only can be marked as such, for example with a 'not calibrated, reference only' label.</p></details>
+    <details><summary>What records should I keep for calibration?</summary><p>Usually a list of instruments with ID, interval and due date, the calibration certificates, as-found and as-left results, who calibrated each one, and records of out-of-tolerance reviews. Keep them findable by instrument ID.</p></details>
+    <details><summary>Is this checklist official or certification advice?</summary><p>No. It is a general guide written in our own words, not the text of the standard and not advice for your certification. Read the standard itself and your certification body's requirements.</p></details>
+
+    <p class="cta"><a href="../">Start the free calibration tracker &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>ISO 9001 7.1.5 calibration checklist by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. General guide, not certification advice. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>. Not affiliated with ISO.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

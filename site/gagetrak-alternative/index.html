@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free GAGEtrak Alternative (no install, no signup) | Jarbas Labs</title>
+<meta name="description" content="A free GAGEtrak alternative for small shops: paste your GAGEtrak gage export (Gage ID, last calibration date, frequency, next due date) and open it in a free browser calibration tracker. No install, no signup, unlimited gages. Honest comparison with GAGEtrak, GageList, Gaugelog and GagePilot.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/gagetrak-alternative/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free GAGEtrak alternative (no install, no signup)">
+<meta property="og:description" content="Convert a GAGEtrak gage export into a free browser calibration tracker. Unlimited gages, no account. Honest comparison table with prices and sources.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/gagetrak-alternative/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; align-items: center; }
+  .row-opts { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+  table.cmp { font-size: .9rem; }
+  table.cmp th, table.cmp td { vertical-align: top; padding: .4rem; border: 1px solid var(--line); text-align: left; }
+  table.cmp tbody th { white-space: nowrap; }
+  .us { background: #eef6f3; }
+  .cta { font-weight: 600; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "GAGEtrak export to Calibration Tracker converter",
+      "url": "https://jarbaslabs.dev/calibration/gagetrak-alternative/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free GAGEtrak alternative for small shops. Converts a gage export (Gage ID, description, last calibration date, calibration frequency, frequency units, next due date) into the free Jarbas Labs calibration tracker, in the browser, with no signup.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is there a free alternative to GAGEtrak?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The Jarbas Labs calibration tracker is free with unlimited gages and no signup, and runs in your browser. Gaugelog (up to 30 instruments), GagePilot (up to 25) and GageList also have free versions that need an account. None of them is a full replacement for GAGEtrak Pro features such as gage R&R (MSA) or crib management." } },
+        { "@type": "Question", "name": "How do I move my gages out of GAGEtrak?", "acceptedAnswer": { "@type": "Answer", "text": "Export or copy your gage list from GAGEtrak to Excel or CSV with the Gage ID, description, last calibration date, calibration frequency and frequency units columns (next due date helps too). Paste it on this page or open the file, check the preview, then click Open in the free tracker or download the converted CSV." } },
+        { "@type": "Question", "name": "Which columns does the converter understand?", "acceptedAnswer": { "@type": "Answer", "text": "It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date, Calibration Frequency, Frequency Units and Next Due Date, plus common variants such as Cal Freq or Next Cal Due. Other columns are ignored. If the last calibration date is missing it is worked out from the next due date minus the frequency." } },
+        { "@type": "Question", "name": "What does GAGEtrak do that this free tracker does not?", "acceptedAnswer": { "@type": "Answer", "text": "A lot: multiple users on a shared database, an email server that sends reminders, calibration certificates and bar-coded labels, gage R&R and MSA studies, crib and check-out management, procedures, audit trail and a REST API. The free tracker keeps one list in one browser, shows what is overdue or due in 30, 60 or 90 days, records calibrations, and exports CSV and calendar files." } },
+        { "@type": "Question", "name": "How much does GAGEtrak cost?", "acceptedAnswer": { "@type": "Answer", "text": "GAGEtrak does not publish prices on its website (checked on 2026-12-30). It sells perpetual and subscription licenses with node-locked or concurrent seats and offers a free trial and demo. Capterra lists its pricing as contact vendor." } },
+        { "@type": "Question", "name": "Is my gage list uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The conversion runs in your browser. Open in the free tracker saves the list only in this browser's local storage. Nothing is sent to a server and there is no account." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the converter</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Free GAGEtrak alternative (no install, no signup)</h1>
+    <p class="lead">For small shops that only need to know which gages are due. Paste your GAGEtrak gage export below and open it in a free calibration tracker that runs in your browser: unlimited gages, no Windows install, no account. If you need multi-user, certificates or MSA, keep GAGEtrak; the honest comparison is below.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="in-h" class="card">
+    <h2 id="in-h">1. Paste your GAGEtrak gage export</h2>
+    <label for="src">CSV or cells copied from Excel, with a header row such as Gage ID, Description, Last Calibration Date, Calibration Frequency, Frequency Units, Next Due Date</label>
+    <textarea id="src" rows="7" spellcheck="false"></textarea>
+    <div class="row-opts">
+      <label>Or open a CSV file <input id="file" type="file" accept=".csv,.txt,text/csv"></label>
+      <label>Dates like 03/04/2026 mean
+        <select id="order"><option value="auto" selected>detect (US if unclear)</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
+      </label>
+    </div>
+    <div class="btns">
+      <button type="button" id="go" class="primary">Convert</button>
+      <button type="button" id="example">Use example export</button>
+    </div>
+    <p class="small">Columns are matched by header name, in any order; extra columns are ignored. Frequency units: Days, Weeks, Months or Years.</p>
+  </section>
+
+  <section aria-labelledby="out-h" class="card">
+    <h2 id="out-h">2. Check and open in the tracker</h2>
+    <p id="map" class="small" aria-live="polite"></p>
+    <div id="msg" class="msg" aria-live="polite"></div>
+    <div id="actions" class="btns" hidden>
+      <button type="button" id="open" class="primary">Open in the free tracker</button>
+      <button type="button" id="csv">Download tracker CSV</button>
+    </div>
+    <div id="out" class="table-wrap"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">GAGEtrak vs free and low-cost alternatives</h2>
+    <p>Prices as published on the date shown. We only list what we could read on a public page; check the source before you decide.</p>
+    <div class="table-wrap">
+    <table class="cmp">
+      <thead><tr><th scope="col">Tool</th><th scope="col">Price</th><th scope="col">How it runs</th><th scope="col">Source, date seen</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">GAGEtrak (Lite, Pro)</th><td>Not published. Perpetual or subscription licenses, node-locked or concurrent seats. Free trial and demo.</td><td>Installed on Windows desktop or tablet; optional email server, web API and info center</td><td><a href="https://gagetrak.com/software/" rel="nofollow">gagetrak.com/software</a> and <a href="https://www.capterra.com/p/42529/GAGEtrak/" rel="nofollow">Capterra</a> ("Contact vendor"), 2026-12-30</td></tr>
+        <tr><th scope="row">GageList</th><td>US$49/month flat; a free version exists</td><td>Web, account</td><td><a href="https://www.capterra.com/p/124920/GageList/" rel="nofollow">Capterra</a>, 2026-12-30</td></tr>
+        <tr><th scope="row">Gaugelog</th><td>Free up to 30 instruments; Starter US$49/month (150); Core US$79/month (500, API); billed annually</td><td>Web, account; unlimited users</td><td><a href="https://gaugelog.com" rel="nofollow">gaugelog.com</a>, 2026-12-30</td></tr>
+        <tr><th scope="row">GagePilot</th><td>Free up to 25 instruments; Starter US$99/month (500)</td><td>Web, account; 14-day trial</td><td><a href="https://www.gagepilot.com" rel="nofollow">gagepilot.com</a>, 2026-12-30</td></tr>
+        <tr class="us"><th scope="row">Jarbas Labs calibration tracker</th><td>Free, unlimited instruments</td><td>Your browser only, no account; data stays on this device</td><td>This site, 2026-12-30</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2 id="not-h">What GAGEtrak does that we do not</h2>
+    <p>Be clear-eyed before you switch. GAGEtrak is a full calibration management system. This free tracker is not:</p>
+    <ul>
+      <li><strong>No multi-user or server.</strong> Your list lives in one browser. To share it, export the CSV.</li>
+      <li><strong>No email reminders.</strong> Use the .ics calendar export for reminders in Outlook or Google Calendar.</li>
+      <li><strong>No calibration certificates or stored PDFs.</strong> Keep certificates where you keep them today.</li>
+      <li><strong>No gage R&amp;R or MSA studies</strong>, no crib or check-out management, no procedures or audit trail, no API.</li>
+    </ul>
+    <p>If you need those, GAGEtrak, Gaugelog, GagePilot or GageList fit better. If you have a few dozen or a few hundred gages and mainly need "what is overdue, what is due next month", the free tracker does that with zero setup.</p>
+
+    <h2 id="how-h">How to move your gage list</h2>
+    <ol>
+      <li>In GAGEtrak, export or copy your gage list to Excel or CSV. Include Gage ID, Description, Last Calibration Date, Calibration Frequency and Frequency Units; Next Due Date, Location and Responsible help too.</li>
+      <li>Paste the cells (with the header row) above, or open the CSV file, and click Convert.</li>
+      <li>Check the column matches and the preview. Fix any line the converter lists, then convert again.</li>
+      <li>Click Open in the free tracker, or download the tracker CSV to keep a copy and import it later.</li>
+    </ol>
+    <p>No export yet? Start from the free <a href="../log-template/">calibration log template</a>, or plan the year with the <a href="../schedule-template/">calibration schedule template</a>, <a href="../certificate-template/">calibration certificate template</a>.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>Is there a free alternative to GAGEtrak?</summary><p>Yes. The Jarbas Labs calibration tracker is free with unlimited gages and no signup, and runs in your browser. Gaugelog (up to 30 instruments), GagePilot (up to 25) and GageList also have free versions that need an account. None of them is a full replacement for GAGEtrak Pro features such as gage R&amp;R (MSA) or crib management.</p></details>
+    <details><summary>How do I move my gages out of GAGEtrak?</summary><p>Export or copy your gage list from GAGEtrak to Excel or CSV with the Gage ID, description, last calibration date, calibration frequency and frequency units columns (next due date helps too). Paste it on this page or open the file, check the preview, then click Open in the free tracker or download the converted CSV.</p></details>
+    <details><summary>Which columns does the converter understand?</summary><p>It matches headers by name: Gage ID (or Gage SN), Description, Location, Responsible, Last Calibration Date, Calibration Frequency, Frequency Units and Next Due Date, plus common variants such as Cal Freq or Next Cal Due. Other columns are ignored. If the last calibration date is missing it is worked out from the next due date minus the frequency.</p></details>
+    <details><summary>What does GAGEtrak do that this free tracker does not?</summary><p>A lot: multiple users on a shared database, an email server that sends reminders, calibration certificates and bar-coded labels, gage R&amp;R and MSA studies, crib and check-out management, procedures, audit trail and a REST API. The free tracker keeps one list in one browser, shows what is overdue or due in 30, 60 or 90 days, records calibrations, and exports CSV and calendar files.</p></details>
+    <details><summary>How much does GAGEtrak cost?</summary><p>GAGEtrak does not publish prices on its website (checked on 2026-12-30). It sells perpetual and subscription licenses with node-locked or concurrent seats and offers a free trial and demo. Capterra lists its pricing as contact vendor.</p></details>
+    <details><summary>Is my gage list uploaded anywhere?</summary><p>No. The conversion runs in your browser. Open in the free tracker saves the list only in this browser's local storage. Nothing is sent to a server and there is no account.</p></details>
+
+    <p class="cta"><a href="../">Open the free calibration tracker &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>GAGEtrak alternative by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../certificate-template/">calibration certificate template</a>.</p>
+  <p>GAGEtrak is a trademark of its owner; not affiliated. GageList, Gaugelog and GagePilot are trademarks of their owners; not affiliated. Names are used only to describe compatibility and comparison.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

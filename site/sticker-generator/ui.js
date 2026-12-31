@@ -1,6 +1,6 @@
 // Page wiring for the sticker generator. All user text is escaped inside labelHTML before it reaches the DOM.
-import { todayISO } from '../calib.js';
-import { SIZES, dueFrom, resolveColor, parseBatch, labelHTML } from './sticker.js';
+import { todayISO, STICKER_HANDOFF_KEY } from '../calib.js';
+import { SIZES, dueFrom, resolveLabel, parseBatch, labelHTML } from './sticker.js';
 
 const $ = (s) => document.querySelector(s);
 const form = $('#form');
@@ -35,16 +35,26 @@ function collect() {
 }
 
 function render() {
-  const { labels, errors, opts } = collect();
+  const { labels: all, errors, opts } = collect();
   const size = SIZES[opts.size];
-  const html = labels.map((l) => labelHTML(l, { ...opts, color: resolveColor(f.color.value, l.due, today, opts.variant) }));
+  const labels = [], skipped = new Set();
+  const html = [];
+  for (const l of all) {
+    const r = resolveLabel(l, { colorChoice: f.color.value, variant: opts.variant, today });
+    if (r.skip) { skipped.add(r.skip); continue; }
+    labels.push(l);
+    html.push(labelHTML(l, { ...opts, variant: r.variant, color: r.color }));
+  }
+  errors.push(...skipped);
+  if (!labels.length && all.length && mode() === 'batch') errors.push('No labels: no row has a calibration date we could read. Use columns ID, Last calibration, Interval and Calibrated by, or paste the tracker CSV export.');
   for (const el of [preview, sheet]) {
     el.style.setProperty('--w', size.w);
     el.style.setProperty('--h', size.h);
     el.style.setProperty('--gap', size.gap);
   }
   pageRule.textContent = `@page { size: ${size.page}; margin: ${size.margin}; }`;
-  preview.innerHTML = html.slice(0, PREVIEW_MAX).join('') || '<p class="small">Paste a list to see the labels.</p>';
+  preview.innerHTML = html.slice(0, PREVIEW_MAX).join('')
+    || `<p class="small">${skipped.size ? 'No label to print: see the warnings under the form.' : mode() === 'batch' ? 'Paste a list to see the labels.' : 'Fill in the form to see the label.'}</p>`;
   sheet.innerHTML = html.join('');
   count.textContent = labels.length
     ? `${labels.length} label${labels.length > 1 ? 's' : ''}${labels.length > PREVIEW_MAX ? ` (preview shows ${PREVIEW_MAX})` : ''}`
@@ -70,5 +80,19 @@ $('#sample').addEventListener('click', () => {
 });
 $('#print').addEventListener('click', () => { render(); window.print(); });
 
+// Opened from the tracker's "Print sticker": take the list it left in localStorage (same site), once.
+function takeHandoff() {
+  if (!/[?&]from=tracker\b/.test(location.search)) return;
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STICKER_HANDOFF_KEY)); } catch { data = null; }
+  try { localStorage.removeItem(STICKER_HANDOFF_KEY); } catch { /* storage blocked */ }
+  if (!data || typeof data.csv !== 'string' || !data.csv.trim()) return;
+  form.querySelector('input[name=mode][value=batch]').checked = true;
+  $('#single').hidden = true;
+  $('#batch').hidden = false;
+  $('#csv').value = data.csv.trim();
+}
+
+takeHandoff();
 recomputeDue();
 render();

@@ -11,6 +11,7 @@
 <meta property="og:description" content="Import your instrument list and see overdue and upcoming calibrations. Unlimited instruments, data stays in your browser.">
 <meta property="og:url" content="https://jarbaslabs.dev/calibration/">
 <meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {
@@ -90,6 +91,7 @@
     <h2 id="list-h">2. See what is due</h2>
     <div class="filters" role="group" aria-label="Filter by status">
       <button type="button" data-filter="all" aria-pressed="true">All <span class="n">0</span></button>
+      <button type="button" data-filter="failed" class="f-failed">Failed <span class="n">0</span></button>
       <button type="button" data-filter="overdue" class="f-overdue">Overdue <span class="n">0</span></button>
       <button type="button" data-filter="due30" class="f-due30">Due in 30 days <span class="n">0</span></button>
       <button type="button" data-filter="due60" class="f-due60">31-60 days <span class="n">0</span></button>
@@ -101,6 +103,8 @@
       <label class="search">Search <input id="search" type="search" placeholder="ID, description, location, owner"></label>
       <button type="button" id="add" class="primary">Add instrument</button>
       <button type="button" id="export-csv">Export CSV</button>
+      <button type="button" id="export-history">Export history CSV</button>
+      <button type="button" id="print-shown">Print stickers (shown)</button>
       <button type="button" id="export-ics">Export calendar (.ics)</button>
       <button type="button" id="clear" class="danger">Clear list</button>
     </div>
@@ -137,7 +141,15 @@
     <form id="cal-form" method="dialog">
       <h2 id="cal-title">Record calibration</h2>
       <label>Calibrated on <input id="cal-date" type="date" required></label>
-      <p class="small">The next due date is computed from this date and the interval.</p>
+      <p class="small">The next due date is computed from this date and the interval. The rest is optional, for your audit trail.</p>
+      <div class="row2">
+        <label>As found <input name="asFound" placeholder="In tolerance" autocomplete="off"></label>
+        <label>As left <input name="asLeft" placeholder="In tolerance" autocomplete="off"></label>
+      </div>
+      <div class="row2">
+        <label>Certificate no. <input name="cert" autocomplete="off"></label>
+        <label>Calibrated by <input name="by" placeholder="Lab or technician"></label>
+      </div>
       <p><button class="primary">Save</button> <button type="button" id="cal-cancel">Cancel</button></p>
     </form>
   </dialog>
@@ -168,7 +180,7 @@
 </main>
 
 <footer class="wrap small">
-  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>.</p>
+  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>, <a href="iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="schedule-template/">calibration schedule template</a>, <a href="gagetrak-alternative/">GAGEtrak alternative</a>, <a href="certificate-template/">calibration certificate template</a>.</p>
 </footer>
 
 <script type="module" src="app.js"></script>

@@ -1,5 +1,5 @@
 // Pure logic for the calibration due date calculator. No DOM. Reuses the tracker's date code.
-import { addInterval, daysBetween, daysInMonth, parseCSV, parseDate, parseInterval, detectDateOrder, foldLine } from '../calib.js';
+import { formulaSafe, addInterval, daysBetween, daysInMonth, parseCSV, parseDate, parseInterval, detectDateOrder, foldLine } from '../calib.js';
 
 /** Last day of the month that contains isoDate. */
 export function endOfMonth(isoDate) {
@@ -86,7 +86,7 @@ export function parseBatch(text, { order = 'auto', monthEnd = false, today } = {
 }
 
 const csvCell = (v) => {
-  const s = String(v ?? '');
+  const s = formulaSafe(v);
   return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
@@ -96,19 +96,27 @@ export function batchToCSV(rows) {
   return out.join('\r\n') + '\r\n';
 }
 
-const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsEscape = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 
-/** One all-day event on the due date, with an alarm remindDays before (if > 0). */
-export function dueICS({ due, title = 'Calibration due', remindDays = 0, now = new Date() }) {
+/**
+ * One all-day event on the due date, with an alarm remindDays before (if > 0). If the due date is
+ * already past `today`, the event goes on today with OVERDUE in the title and an alarm at 9:00,
+ * so it still reminds.
+ */
+export function dueICS({ due, title = 'Calibration due', remindDays = 0, now = new Date(), today = null }) {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const start = due.replace(/-/g, '');
-  const end = addInterval(due, 1, 'days').replace(/-/g, '');
+  const overdue = !!today && due < today;
+  const day = overdue ? today : due;
+  if (overdue) title = `OVERDUE (was due ${due}): ${title}`;
+  const start = day.replace(/-/g, '');
+  const end = addInterval(day, 1, 'days').replace(/-/g, '');
   const uid = `${start}-${title.replace(/[^A-Za-z0-9._-]/g, '_')}@calibration.jarbaslabs.dev`;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Due Date Calculator//EN',
     'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${icsEscape(title)}`, 'TRANSP:TRANSPARENT'];
   const r = Math.round(Number(remindDays) || 0);
-  if (r > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${title} in ${r} days`)}`, `TRIGGER:-P${r}D`, 'END:VALARM');
+  if (overdue) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(title)}`, 'TRIGGER:PT9H', 'END:VALARM');
+  else if (r > 0) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(`${title} in ${r} days`)}`, `TRIGGER:-P${r}D`, 'END:VALARM');
   lines.push('END:VEVENT', 'END:VCALENDAR');
   return lines.map(foldLine).join('\r\n') + '\r\n';
 }

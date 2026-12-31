@@ -11,6 +11,7 @@
 <meta property="og:description" content="Calibration status labels with the due date worked out for you. Print at real size from your browser. Batch from CSV.">
 <meta property="og:url" content="https://jarbaslabs.dev/calibration/sticker-generator/">
 <meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="sticker.css">
 <script type="application/ld+json">
@@ -33,7 +34,7 @@
         { "@type": "Question", "name": "What should a calibration sticker say?", "acceptedAnswer": { "@type": "Answer", "text": "At least the instrument ID, the date it was calibrated, the date the next calibration is due, and who calibrated it. Add a note for limits such as 'use 0-100 mm only'." } },
         { "@type": "Question", "name": "Which label paper should I buy?", "acceptedAnswer": { "@type": "Answer", "text": "Any sheet of 2 x 1 inch labels or a 2 x 1 in label printer roll, 70 x 38 mm labels (A4, 3 across, 7 down) or 1 inch round dots. Polyester or laminated labels last longer on tools that get handled or cleaned." } },
         { "@type": "Question", "name": "How do I print the labels at the right size?", "acceptedAnswer": { "@type": "Answer", "text": "Press Print, choose your label printer or a sheet of labels, set the scale to 100% (or 'Actual size'), and turn off 'Fit to page'. Print one test page on plain paper and hold it against the label sheet first." } },
-        { "@type": "Question", "name": "What do the colors mean?", "acceptedAnswer": { "@type": "Answer", "text": "On 'auto by status': green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is overdue or marked Do not use or Out of service." } },
+        { "@type": "Question", "name": "What do the colors mean?", "acceptedAnswer": { "@type": "Answer", "text": "On 'auto by status': green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is marked Do not use or Out of service. An overdue instrument prints as a red 'OVERDUE - DO NOT USE' label. Rows without a calibration date are skipped and listed." } },
         { "@type": "Question", "name": "Is my data sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The labels are made in your browser. Nothing is uploaded and there is no account." } },
         { "@type": "Question", "name": "Is a calibration label required by ISO 9001?", "acceptedAnswer": { "@type": "Answer", "text": "ISO 9001 clause 7.1.5 asks that measuring equipment be identified so its calibration status can be seen. A label is the most common way to do that; a tag, an etched ID linked to a register, or a color code can also work." } }
       ]
@@ -80,14 +81,14 @@
         </div>
 
         <div id="batch" hidden>
-          <label for="csv">Paste one instrument per line: ID, last calibration date, interval, calibrated by</label>
+          <label for="csv">Paste one instrument per line: ID, last calibration date, interval, calibrated by. The tracker's CSV export works too.</label>
           <textarea id="csv" name="csv" rows="6" placeholder="CAL-001,2026-01-15,12,QA Lab&#10;CAL-002,2026-06-30,6 months,Acme Metrology&#10;TW-07,03/10/2026,90 days,QA Lab"></textarea>
           <p class="small">From Excel or Google Sheets: copy the four columns and paste. A header row is fine. <button type="button" id="sample" class="link">Fill in an example</button></p>
           <label>Date format in the list
             <select name="order"><option value="auto">Detect</option><option value="mdy">MM/DD/YYYY (US)</option><option value="dmy">DD/MM/YYYY</option></select>
           </label>
-          <ul id="errors" class="errors" aria-live="polite"></ul>
         </div>
+        <ul id="errors" class="errors" aria-live="polite"></ul>
 
         <div class="row2">
           <label>Label type
@@ -150,14 +151,14 @@
     <details><summary>What should a calibration sticker say?</summary><p>At least the instrument ID, the date it was calibrated, the date the next calibration is due, and who calibrated it. Add a note for limits such as "use 0-100 mm only".</p></details>
     <details><summary>Which label paper should I buy?</summary><p>Any sheet of 2 x 1 inch labels or a 2 x 1 in label printer roll, 70 x 38 mm labels (A4, 3 across, 7 down) or 1 inch round dots. Polyester or laminated labels last longer on tools that get handled or cleaned.</p></details>
     <details><summary>How do I print the labels at the right size?</summary><p>Press Print, choose your label printer or a sheet of labels, set the scale to 100% (or "Actual size"), and turn off "Fit to page". Print one test page on plain paper and hold it against the label sheet first.</p></details>
-    <details><summary>What do the colors mean?</summary><p>On "auto by status": green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is overdue or marked Do not use or Out of service.</p></details>
+    <details><summary>What do the colors mean?</summary><p>On "auto by status": green when the instrument is calibrated and not due within 30 days, yellow when it is due within 30 days, red when it is marked Do not use or Out of service. An overdue instrument prints as a red "OVERDUE &ndash; DO NOT USE" label. Rows without a calibration date are skipped and listed under the form.</p></details>
     <details><summary>Is my data sent anywhere?</summary><p>No. The labels are made in your browser. Nothing is uploaded and there is no account.</p></details>
     <details><summary>Is a calibration label required by ISO 9001?</summary><p>ISO 9001 clause 7.1.5 asks that measuring equipment be identified so its calibration status can be seen. A label is the most common way to do that; a tag, an etched ID linked to a register, or a color code can also work.</p></details>
   </section>
 </main>
 
 <footer class="wrap small no-print">
-  <p>Calibration Sticker Generator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>.</p>
+  <p>Calibration Sticker Generator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>.</p>
 </footer>
 
 <script type="module" src="ui.js"></script>
