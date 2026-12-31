@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attribute Agreement Analysis Calculator (free, online, kappa) | Jarbas Labs</title>
+<meta name="description" content="Free attribute agreement analysis calculator. Paste your pass/fail or rating study from Excel and get within appraiser, between appraisers and vs standard agreement with 95% CIs, Fleiss' kappa, miss rate and false alarm rate. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/attribute-agreement-analysis/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Attribute Agreement Analysis Calculator">
+<meta property="og:description" content="Paste an attribute study (parts, appraisers, trials, optional standard) and get % agreement, Fleiss' kappa and AIAG effectiveness. Free, nothing uploaded.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/attribute-agreement-analysis/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; }
+  .calc-grid select, .calc-grid input { width: 100%; max-width: 100%; min-width: 0; }
+  figure { margin: .5rem 0; max-width: 100%; }
+  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  button, input, select { min-height: 44px; }
+  .verdict { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .verdict.good { border-color: var(--green); } .verdict.marginal { border-color: var(--amber); } .verdict.bad { border-color: var(--red); }
+  .verdict .big { font-size: 1.25rem; margin: .3rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.grr { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.grr th, table.grr td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.grr th:first-child, table.grr td:first-child { text-align: left; }
+  table.grr tr.key td { font-weight: 600; }
+  .chart { display: block; width: 100%; max-width: 640px; height: auto; }
+  .chart text { font: 13px system-ui, sans-serif; fill: var(--ink); }
+  .verdict:focus, .err:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+  details.layouts { margin: .25rem 0 .5rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.grr thead { position: absolute; left: -9999px; }
+    table.grr, table.grr tbody, table.grr tr, table.grr td { display: block; width: 100%; }
+    table.grr tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .6rem; padding: .3rem .6rem; background: var(--card); }
+    table.grr td { border: 0; text-align: right; padding: .2rem 0; overflow-wrap: anywhere; }
+    table.grr td:first-child { text-align: left; font-weight: 600; }
+    table.grr td:empty { display: none; }
+    table.grr td[data-label]:not(:first-child)::before { content: attr(data-label); float: left; color: var(--muted); }
+  }
+  .calc-grid { max-width: 24rem; } .calc-grid[hidden] { display: none; }
+  .verdict, .err { scroll-margin-top: .75rem; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Attribute Agreement Analysis Calculator",
+      "url": "https://jarbaslabs.dev/calibration/attribute-agreement-analysis/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free online attribute agreement analysis: within appraiser, each appraiser vs standard, between appraisers and all appraisers vs standard, with exact 95% confidence intervals, Fleiss' kappa (SE, z, p), Cohen's kappa, effectiveness, miss rate and false alarm rate, CSV export.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Jarbas Labs",
+        "url": "https://jarbaslabs.dev/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What are the acceptance criteria for attribute agreement analysis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The guideline in the AIAG MSA Reference Manual (4th ed., Table III-C 6 and its kappa rule of thumb): kappa above 0.75 is good agreement, 0.40 to 0.75 is marginal and below 0.40 is poor. For pass/fail checks against a known standard, each appraiser should have effectiveness of 90% or more (80% or more is marginal), a miss rate of 2% or less (up to 5% marginal) and a false alarm rate of 5% or less (up to 10% marginal). These are guidelines: your customer or your procedure decides."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between attribute agreement analysis and gage R&R?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Gage R&R is for continuous measurements (a diameter in mm) and splits the variation into repeatability and reproducibility. Attribute agreement analysis is for ratings and decisions (pass/fail, a defect type, a 1-5 grade): it asks how often appraisers agree with themselves, with each other and with a known standard. For measurements use the Gage R&R calculator; for ratings use this page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many parts, appraisers and trials do I need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AIAG's example for an attribute study uses 50 parts, 3 appraisers and 3 trials, with parts that include clearly good, clearly bad and borderline ones. More parts make the confidence intervals narrower: with 10 parts, 100% matched still has a 95% lower bound of only 69%."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kappa or percent agreement: which should I report?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both. Percent agreement is easy to read but counts lucky agreement too. Kappa corrects for the agreement you would expect by chance: 1 is perfect, 0 is no better than chance. With a rare category (few bad parts), percent agreement can look high while kappa stays low."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work for ordinal ratings (1 to 5)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes for percent agreement and Fleiss' kappa, which treat every rating as a separate category: a 4 rated as 5 counts as fully wrong, the same as a 1. Minitab also reports Kendall's coefficients for ordinal data, which give partial credit for near misses; this page does not compute Kendall's coefficients yet. Miss rate and false alarm rate are only shown for 2 categories with a standard."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there an attribute agreement analysis Excel template?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You do not need one: keep the study in Excel as usual (one row per part, one column per appraiser and trial, such as A-1, A-2, B-1, plus an optional Standard column), copy the cells and paste them here. You get the full result and a CSV that opens in Excel. Nothing is uploaded."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Attribute Agreement Analysis Calculator</h1>
+    <p class="lead">Paste your attribute study (pass/fail, defect types or 1-5 ratings) from Excel and get the agreement within each appraiser, between appraisers and against the standard, with 95% confidence intervals and Fleiss' kappa. Free, no signup, runs in your browser.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Paste your study</h2>
+    <form id="calc">
+      <label for="data">Ratings with a header row (copied from Excel or Sheets; tabs, commas or semicolons)</label>
+      <textarea id="data" rows="7" spellcheck="false" aria-describedby="data-hint" placeholder="Part&#9;Standard&#9;A-1&#9;A-2&#9;B-1&#9;B-2&#10;1&#9;Pass&#9;Pass&#9;Pass&#9;Pass&#9;Fail"></textarea>
+      <div class="calc-grid" id="badwrap" hidden>
+        <label>Defective (bad) rating, for miss and false alarm rates
+          <select id="bad"></select>
+        </label>
+      </div>
+      <div class="btns">
+        <button type="submit" class="primary">Calculate</button>
+        <button type="button" id="ex">Load example</button>
+        <button type="button" id="csv" hidden>Download CSV</button>
+      </div>
+      <details class="layouts"><summary>Accepted layouts</summary>
+        <p id="data-hint" class="small">Either one row per part with a column per appraiser and trial (<code>Part, Standard, A-1, A-2, B-1, B-2</code>; the Standard column is optional), or one row per rating (<code>Part, Appraiser, Trial, Result, Standard</code>). Every appraiser rates every part the same number of times. Ratings are matched ignoring upper/lower case. Up to 1000 parts, 26 appraisers, 20 trials and 20 different ratings.</p>
+      </details>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to read an attribute agreement analysis</h2>
+    <p>Several appraisers judge the same parts several times, without knowing which part is which. If you know the right answer for each part (the standard, set by an expert or a measurement), the study also tells you how often each appraiser is right.</p>
+    <ul>
+      <li><strong>Within appraiser:</strong> parts where an appraiser gave the same answer in every trial (repeatability).</li>
+      <li><strong>Each appraiser vs standard:</strong> parts where every trial of that appraiser matched the standard.</li>
+      <li><strong>Between appraisers:</strong> parts where all appraisers gave the same answer in all trials (reproducibility).</li>
+      <li><strong>All appraisers vs standard:</strong> parts where every rating matched the standard.</li>
+      <li><strong>95% CI:</strong> exact (Clopper-Pearson) binomial interval for the percent matched, as Minitab reports it.</li>
+      <li><strong>Fleiss' kappa:</strong> agreement corrected for chance (1 perfect, 0 chance level), with its standard error, z and the one-sided p-value for kappa &gt; 0. Against the standard, the kappa of each trial is averaged.</li>
+    </ul>
+    <h3>Attribute agreement analysis acceptance criteria</h3>
+    <p>The guideline in the AIAG MSA Reference Manual (4th ed., Table III-C 6 and its kappa rule of thumb): kappa above 0.75 good, 0.40 to 0.75 marginal, below 0.40 poor. For a pass/fail check with a standard: effectiveness of 90% or more acceptable (80% or more marginal), miss rate (a bad part accepted) of 2% or less (up to 5% marginal), false alarm rate (a good part rejected) of 5% or less (up to 10% marginal). These are guidelines, not limits this page enforces. Effectiveness here is correct ratings / all ratings; miss rate and false alarm rate are counted per rating.</p>
+    <h3>Formulas</h3>
+    <p>These follow <a href="https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/how-to/attribute-agreement-analysis/attribute-agreement-analysis/methods-and-formulas/kappa-statistics/">Minitab's methods and formulas for kappa statistics</a> and Fleiss (1971): K = 1 &minus; (n&middot;m&sup2; &minus; &Sigma;x&sup2;) / (n&middot;m&middot;(m&minus;1)&middot;&Sigma;p(1&minus;p)), with the variance under kappa = 0. The numbers were checked against an independent Python computation (scipy and statsmodels) on 3 datasets. Kendall's coefficients for ordinal ratings are not computed.</p>
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What are the acceptance criteria for attribute agreement analysis?</summary><p>The guideline in the AIAG MSA Reference Manual (4th ed., Table III-C 6 and its kappa rule of thumb): kappa above 0.75 is good agreement, 0.40 to 0.75 is marginal and below 0.40 is poor. For pass/fail checks against a known standard, each appraiser should have effectiveness of 90% or more (80% or more is marginal), a miss rate of 2% or less (up to 5% marginal) and a false alarm rate of 5% or less (up to 10% marginal). These are guidelines: your customer or your procedure decides.</p></details>
+    <details><summary>What is the difference between attribute agreement analysis and gage R&amp;R?</summary><p>Gage R&amp;R is for continuous measurements (a diameter in mm) and splits the variation into repeatability and reproducibility. Attribute agreement analysis is for ratings and decisions (pass/fail, a defect type, a 1-5 grade): it asks how often appraisers agree with themselves, with each other and with a known standard. For measurements use the Gage R&amp;R calculator; for ratings use this page.</p></details>
+    <details><summary>How many parts, appraisers and trials do I need?</summary><p>AIAG's example for an attribute study uses 50 parts, 3 appraisers and 3 trials, with parts that include clearly good, clearly bad and borderline ones. More parts make the confidence intervals narrower: with 10 parts, 100% matched still has a 95% lower bound of only 69%.</p></details>
+    <details><summary>Kappa or percent agreement: which should I report?</summary><p>Both. Percent agreement is easy to read but counts lucky agreement too. Kappa corrects for the agreement you would expect by chance: 1 is perfect, 0 is no better than chance. With a rare category (few bad parts), percent agreement can look high while kappa stays low.</p></details>
+    <details><summary>Does it work for ordinal ratings (1 to 5)?</summary><p>Yes for percent agreement and Fleiss' kappa, which treat every rating as a separate category: a 4 rated as 5 counts as fully wrong, the same as a 1. Minitab also reports Kendall's coefficients for ordinal data, which give partial credit for near misses; this page does not compute Kendall's coefficients yet. Miss rate and false alarm rate are only shown for 2 categories with a standard.</p></details>
+    <details><summary>Is there an attribute agreement analysis Excel template?</summary><p>You do not need one: keep the study in Excel as usual (one row per part, one column per appraiser and trial, such as A-1, A-2, B-1, plus an optional Standard column), copy the cells and paste them here. You get the full result and a CSV that opens in Excel. Nothing is uploaded.</p></details>
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: for continuous measurements (ANOVA and Average &amp; Range).</li>
+      <li><a href="../type-1-gage-study/">Type 1 gage study calculator</a>: Cg, Cgk and bias of one reference part.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Attribute Agreement Analysis Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>. Not affiliated with AIAG or Minitab.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

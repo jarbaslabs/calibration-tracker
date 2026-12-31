@@ -2,7 +2,7 @@
 import {
   FIELDS, parseCSV, guessMapping, mappingComplete, detectDateOrder, importRows, mergeById, recordCalibration,
   nextDue, statusOf, summarize, daysBetween, todayISO, toCSV, toICS, parseInterval, intervalText,
-  normalizeItem, latestRecord, historyCSV, stickerCSV, STICKER_HANDOFF_KEY, asFoundFailed, reviewNote,
+  normalizeItem, latestRecord, historyCSV, stickerCSV, STICKER_HANDOFF_KEY, asFoundFailed, reviewNote, countPreview,
 } from './calib.js';
 import { cardHTML, anyHas } from './cards.js';
 import { decodeImportHash, stripImport } from './agent.js';
@@ -53,10 +53,16 @@ function startImport(text) {
     : order === 'iso' ? 'Dates look like YYYY-MM-DD.' : `Dates look like ${order === 'dmy' ? 'DD/MM/YYYY' : 'MM/DD/YYYY'}.`;
   $('#date-order-row').classList.toggle('attention', order === 'ambiguous');
   $('#mapping').hidden = false;
-  $('#mapping-intro').textContent = mappingComplete(map)
+  $('#mapping-intro').textContent = (mappingComplete(map)
     ? `Found ${rows.length - 1} rows. Check the columns, then import.`
-    : `Found ${rows.length - 1} rows. Some columns did not match: pick them below.`;
+    : `Found ${rows.length - 1} rows. Some columns did not match: pick them below.`) + previewCounts(rows, map.id);
   $('#mapping').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// "3 new, 2 already in your list": tells the user (and anyone who sent a link) that matching IDs are updated, never doubled or deleted.
+function previewCounts(rows, idCol) {
+  const { added, updated } = countPreview(list, rows, idCol);
+  return updated ? ` ${added} new, ${updated} already in your list (matching IDs are updated; nothing is deleted).` : '';
 }
 
 function finishImport() {
@@ -269,6 +275,13 @@ render();
 function openFromLink() {
   const r = decodeImportHash(location.hash);
   if (r === null) return;
+  // A second link while a preview is open (another tab or the opener changing our hash) must not swap the
+  // preview under the user's cursor: keep the current one.
+  if (pending && !$('#mapping').hidden) {
+    try { history.replaceState(null, '', stripImport(location.href)); } catch { /* harmless */ }
+    say('Another list link arrived while a preview is open. Import or cancel this one first, then open the link again.');
+    return;
+  }
   try { history.replaceState(null, '', stripImport(location.href)); } catch { /* old browser: harmless */ }
   if (r.error) { say(r.error); return; }
   pending = null;

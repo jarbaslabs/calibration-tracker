@@ -233,7 +233,8 @@ export function nextDue(inst) {
 /**
  * True when free text says the instrument failed: Fail, Failed, Out of tolerance, OOT, Out of spec, Reject(ed),
  * Not OK, NOK, NG, Do not use, Non-conforming, Out of service, Scrapped, Retired, Broken, Damaged, Defective;
- * Portuguese Reprovado, Fora de tolerância, Danificado, Quebrado, Não conforme; German Außer Toleranz, Defekt,
+ * Portuguese Reprovado, Fora de tolerância, Fora de uso/serviço, Danificado, Quebrado, Não conforme; German Außer Toleranz,
+ * Außer Betrieb, Defekt,
  * Beschädigt, n.i.O., Nicht bestanden. Conservative: empty text, numbers, any pass wording (Pass, OK, In/Within
  * tolerance, Aprovado, i.O., "Pass after adjustment") and negated failures ("Not failed", "No damage") are false.
  */
@@ -253,12 +254,13 @@ export function isFailResult(text) {
   if (/(?:^|[^a-z.])n\. ?i\. ?o\.?(?![a-z])|\bnicht (?:i\. ?o\.?|in ordnung|bestanden|ok)(?![a-z])/.test(s)) return true;
   // Drop negated failures ("not failed", "no failures", "did not fail", "no damage", "não danificado") first.
   s = s.replace(/\b(not|no|never|non|didn't|did not|without)[\s-]+(fail\w*|out of \w+|oot|reject\w*|damage\w*|broken|defect\w*)/g, ' ')
-    .replace(/(?:^|[^a-z\u00c0-\u024f])(?:n(?:ã|a)o|sem|nicht|kein\w*) (?:danificad[oa]s?|danos?|quebrad[oa]|reprovad[oa]|defekt\w*|besch(?:ä|ae)dig\w*)/g, ' ');
+    .replace(/(?:^|[^a-z\u00c0-\u024f])(?:n(?:ã|a)o|sem|nicht|kein\w*) (?:danificad[oa]s?|danos?|quebrad[oa]|reprovad[oa]|defekt\w*|besch(?:ä|ae)dig\w*)/g, ' ')
+    .replace(/(?:^|[^a-z\u00c0-\u024f])(?:n(?:ã|a)o (?:est(?:á|a|ava) )?fora d[aeo]|nicht (?:mehr )?au(?:ß|ss)er(?:halb)?) \S+/g, ' ');
   if (/\b(pass|passed|passes|ok|okay|in tol\w*|within tol\w*|in spec\w*|within spec\w*|acceptable|aprovad[oa]|bestanden|in ordnung)\b/.test(s)) return false;
   if (/\bdentro d[ae] toler|(?:^|[^a-z.])i\. ?o\.?(?![a-z])/.test(s)) return false;
   return /\bfail(s|ed|ing|ure)?\b/.test(s)
     || /\b(broken|damaged|defective|reprovad[oa]|quebrad[oa]|defekt|besch(?:ä|ae)digt)(?![a-z\u00c0-\u024f])/.test(s)
-    || /\bdanificad[oa]|\bfora d[aeo] (?:toler|especifica|limite)|\bau(?:ß|ss)er(?:halb)? (?:der )?toleranz/.test(s)
+    || /\bdanificad[oa]|\bfora d[aeo] (?:toler|especifica|limite|uso|servi(?:ç|c)o)|\bau(?:ß|ss)er(?:halb)? (?:der )?toleranz|\bau(?:ß|ss)er betrieb/.test(s)
     || /\bout[\s-]+of[\s-]+(tol\w*|spec\w*|cal\w*|service|limits?)\b/.test(s)
     || /\b(exceed\w*|beyond|outside)\s+(the\s+)?(tol\w*|spec\w*|limits?)\b/.test(s)
     || /\b(oot|nok|rejected|reject|scrapped|scrap|retired|condemned|inoperative)\b/.test(s)
@@ -586,4 +588,14 @@ export function reviewNote(inst, dateISO, asFound) {
   const prev = dates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < dateISO).sort().pop();
   const id = clean(inst?.id).slice(0, 60);
   return `${id} was out of tolerance as found: check whether results measured with it ${prev ? `since ${prev}` : 'since its previous calibration'} are still valid and act on any affected product (ISO 9001 7.1.5.2).`;
+}
+
+/** Import preview: how many distinct IDs in rows (header first) are new vs already in list (those get updated). */
+export function countPreview(list, rows, idCol) {
+  if (!(idCol >= 0) || !Array.isArray(rows)) return { added: 0, updated: 0 };
+  const have = new Set((list || []).map((i) => i?.id));
+  const ids = new Set(rows.slice(1).map((r) => formulaUnsafe(String(r?.[idCol] ?? '').trim())).filter(Boolean));
+  let updated = 0;
+  for (const id of ids) if (have.has(id)) updated++;
+  return { added: ids.size - updated, updated };
 }

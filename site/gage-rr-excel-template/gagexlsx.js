@@ -159,6 +159,8 @@ export function sheetXML(study = sampleStudy()) {
   PART_COLS.forEach((c) => fcell(`${c}${PART_AVG_ROW}`, 4));
   put(25, inl('A25', 'Results', 1)); put(25, inl('B25', 'Value', 1)); put(25, inl('C25', 'What the formula does', 1));
   put(25, inl('H25', 'AIAG constant', 1)); put(25, inl('K25', 'Value', 1));
+  // Header fill across the empty cells too, so 'What the formula does' and 'AIAG constant' read as one band.
+  for (const c of ['D', 'E', 'F', 'G', 'I', 'J']) put(25, `<c r="${c}25" s="1"/>`);
   for (const [ref, label, formula, kind, why] of RESULTS) {
     const r = Number(ref.slice(1));
     put(r, inl(`A${r}`, label, 3));

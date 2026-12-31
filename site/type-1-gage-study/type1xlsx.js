@@ -25,7 +25,7 @@ export const RESULTS = [
   ['E14', '%Var (repeatability and bias)', 'IF(N(E12)>0,B6/E12,"")', 'pct', 'K / Cgk. Empty when |bias| >= K/200 x tolerance.'],
   ['E15', 'Resolution, % of tolerance', 'IF(AND(N(B8)>0,N(B5)>0),100*B8/B5,"")', 'pct', '100 x resolution / tolerance. Common guideline: 5% or less.'],
   ['E16', 'Verdict', 'IF(E11="","",IF(AND(E11>=1.33,E12>=1.33),"Capable","Not capable"))', 'str', 'Common guideline: Cg and Cgk both at least 1.33.'],
-  ['E17', 'Bias', 'IF(E10="","",IF(E10<0.05,"Significant","Not significant"))', 'str', 't-test of bias = 0 at 0.05.'],
+  ['E17', 'Bias test (p < 0.05)', 'IF(E10="","",IF(E10<0.05,"Significant","Not significant"))', 'str', 't-test of bias = 0 at 0.05.'],
   ['E18', 'Resolution check', 'IF(E15="","",IF(E15<=5,"OK","Over 5%"))', 'str', 'Over 5%: the gage may be too coarse for this tolerance.'],
   ['E20', 'Lower line (ref - K/200 x tol)', 'IF(N(B5)>0,B4-B6/200*B5,"")', 'num', 'Measurements outside the two lines are colored orange.'],
   ['E21', 'Upper line (ref + K/200 x tol)', 'IF(N(B5)>0,B4+B6/200*B5,"")', 'num', ''],
@@ -66,7 +66,7 @@ const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const inl = (ref, v, s = 0) => `<c r="${ref}" t="inlineStr"${s ? ` s="${s}"` : ''}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
 const num = (ref, v, s = 0) => `<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
 const cached = (v) => (typeof v === 'number' ? Number(v.toPrecision(15)) : v);
-// Styles: 1 header, 2 input (yellow), 3 bold label, 4 0.000 (p), 5 0.0 (%), 6 integer, 7 title, 8 grey note,
+// Styles: 1 header, 2 input (yellow), 3 bold label, 4 0.000 (p), 5 0.0"%" (value already in percent), 6 integer, 7 title, 8 grey note,
 // 9 0.000000 (units), 10 bold 0.00 (Cg/Cgk).
 const KIND_STYLE = { num: 9, pct: 5, int: 6, str: 3, p: 4, cap: 10 };
 export const PRINT_AREA = "'Type 1 Gage Study'!$A$1:$F$62";
@@ -110,7 +110,7 @@ export function sheetXML(study = sampleStudy()) {
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
     '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
-    '<sheetViews><sheetView workbookViewId="0"><selection activeCell="B11" sqref="B11"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' +
+    `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${FIRST - 1}" topLeftCell="A${FIRST}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="B${FIRST}" sqref="B${FIRST}"/></sheetView></sheetViews>` + '<sheetFormatPr defaultRowHeight="15"/>' +
     `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` +
     `<sheetData>${sheetRows.join('')}</sheetData>` +
     `<conditionalFormatting sqref="${M}">` +
@@ -127,7 +127,7 @@ export function sheetXML(study = sampleStudy()) {
 
 const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
   '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-  '<numFmts count="4"><numFmt numFmtId="164" formatCode="0.000"/><numFmt numFmtId="165" formatCode="0.0"/><numFmt numFmtId="166" formatCode="0.000000"/><numFmt numFmtId="167" formatCode="0.00"/></numFmts>' +
+  '<numFmts count="4"><numFmt numFmtId="164" formatCode="0.000"/><numFmt numFmtId="165" formatCode="0.0&quot;%&quot;"/><numFmt numFmtId="166" formatCode="0.000000"/><numFmt numFmtId="167" formatCode="0.00"/></numFmts>' +
   '<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
   '<font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font>' +
   '<font><sz val="10"/><color rgb="FF555555"/><name val="Calibri"/></font></fonts>' +
@@ -150,7 +150,7 @@ const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
   '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
   '<dxfs count="3">' +
   '<dxf><font><color rgb="FF9C0006"/></font><fill><patternFill><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf>' +
-  '<dxf><font><color rgb="FF9C5700"/></font><fill><patternFill><bgColor rgb="FFFFEB9C"/></patternFill></fill></dxf>' +
+  '<dxf><font><b/><color rgb="FF000000"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFF4B183"/></patternFill></fill></dxf>' +
   '<dxf><font><color rgb="FF006100"/></font><fill><patternFill><bgColor rgb="FFC6EFCE"/></patternFill></fill></dxf>' +
   '</dxfs></styleSheet>';
 

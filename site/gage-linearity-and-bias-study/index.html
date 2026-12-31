@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gage Linearity and Bias Study Calculator + Free Excel Template | Jarbas Labs</title>
+<meta name="description" content="Free gage linearity and bias study calculator (AIAG MSA, Minitab method): paste reference values and repeated measurements, get slope, %Linearity, bias, %Bias, p-values and a scatter plot. Free Excel template with live formulas, no email.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/gage-linearity-and-bias-study/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gage Linearity and Bias Study Calculator + Free Excel Template">
+<meta property="og:description" content="Paste reference values and repeated measurements and get linearity, bias and their p-values, as in Minitab. Or download the Excel template with live formulas. Free, no signup.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/gage-linearity-and-bias-study/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; }
+  .calc-grid input, .calc-grid select { width: 100%; max-width: 100%; min-width: 0; }
+  figure { margin: .5rem 0; max-width: 100%; }
+  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; align-items: center; }
+  button, input { min-height: 44px; }
+  .dl-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 2px solid var(--brand); border-radius: 8px; color: var(--brand); text-decoration: none; font-weight: 600; }
+  .dl-link:hover { background: #eef3f2; }
+  .verdict { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .verdict.good { border-color: var(--green); } .verdict.bad { border-color: var(--red); }
+  .verdict .big { font-size: 1.25rem; margin: .3rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.grr { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.grr th, table.grr td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.grr th:first-child, table.grr td:first-child, table.grr td:last-child, table.grr th:last-child { text-align: left; }
+  table.grr tr.key td { font-weight: 600; }
+  .chart { display: block; width: 100%; max-width: 720px; height: auto; }
+  .chart text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .verdict, .err, #out { scroll-margin-top: .75rem; }
+  #out h3 { margin: 1rem 0 .3rem; font-size: 1.05rem; }
+  .verdict:focus, .err:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.grr.stack thead { position: absolute; left: -9999px; }
+    table.grr.stack, table.grr.stack tbody, table.grr.stack tr, table.grr.stack td { display: block; width: 100%; }
+    table.grr.stack tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .6rem; padding: .3rem .6rem; background: var(--card); }
+    table.grr.stack td { border: 0; text-align: right; padding: .2rem 0; overflow-wrap: anywhere; }
+    table.grr.stack td:first-child { text-align: left; font-weight: 600; }
+    table.grr.stack td:last-child { color: var(--muted); font-size: .85rem; }
+    table.grr.stack tr { display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; }
+    table.grr.stack td { width: auto; }
+    table.grr.stack td:last-child { grid-column: 1 / -1; }
+    table.grr.num { font-size: .85rem; }
+    table.grr.num th, table.grr.num td { padding: .3rem .35rem; }
+  }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "Gage Linearity and Bias Study Calculator",
+   "url": "https://jarbaslabs.dev/calibration/gage-linearity-and-bias-study/",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Any (web browser)",
+   "browserRequirements": "Requires JavaScript",
+   "description": "Free online gage linearity and bias study (AIAG MSA, Minitab method): regression of bias on reference value with slope and constant t-tests, R-sq, Linearity, %Linearity, average and per-reference bias with t-tests, %Bias, scatter plot with 95% confidence band, CSV export, plus a free Excel template with live formulas.",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Jarbas Labs",
+    "url": "https://jarbaslabs.dev/"
+   }
+  },
+  {
+   "@type": "DigitalDocument",
+   "name": "Gage linearity and bias study Excel template (.xlsx)",
+   "url": "https://jarbaslabs.dev/calibration/gage-linearity-and-bias-study/gage-linearity-and-bias-study-template.xlsx",
+   "encodingFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "isAccessibleForFree": true,
+   "publisher": {
+    "@type": "Organization",
+    "name": "Jarbas Labs",
+    "url": "https://jarbaslabs.dev/"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is a gage linearity and bias study?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It checks whether a gage reads true across its whole operating range. You measure 5 or more reference parts (masters with known values) spread over the range, about 10 times each. Bias is each measurement minus its reference value. Linearity is how much the bias changes from the low end to the high end of the range."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How is linearity calculated?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Every bias is plotted against its reference value and a least-squares line is fitted. Linearity = |slope| × process variation, and %Linearity = 100 × |slope|. If the p-value of the slope is below 0.05, the bias changes significantly across the range (linearity is present)."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What are the acceptance criteria for gage linearity and bias?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The AIAG MSA manual asks that the bias = 0 line lies entirely inside the 95% confidence band of the fitted line; then linearity is acceptable. A slope p-value of 0.05 or more says the same thing in Minitab's terms. For bias, a p-value below 0.05 means the bias at that reference differs from 0. %Linearity and %Bias limits are not fixed by the manual: your customer or procedure sets them."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many parts and measurements do I need?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "AIAG recommends at least 5 parts covering the operating range, each measured at least 10 times, by one operator, in random order. Minitab's example uses 5 parts measured 12 times each."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do the results match Minitab?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The slope, constant, their p-values, S, R-sq, Linearity, %Linearity, the biases and %Bias use the same formulas as Minitab's Gage Linearity and Bias Study. The bias p-values use Minitab's default range method (sigma = range / d2*, degrees of freedom of the AIAG d2* table); on the AIAG example (5 parts x 12) this page gives p 0.293 at reference 4, 0.688 at reference 6 and 0.040 for the average bias, the values in Minitab's example. Choose 'Sample standard deviation' under Bias test method to match Minitab's other option: there the average bias of the same example is p 0.089, so the two methods can reach different conclusions. The Excel template uses the sample standard deviation method."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there a gage linearity and bias study Excel template?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes: download the free .xlsx below, no email. Type one reference and one measurement per row (up to 150 rows) and list each reference once; slope (SLOPE), constant (INTERCEPT), S (STEYX), R-sq (RSQ), p-values (T.DIST.2T), Linearity, %Linearity, the biases and their t-tests are live formulas."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Gage Linearity and Bias Study Calculator</h1>
+    <p class="lead">Paste reference values and repeated measurements and get the linearity line, %Linearity, bias per reference, %Bias and their p-values, as in Minitab and the AIAG MSA manual. Or download the free Excel template with live formulas. No signup, nothing uploaded.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Calculate linearity and bias</h2>
+    <div class="btns">
+      <button type="button" id="ex">Load example</button>
+      <a class="dl-link" href="gage-linearity-and-bias-study-template.xlsx" download>Excel template (.xlsx, 80 KB)</a>
+    </div>
+    <form id="calc">
+      <label for="data">Study data: one part per row, the reference value first, then its measurements (or one measurement per row: reference, measurement). Copied from Excel is fine; decimal comma too.</label>
+      <textarea id="data" rows="7" spellcheck="false" placeholder="2&#9;2.06&#9;2.04&#9;2.08&#10;4&#9;4.03&#9;4.02&#9;4.05&#10;6&#9;6.01&#9;5.99&#9;6.02"></textarea>
+      <div class="calc-grid">
+        <label>Process variation (optional) <input id="pv" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pv-hint"></label>
+        <label>Bias test method <select id="method"><option value="range" selected>Range (Minitab default)</option><option value="sd">Sample standard deviation</option></select></label>
+      </div>
+      <p id="pv-hint" class="small">6 &times; the process standard deviation, or the study variation from a gage R&amp;R. Needed for Linearity and %Bias; %Linearity does not need it.</p>
+      <div class="btns">
+        <button type="submit" class="primary">Calculate</button>
+        <button type="button" id="csv" hidden>Download CSV</button>
+      </div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to run a gage linearity and bias study</h2>
+    <ol>
+      <li>Pick 5 or more parts whose values cover the operating range of the gage, and get a reference value for each (layout inspection or a calibrated master).</li>
+      <li>One operator measures each part 10 or more times with the gage, in random order.</li>
+      <li>Paste one row per part (reference, then the readings), add the process variation if you have it, and read the slope p-value, the band check and the bias per reference.</li>
+    </ol>
+
+    <h2 id="xlsx-h">Gage linearity and bias study Excel template (free download)</h2>
+    <p><a href="gage-linearity-and-bias-study-template.xlsx" download>Download the Excel template</a> (.xlsx, no email). Type one reference and one measurement per row in the yellow cells (150 rows), the process variation, and each reference value once in the bias table (up to 10). Bias, slope (<code>SLOPE</code>), constant (<code>INTERCEPT</code>), S (<code>STEYX</code>), R-sq (<code>RSQ</code>), p-values (<code>T.DIST.2T</code>), Linearity, %Linearity, average bias, %Bias and the per-reference t-tests are live formulas (bias t-tests with the sample standard deviation method; the calculator defaults to the range method). It opens with the same example as the calculator (%Linearity 1.21%, linearity present). <code>T.DIST.2T</code> needs Excel 2010 or later, Google Sheets or LibreOffice.</p>
+
+    <h2 id="f-h">Formulas</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Result</th><th scope="col">Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Bias</td><td>measurement &minus; reference value, for every measurement</td></tr>
+          <tr><td>Slope, constant</td><td>least-squares line of every bias on its reference value (not of the averages)</td></tr>
+          <tr><td>S</td><td>&radic;(sum of squared residuals / (n &minus; 2))</td></tr>
+          <tr><td>t, p (slope, constant)</td><td>coefficient / standard error, two-sided p from Student's t with n &minus; 2 degrees of freedom</td></tr>
+          <tr><td>Linearity</td><td>|slope| &times; process variation</td></tr>
+          <tr><td>%Linearity</td><td>100 &times; |slope|</td></tr>
+          <tr><td>%Bias</td><td>100 &times; |average bias| / process variation</td></tr>
+          <tr><td>Bias t-test (range, default)</td><td>sigma = range / d2*, d2* = &radic;(d2&sup2; + d3&sup2; / g), degrees of freedom of the AIAG d2* table; t = |average bias| / (sigma / &radic;m) per reference (g = 1), and |average bias| / (sigma / &radic;n) for the average, with sigma from the average range of the g references</td></tr>
+          <tr><td>Bias t-test (sample standard deviation)</td><td>t = |average bias| / (s / &radic;m), m &minus; 1 degrees of freedom per reference; the average bias uses the pooled s, n &minus; g degrees of freedom</td></tr>
+          <tr><td>95% band</td><td>fitted bias &plusmn; t(0.975, n &minus; 2) &times; S &times; &radic;(1/n + (x &minus; x&#772;)&sup2; / Sxx)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These follow Minitab's help: <a href="https://support.minitab.com/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/how-to/gage-study/gage-linearity-and-bias-study/methods-and-formulas/gage-linearity" rel="noopener">methods and formulas for gage linearity</a> and <a href="https://support.minitab.com/minitab/help-and-how-to/quality-and-process-improvement/measurement-system-analysis/how-to/gage-study/gage-linearity-and-bias-study/methods-and-formulas/gage-bias" rel="noopener">for gage bias</a>. This page does not claim compliance with any standard or customer manual.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What is a gage linearity and bias study?</summary><p>It checks whether a gage reads true across its whole operating range. You measure 5 or more reference parts (masters with known values) spread over the range, about 10 times each. Bias is each measurement minus its reference value. Linearity is how much the bias changes from the low end to the high end of the range.</p></details>
+    <details><summary>How is linearity calculated?</summary><p>Every bias is plotted against its reference value and a least-squares line is fitted. Linearity = |slope| × process variation, and %Linearity = 100 × |slope|. If the p-value of the slope is below 0.05, the bias changes significantly across the range (linearity is present).</p></details>
+    <details><summary>What are the acceptance criteria for gage linearity and bias?</summary><p>The AIAG MSA manual asks that the bias = 0 line lies entirely inside the 95% confidence band of the fitted line; then linearity is acceptable. A slope p-value of 0.05 or more says the same thing in Minitab's terms. For bias, a p-value below 0.05 means the bias at that reference differs from 0. %Linearity and %Bias limits are not fixed by the manual: your customer or procedure sets them.</p></details>
+    <details><summary>How many parts and measurements do I need?</summary><p>AIAG recommends at least 5 parts covering the operating range, each measured at least 10 times, by one operator, in random order. Minitab's example uses 5 parts measured 12 times each.</p></details>
+    <details><summary>Do the results match Minitab?</summary><p>The slope, constant, their p-values, S, R-sq, Linearity, %Linearity, the biases and %Bias use the same formulas as Minitab's Gage Linearity and Bias Study. The bias p-values use Minitab's default range method (sigma = range / d2*, degrees of freedom of the AIAG d2* table); on the AIAG example (5 parts x 12) this page gives p 0.293 at reference 4, 0.688 at reference 6 and 0.040 for the average bias, the values in Minitab's example. Choose 'Sample standard deviation' under Bias test method to match Minitab's other option: there the average bias of the same example is p 0.089, so the two methods can reach different conclusions. The Excel template uses the sample standard deviation method.</p></details>
+    <details><summary>Is there a gage linearity and bias study Excel template?</summary><p>Yes: <a href="gage-linearity-and-bias-study-template.xlsx" download>download the free .xlsx</a>, no email. Type one reference and one measurement per row (up to 150 rows) and list each reference once; slope (SLOPE), constant (INTERCEPT), S (STEYX), R-sq (RSQ), p-values (T.DIST.2T), Linearity, %Linearity, the biases and their t-tests are live formulas.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../type-1-gage-study/">Type 1 gage study calculator</a>: Cg, Cgk and bias of one reference part.</li>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: paste a study, get ANOVA and Average &amp; Range results.</li>
+      <li><a href="../attribute-agreement-analysis/">Attribute agreement analysis calculator</a>: pass/fail or rating studies, kappa and % agreement.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Gage Linearity and Bias Study Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study</a>. Not affiliated with Minitab or AIAG.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

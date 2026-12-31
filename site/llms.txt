@@ -35,7 +35,8 @@ https://jarbaslabs.dev/calibration/#import=SUQsRGVzY3JpcHRpb24sTG9jYXRpb24sTGFzd
 
 Required: ID, last calibration date, interval. Separator: comma, semicolon or tab (detected). Header names are
 matched ignoring case, spaces and punctuation ("Last Cal. Date" = "lastcaldate"); longer names that contain one
-of these also match (e.g. "Last calibration date (yyyy-mm-dd)"). The user can fix any column in the preview.
+of these also match (e.g. "Last calibration date (yyyy-mm-dd)"), except names under 4 letters and found, left,
+cert, tech, report, cert id, vendor, which must be the whole header. The user can fix any column in the preview.
 
 - ID (required): id, asset, asset id, asset no, gage, gage id, gauge, gauge id, instrument, instrument id, tag, tag no, serial, serial no, serial number, number, no, code
 - Description: description, desc, name, instrument name, gage name, gauge name, equipment, type, item
@@ -75,3 +76,5 @@ Duplicate IDs in one file are merged (the later row wins).
 - Gage R&R calculator (ANOVA + Average & Range, paste a study table): https://jarbaslabs.dev/calibration/gage-rr-calculator/
 - Gage R&R Excel template (.xlsx, AIAG Average & Range, live formulas, 10 parts x 3 operators x 3 trials): https://jarbaslabs.dev/calibration/gage-rr-excel-template/
 - Type 1 gage study calculator + Excel template (Cg, Cgk, bias t-test, %Var; paste 2-10,000 readings (10+ recommended, 50 typical) of one reference part; .xlsx with live formulas, 50 rows): https://jarbaslabs.dev/calibration/type-1-gage-study/
+- Gage linearity and bias study calculator + Excel template (AIAG MSA / Minitab method: slope, constant, p-values, R-sq, Linearity, %Linearity, average and per-reference bias with t-tests (range method as Minitab's default, or sample standard deviation), %Bias; paste one row per part: reference value, then its measurements; 2-100 references, up to 10,000 measurements; .xlsx with live formulas, 150 rows, 10 references): https://jarbaslabs.dev/calibration/gage-linearity-and-bias-study/
+- Attribute agreement analysis calculator (Minitab-style: within appraiser, each appraiser vs standard, between appraisers, all vs standard, exact 95% CIs, Fleiss' kappa with SE/z/p, Cohen's kappa for 2 appraisers x 1 trial, AIAG effectiveness/miss/false alarm for pass/fail; paste wide Part, Standard, A-1, A-2... or long Part, Appraiser, Trial, Result; up to 1000 parts, 26 appraisers, 20 trials, 20 ratings; no Kendall): https://jarbaslabs.dev/calibration/attribute-agreement-analysis/

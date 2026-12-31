@@ -198,7 +198,8 @@ test('layout: print setup, element order, widths, free space next to explanation
     const t = String(cells['C' + r].v); assert.ok(t.length <= 5 * 10 + 4 || [4, 5, 6, 7, 8, 9, 10, 11, 12, 13].every((c) => !cells[colL(c) + r]), 'C' + r + ' room');
   }
   // labels of the constants block are not cut by the value cell (H label spans H..J)
-  for (let r = 25; r <= 29; r++) { assert.ok(!cells['I' + r] && !cells['J' + r]); assert.ok(String(cells['H' + r].v).length <= 30); }
+  const blank = (c) => !c || (c.v == null && c.f == null); // row 25: header fill only, no content
+  for (let r = 25; r <= 29; r++) { assert.ok(r === 25 ? blank(cells['I' + r]) && blank(cells['J' + r]) : !cells['I' + r] && !cells['J' + r]); assert.ok(String(cells['H' + r].v).length <= 30); }
   // summary at the top points at the results
   for (const [c, , src] of SUMMARY) { assert.equal(cells[c + '5'].f, src); assert.ok(cells[c + '4'].v); }
   assert.match(xml, /<conditionalFormatting sqref="B48 K5">/);

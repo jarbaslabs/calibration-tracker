@@ -138,12 +138,14 @@ export function fmt(v, sig = 5) {
 }
 export const fmtP = (p) => (p == null || !Number.isFinite(p) ? '–' : p < 0.001 ? '< 0.001' : p.toFixed(3));
 
+const pEq = (p) => { const t = fmtP(p); return t.startsWith('<') ? 'p ' + t : 'p = ' + t; };
+
 export function verdictText(r) {
   const head = r.capable ? 'Capable' : 'Not capable';
   const why = r.capable
     ? `Cg = ${fmt(r.cg, 3)} and Cgk = ${fmt(r.cgk, 3)} are both at least 1.33 (common guideline).`
     : `Common guideline: Cg and Cgk both at least 1.33. Here Cg = ${fmt(r.cg, 3)}, Cgk = ${fmt(r.cgk, 3)}.`;
-  const bias = r.p < GUIDE.alpha ? `The bias (${fmt(r.bias)}) is statistically significant (p = ${fmtP(r.p)}).` : `The bias (${fmt(r.bias)}) is not statistically significant (p = ${fmtP(r.p)}).`;
+  const bias = r.p < GUIDE.alpha ? `The bias (${fmt(r.bias)}) is statistically significant (${pEq(r.p)}).` : `The bias (${fmt(r.bias)}) is not statistically significant (${pEq(r.p)}).`;
   return { head, why, bias };
 }
 
