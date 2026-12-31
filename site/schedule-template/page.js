@@ -38,7 +38,10 @@ function render(items, errors = [], note = '') {
   const later = items.filter((i) => !shown.has(i) && !schedule.unscheduled.includes(i));
   if (later.length) msgs.push(`Not due in the next 12 months: ${later.map((i) => esc(i.id)).join(', ')}.`);
   if (schedule.unscheduled.length) msgs.push(`No date or interval for: ${schedule.unscheduled.map((i) => esc(i.id)).join(', ')}.`);
-  if (errors.length) msgs.push(`Skipped or unclear: ${errors.slice(0, 8).map((e) => `line ${e.line} ${esc(e.reason)}`).join('; ')}${errors.length > 8 ? '...' : ''}.`);
+  // Rows without an interval are already listed in "No date or interval for" above.
+  const notes = errors.filter((e) => e.note && !e.missing), bad = errors.filter((e) => !e.note);
+  if (bad.length) msgs.push(`Skipped or unclear: ${bad.slice(0, 8).map((e) => `line ${e.line} ${esc(e.reason)}`).join('; ')}${bad.length > 8 ? '...' : ''}.`);
+  if (notes.length) msgs.push(`Kept exact: ${notes.slice(0, 8).map((e) => `line ${e.line} ${esc(e.reason)}`).join('; ')}${notes.length > 8 ? '...' : ''}.`);
   $('msg').innerHTML = msgs.join(' ');
   for (const b of ['ics', 'csv', 'print']) $(b).disabled = !schedule.occurrences.length && !schedule.overdue.length;
 }

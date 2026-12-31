@@ -115,7 +115,7 @@ test('CSV export carries the latest record; history CSV has one row per record; 
   assert.deepEqual(h.slice(1).map((r) => r[3]), ['2026-01-01', '2026-12-01']);
   // The tracker export imports back with the audit fields.
   const back = importRows(rows, guessMapping(rows[0])).items[0];
-  assert.equal(latestRecord(back).cert, "'@C-2");
+  assert.equal(latestRecord(back).cert, '@C-2'); // export apostrophe undone on import
   assert.equal(latestRecord(back).by, 'Line "2"\nnight');
 });
 

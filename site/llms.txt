@@ -1,0 +1,77 @@
+# Calibration Tracker (Jarbas Labs)
+
+> Free gage calibration tracker that runs in the browser: import an instrument list (CSV or pasted cells), see what is overdue or due in 30, 60 and 90 days, record calibrations (as found, as left, certificate, calibrated by), print stickers, export CSV and .ics. No account, no server, no API key. Data stays in the user's browser (localStorage).
+
+URL: https://jarbaslabs.dev/calibration/
+
+## Open the tracker with a list already filled in
+
+Build a link: `https://jarbaslabs.dev/calibration/#import=<CSV as base64url>`
+
+- CSV text, UTF-8, header row first, then one row per instrument.
+- base64url = standard base64 with `+` -> `-`, `/` -> `_`, padding `=` optional.
+- Data is in the URL fragment (after `#`): browsers never send it to a server.
+- Max 200 KB of CSV after decoding. Bigger lists: give the user a .csv file to open with "Choose file".
+- Percent-encoded plain CSV (`#import=` + encodeURIComponent(csv)) also works; base64url is preferred.
+- The page shows a preview with the matched columns. Nothing is saved until the user clicks Import.
+  Import merges by ID: existing instruments are updated, never deleted; calibration history is appended.
+
+Shell: `printf '%s' "$CSV" | base64 | tr '+/' '-_' | tr -d '=\n'`
+JavaScript: `btoa(String.fromCharCode(...new TextEncoder().encode(csv))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')`
+Python: `base64.urlsafe_b64encode(csv.encode()).decode().rstrip('=')`
+
+Example (3 instruments):
+
+```
+ID,Description,Location,Last calibration,Interval,Unit,Owner
+CAL-001,Caliper 150 mm,Inspection,2026-01-15,12,months,Quality
+TW-07,Torque wrench 20-100 Nm,Assembly,2025-11-02,6,months,Line 2
+PG-12,Pressure gauge 0-10 bar,Boiler room,2026-06-30,90,days,Maintenance
+```
+
+https://jarbaslabs.dev/calibration/#import=SUQsRGVzY3JpcHRpb24sTG9jYXRpb24sTGFzdCBjYWxpYnJhdGlvbixJbnRlcnZhbCxVbml0LE93bmVyCkNBTC0wMDEsQ2FsaXBlciAxNTAgbW0sSW5zcGVjdGlvbiwyMDI2LTAxLTE1LDEyLG1vbnRocyxRdWFsaXR5ClRXLTA3LFRvcnF1ZSB3cmVuY2ggMjAtMTAwIE5tLEFzc2VtYmx5LDIwMjUtMTEtMDIsNixtb250aHMsTGluZSAyClBHLTEyLFByZXNzdXJlIGdhdWdlIDAtMTAgYmFyLEJvaWxlciByb29tLDIwMjYtMDYtMzAsOTAsZGF5cyxNYWludGVuYW5jZQo
+
+## Columns
+
+Required: ID, last calibration date, interval. Separator: comma, semicolon or tab (detected). Header names are
+matched ignoring case, spaces and punctuation ("Last Cal. Date" = "lastcaldate"); longer names that contain one
+of these also match (e.g. "Last calibration date (yyyy-mm-dd)"). The user can fix any column in the preview.
+
+- ID (required): id, asset, asset id, asset no, gage, gage id, gauge, gauge id, instrument, instrument id, tag, tag no, serial, serial no, serial number, number, no, code
+- Description: description, desc, name, instrument name, gage name, gauge name, equipment, type, item
+- Location: location, loc, area, department, dept, site, cell, line
+- Last calibration date (required): last calibration, last calibrated, last cal, last cal date, calibration date, cal date, date calibrated, last calibration date, last, date
+- Interval (required): interval, calibration interval, cal interval, frequency, freq, period, interval months, interval days, months, days, cycle
+- Interval unit: unit, interval unit, units, frequency unit, period unit
+- Owner: owner, responsible, custodian, assigned to, user, person, contact
+- As found: as found, found, as found condition, as found result, as found status, condition as found, as received
+- As left: as left, left, as left condition, as left result, as left status, condition as left, as returned
+- Certificate no.: certificate no, certificate number, certificate, cert no, cert number, certificate id, cert, cert id, calibration certificate, report, report no
+- Calibrated by: calibrated by, technician, performed by, calibrator, tech, by, calibration by, cal by, cal done by, done by, calibration lab, calibration provider, calibration vendor, cal lab, cal vendor, vendor, lab
+
+Duplicate IDs in one file are merged (the later row wins).
+
+## Dates
+
+- Best: YYYY-MM-DD (also YYYY/MM/DD). Always read the same way.
+- MM/DD/YYYY or DD/MM/YYYY (also with . or -, two-digit years = 20xx below 30): the page guesses the order from
+  the values and asks the user when it is ambiguous. Use ISO to avoid the question.
+- Also: 14-Mar-2025, 14 Mar 2025, Mar 14, 2025, and Excel serial numbers (46036).
+
+## Intervals
+
+- A number in the Interval column uses the Unit column, or months if there is none.
+- With a unit in the cell: "12 months", "6m", "90 days", "2 weeks", "1 year", "1.5 years".
+- Words: annual, yearly, semiannual, quarterly, monthly, weekly, biennial.
+- Fractional months are kept as days (1.5 months = 46 days). Max 100 years.
+- Next due = last calibration + interval; months keep the day of month, clamped to month end (Jan 31 + 1 month = Feb 28/29).
+
+## Other pages
+
+- Due date calculator: https://jarbaslabs.dev/calibration/due-date-calculator/
+- Sticker generator: https://jarbaslabs.dev/calibration/sticker-generator/
+- Log template (.xlsx, .csv): https://jarbaslabs.dev/calibration/log-template/
+- Interval calculator: https://jarbaslabs.dev/calibration/interval-calculator/
+- Gage R&R calculator (ANOVA + Average & Range, paste a study table): https://jarbaslabs.dev/calibration/gage-rr-calculator/
+- Gage R&R Excel template (.xlsx, AIAG Average & Range, live formulas, 10 parts x 3 operators x 3 trials): https://jarbaslabs.dev/calibration/gage-rr-excel-template/
+- Type 1 gage study calculator + Excel template (Cg, Cgk, bias t-test, %Var; paste 2-10,000 readings (10+ recommended, 50 typical) of one reference part; .xlsx with live formulas, 50 rows): https://jarbaslabs.dev/calibration/type-1-gage-study/

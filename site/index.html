@@ -12,6 +12,7 @@
 <meta property="og:url" content="https://jarbaslabs.dev/calibration/">
 <meta name="theme-color" content="#0f3d3e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {
@@ -35,7 +36,8 @@
         { "@type": "Question", "name": "Can I import my Excel calibration log?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save the sheet as CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours." } },
         { "@type": "Question", "name": "How is the next due date calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29)." } },
         { "@type": "Question", "name": "Does this make me ISO 9001 compliant?", "acceptedAnswer": { "@type": "Answer", "text": "No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what ISO 9001 clause 7.1.5 asks for. Your certificates and procedures still matter." } },
-        { "@type": "Question", "name": "Can I get due dates in my calendar?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before." } }
+        { "@type": "Question", "name": "Can I get due dates in my calendar?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before." } },
+        { "@type": "Question", "name": "For AI agents: can an assistant fill the tracker for me?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. An agent can build a link that opens this page with your list already filled in (the data stays in the link, after the #, and is never sent to a server). You still check the columns and click Import. How it works: https://jarbaslabs.dev/calibration/llms.txt" } }
       ]
     }
   ]
@@ -63,7 +65,7 @@
         <p class="small"><a href="calibration-log-template.csv" download>Download the CSV template</a> or <button type="button" id="sample" class="link">try it with sample data</button>.</p>
       </div>
       <div>
-        <label for="paste">Or paste rows from Excel or Google Sheets (with the header row)</label>
+        <label for="paste">Or paste rows from Excel or Google Sheets (with the header row). We read them as soon as you paste.</label>
         <textarea id="paste" rows="5" placeholder="ID,Description,Location,Last calibration,Interval,Unit,Owner&#10;CAL-001,Caliper 150 mm,Inspection,2026-01-15,12,months,Quality"></textarea>
         <button type="button" id="paste-go">Read pasted rows</button>
       </div>
@@ -82,7 +84,7 @@
           <select id="unit-hint"><option value="months">months</option><option value="days">days</option></select>
         </label>
       </div>
-      <p><button type="button" id="import-go" class="primary">Import</button> <button type="button" id="import-cancel">Cancel</button></p>
+      <p class="map-actions"><button type="button" id="import-go" class="primary">Import</button> <button type="button" id="import-cancel">Cancel</button></p>
       <ul id="import-errors" class="errors" aria-live="polite"></ul>
     </div>
   </section>
@@ -112,8 +114,8 @@
     <p id="empty">No instruments yet. Import a list above or add one.</p>
     <div id="table-wrap" class="table-wrap" hidden>
       <p id="shown" class="small"></p>
-      <table>
-        <thead><tr><th scope="col">ID</th><th scope="col">Description</th><th scope="col">Location</th><th scope="col">Owner</th><th scope="col">Last calibration</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col">Days left</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+      <table class="tracker">
+        <thead><tr><th scope="col">ID</th><th scope="col">Description</th><th scope="col">Location</th><th scope="col" class="c-owner">Owner</th><th scope="col">Last calibration</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col">Days left</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <ul id="cards" class="cards" aria-label="Instruments"></ul>
@@ -147,6 +149,7 @@
         <label>As found <input name="asFound" placeholder="In tolerance" autocomplete="off"></label>
         <label>As left <input name="asLeft" placeholder="In tolerance" autocomplete="off"></label>
       </div>
+      <p id="cal-oot" class="small oot-note" role="status" hidden>Out of tolerance as found: after saving, check the results measured with this instrument since its previous calibration (ISO 9001 7.1.5.2).</p>
       <div class="row2">
         <label>Certificate no. <input name="cert" autocomplete="off"></label>
         <label>Calibrated by <input name="by" placeholder="Lab or technician"></label>
@@ -177,11 +180,12 @@
     <details><summary>How is the next due date calculated?</summary><p>Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29).</p></details>
     <details><summary>Does this make me ISO 9001 compliant?</summary><p>No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what clause 7.1.5 asks for. Your certificates and procedures still matter.</p></details>
     <details><summary>Can I get due dates in my calendar?</summary><p>Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before.</p></details>
+    <details><summary>For AI agents: can an assistant fill the tracker for me?</summary><p>Yes. An agent can build a link that opens this page with your list already filled in (the data stays in the link, after the #, and is never sent to a server). You still check the columns and click Import. How it works: <a href="llms.txt">llms.txt</a>.</p></details>
   </section>
 </main>
 
 <footer class="wrap small">
-  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>, <a href="iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="schedule-template/">calibration schedule template</a>, <a href="gagetrak-alternative/">GAGEtrak alternative</a>, <a href="certificate-template/">calibration certificate template</a>.</p>
+  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>, <a href="iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="schedule-template/">calibration schedule template</a>, <a href="gagetrak-alternative/">GAGEtrak alternative</a>, <a href="certificate-template/">calibration certificate template</a>, <a href="interval-calculator/">calibration interval calculator</a>, <a href="gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="type-1-gage-study/">Type 1 gage study calculator</a>. For AI agents: <a href="llms.txt">llms.txt</a>.</p>
 </footer>
 
 <script type="module" src="app.js"></script>

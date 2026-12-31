@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gage R&amp;R Excel Template (Free Download, With Formulas) | Jarbas Labs</title>
+<meta name="description" content="Free Gage R&amp;R Excel template with live formulas: 10 parts, 3 operators, 3 trials, AIAG Average &amp; Range method. EV, AV, GRR, PV, TV, %GRR, %Tolerance, ndc and a verdict. Direct download, no email.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/gage-rr-excel-template/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gage R&amp;R Excel Template (Free Download, With Formulas)">
+<meta property="og:description" content="AIAG Average &amp; Range Gage R&amp;R study in one .xlsx sheet: type the measurements, every result is a visible formula. No email, no signup.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/gage-rr-excel-template/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .dl { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: .75rem 0; }
+  .dl a { display: block; padding: .8rem 1rem; border: 2px solid var(--brand); border-radius: 8px; text-decoration: none; color: var(--brand); background: #fff; }
+  .dl a strong { display: block; font-size: 1.05rem; }
+  .dl a.main { background: var(--brand); color: #fff; }
+  .dl a:hover { background: #eef3f2; } .dl a.main:hover { background: #164f50; }
+  .cta { font-weight: 600; }
+  .cta-box { border-left: 5px solid var(--brand); padding: .5rem 1rem; background: #f8fbfa; margin: 1rem 0; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+  code { font-size: .85rem; overflow-wrap: anywhere; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Gage R&R Excel Template (Free Download, With Formulas)",
+      "url": "https://jarbaslabs.dev/calibration/gage-rr-excel-template/",
+      "description": "Free Gage R&R Excel template with live formulas for the AIAG Average & Range method: 10 parts, 3 operators, 3 trials.",
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "DigitalDocument",
+      "name": "Gage R&R Excel template (.xlsx)",
+      "url": "https://jarbaslabs.dev/calibration/gage-rr-excel-template/gage-rr-excel-template.xlsx",
+      "encodingFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "isAccessibleForFree": true,
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to run a Gage R&R study in Excel",
+      "url": "https://jarbaslabs.dev/calibration/gage-rr-excel-template/",
+      "step": [
+        { "@type": "HowToStep", "name": "Pick the parts", "text": "Choose 10 parts that cover the real process range and number them." },
+        { "@type": "HowToStep", "name": "Measure blind", "text": "Each of 3 operators measures every part 3 times, in random order, without seeing earlier readings." },
+        { "@type": "HowToStep", "name": "Type the readings", "text": "Type each reading in the yellow cells: one block per operator, one row per trial, one column per part." },
+        { "@type": "HowToStep", "name": "Add the tolerance", "text": "Optionally type the tolerance (USL minus LSL) to get %Tolerance." },
+        { "@type": "HowToStep", "name": "Read the result", "text": "Check that no range is red (above UCL_R), then read %GRR, ndc and the verdict." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is this Gage R&R Excel template free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The link downloads the .xlsx directly. No form, no email and no signup." } },
+        { "@type": "Question", "name": "Which method does the template use?", "acceptedAnswer": { "@type": "Answer", "text": "The Average & Range method from the AIAG MSA manual (4th edition), with K1 = 0.5908 for 3 trials, K2 = 0.5231 for 3 operators and K3 by number of parts. For ANOVA, paste the same data into the free online Gage R&R calculator." } },
+        { "@type": "Question", "name": "What is an acceptable %GRR?", "acceptedAnswer": { "@type": "Answer", "text": "AIAG guidance: under 10% is generally acceptable, 10% to 30% may be acceptable depending on the application, over 30% is unacceptable. An ndc of 5 or more is the usual target. Your customer may set other limits." } },
+        { "@type": "Question", "name": "Can I use fewer than 10 parts?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, from 2 to 10 parts: leave the unused part columns empty and K3 follows the number of parts. The template is fixed at 3 operators and 3 trials." } },
+        { "@type": "Question", "name": "Does it work in Google Sheets and LibreOffice?", "acceptedAnswer": { "@type": "Answer", "text": "It uses only common functions (AVERAGE, MAX, MIN, SQRT, COUNT, COUNTIF, CHOOSE, IF, INT, N), so it should. Results are also saved in the file, so they show even before a recalculation." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#download">Skip to the download</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Gage R&amp;R Excel Template (Free Download, With Formulas)</h1>
+    <p class="lead">A classic AIAG Gage R&amp;R study in one Excel sheet: 10 parts, 3 operators, 3 trials, Average &amp; Range method. Type your readings in the yellow cells and every result is a live formula you can check. Click and it downloads: no form, no email.</p>
+  </div>
+</header>
+
+<main id="download" class="wrap">
+  <section aria-labelledby="dl-h" class="card">
+    <h2 id="dl-h">Download the Gage R&amp;R Excel template</h2>
+    <div class="dl">
+      <a class="main" href="gage-rr-excel-template.xlsx" download><strong>Download the template</strong>Excel .xlsx, 30 KB · live formulas, sample study filled in, red ranges above UCL_R</a>
+    </div>
+    <p class="small">It opens with a made-up sample study already filled in (operators Ana, Ben and Chen, tolerance 0.4), so you can see the results before typing yours: %GRR 11.1% of TV, 14.6% of tolerance, ndc 12, verdict Marginal. Overwrite the yellow cells with your own readings.</p>
+    <div class="cta-box">
+      <p class="cta"><a href="../gage-rr-calculator/">Paste your data into the online Gage R&amp;R calculator &rarr;</a></p>
+      <p class="small">Same study, both methods (ANOVA and Average &amp; Range), charts and %Contribution. Paste from Excel, nothing is uploaded, no signup.</p>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to use it</h2>
+    <ol>
+      <li>Pick 10 parts that cover the real range of your process, and number them 1 to 10.</li>
+      <li>Each operator measures every part 3 times, in random order, without seeing the earlier readings.</li>
+      <li>Type the readings in the yellow cells: one block per operator (rows 8-10, 13-15, 18-20), one row per trial, one column per part. Type the operator names in column A.</li>
+      <li>Optional: type the tolerance (USL minus LSL) in B4 to get %Tolerance. Leave it empty to judge on %GRR of total variation only.</li>
+      <li>Any range in red is above UCL_R: re-measure or check that cell first. Then read %GRR, ndc and the verdict in the summary at the top (H4:K5) or in full in rows 39-49. It prints on two landscape pages: data first, results second.</li>
+    </ol>
+    <p>Fewer parts? Leave the unused part columns empty (2 to 10 parts work; K3 follows the count). Operators and trials are fixed at 3.</p>
+
+    <h2 id="cols-h">What each formula does</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Result</th><th scope="col">Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Average, Range</td><td>Per operator and part: the mean of the 3 trials, and the largest minus the smallest.</td></tr>
+          <tr><td>X-bar, R-bar</td><td>Each operator's average reading and average range; R-bar is the mean of the three average ranges.</td></tr>
+          <tr><td>UCL_R</td><td>D4 &times; R-bar, with D4 = 2.574 for 3 trials. Ranges above it are colored red.</td></tr>
+          <tr><td>EV (repeatability)</td><td>R-bar &times; K1, K1 = 0.5908 for 3 trials.</td></tr>
+          <tr><td>AV (reproducibility)</td><td>&radic;((X-bar diff &times; K2)&sup2; &minus; EV&sup2; / (n &times; r)), K2 = 0.5231 for 3 operators; set to 0 if negative.</td></tr>
+          <tr><td>GRR</td><td>&radic;(EV&sup2; + AV&sup2;).</td></tr>
+          <tr><td>PV (part variation)</td><td>Rp &times; K3, where Rp is the range of the part averages and K3 depends on the number of parts (0.3146 for 10).</td></tr>
+          <tr><td>TV (total variation)</td><td>&radic;(GRR&sup2; + PV&sup2;).</td></tr>
+          <tr><td>%EV, %AV, %GRR, %PV</td><td>100 &times; each one / TV.</td></tr>
+          <tr><td>ndc</td><td>1.41 &times; PV / GRR, rounded down: how many groups of parts the gage can tell apart.</td></tr>
+          <tr><td>%Tolerance</td><td>100 &times; k &times; EV, AV or GRR / tolerance, with k = 6 (cell B5; some older studies use 5.15).</td></tr>
+          <tr><td>Verdict</td><td>On the larger of %GRR of TV and %GRR of tolerance: under 10% Acceptable, 10-30% Marginal, over 30% Unacceptable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The verdict follows the AIAG MSA manual's guidance; your customer or quality manual may set other limits. %GRR of TV in Excel is <code>=100*B36/B38</code>, and every other cell is open the same way.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>Is this Gage R&amp;R Excel template free?</summary><p>Yes. The link downloads the .xlsx directly. No form, no email and no signup.</p></details>
+    <details><summary>Which method does the template use?</summary><p>The Average &amp; Range method from the AIAG MSA manual (4th edition), with K1 = 0.5908 for 3 trials, K2 = 0.5231 for 3 operators and K3 by number of parts. For ANOVA, paste the same data into the <a href="../gage-rr-calculator/">online Gage R&amp;R calculator</a>.</p></details>
+    <details><summary>What is an acceptable %GRR?</summary><p>AIAG guidance: under 10% is generally acceptable, 10% to 30% may be acceptable depending on the application, over 30% is unacceptable. An ndc of 5 or more is the usual target. Your customer may set other limits.</p></details>
+    <details><summary>Can I use fewer than 10 parts?</summary><p>Yes, from 2 to 10 parts: leave the unused part columns empty and K3 follows the number of parts. The template is fixed at 3 operators and 3 trials.</p></details>
+    <details><summary>Does it work in Google Sheets and LibreOffice?</summary><p>It uses only common functions (AVERAGE, MAX, MIN, SQRT, COUNT, COUNTIF, CHOOSE, IF, INT, N), so it should. Results are also saved in the file, so they show even before a recalculation.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: paste a study, get ANOVA and Average &amp; Range results.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+      <li><a href="../log-template/">Calibration log template</a>: Excel and CSV with next due and status formulas.</li>
+      <li><a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>: what auditors ask about measuring equipment.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Gage R&amp;R Excel template by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no email. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>. Not affiliated with AIAG, Microsoft or Minitab.</p>
+</footer>
+
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

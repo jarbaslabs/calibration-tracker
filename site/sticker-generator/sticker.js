@@ -1,5 +1,5 @@
 // Pure logic for the calibration sticker generator. No DOM. Reuses the tracker's date logic.
-import { parseCSV, detectDelimiter, parseDate, detectDateOrder, parseInterval, addInterval, daysBetween, guessMapping, isFailResult } from '../calib.js';
+import { parseCSV, detectDelimiter, parseDate, detectDateOrder, parseInterval, addInterval, daysBetween, guessMapping, isFailResult, clipCell } from '../calib.js';
 
 export const VARIANTS = {
   calibrated: 'CALIBRATED',
@@ -62,7 +62,7 @@ export const resolveColor = (choice, dueISO, today, variant) =>
 export function resolveLabel(label, { colorChoice = 'auto', variant = 'calibrated', today }) {
   const v = VARIANTS[variant] ? variant : 'calibrated';
   const needsDate = v === 'calibrated' || v === 'due';
-  if (needsDate && !label.last) return { skip: `${label.id || 'Label'} skipped: no calibration date` };
+  if (needsDate && !label.last) return { skip: `${clipCell(label.id) || 'Label'} skipped: no calibration date` };
   if (colorChoice === 'auto' && needsDate && label.failed) return { variant: 'donotuse', color: 'red' };
   if (colorChoice === 'auto' && needsDate && label.due && today && label.due < today) return { variant: 'overdue', color: 'red' };
   return { variant: v, color: resolveColor(colorChoice, label.due, today, v) };
@@ -107,10 +107,10 @@ export function parseBatch(text, { dateOrder = 'auto', unitHint = 'months' } = {
     if (!id) { errors.push(`Line ${line}: missing instrument ID`); return; }
     const rawDate = cell(r, 'last');
     const last = parseDate(rawDate, order);
-    if (rawDate && !last) { errors.push(`Line ${line}: cannot read the date "${rawDate}"`); return; }
+    if (rawDate && !last) { errors.push(`Line ${line}: cannot read the date "${clipCell(rawDate)}"`); return; }
     const rawIv = cell(r, 'interval'), unit = cell(r, 'unit');
     const interval = rawIv && unit && /^\d+(\.\d+)?$/.test(rawIv) ? `${rawIv} ${unit}` : rawIv;
-    if (interval && !parseInterval(interval, unitHint)) { errors.push(`Line ${line}: cannot read the interval "${interval}"`); return; }
+    if (interval && !parseInterval(interval, unitHint)) { errors.push(`Line ${line}: cannot read the interval "${clipCell(interval)}"`); return; }
     const st = cell(r, 'status'); // tracker handoff/export: 'failed' or 'Failed - do not use'
     const failed = /^failed$/i.test(st) || isFailResult(st);
     labels.push({ id, last, interval, due: dueFrom(last, interval, unitHint), by: cell(r, 'by'), line, ...(failed ? { failed: true } : {}) });

@@ -96,7 +96,7 @@ test('page: Failed filter before Overdue, label and style exist', () => {
   assert.match(gt, /const STATUS = \{ failed:/);
 });
 
-test('review: As found clauses in the As left field do not fail; more fail wording; no en dash in CSV', () => {
+test('cetico: As found clauses in the As left field do not fail; more fail wording; no en dash in CSV', () => {
   for (const t of ['Failed as found, adjusted', 'OOT as found', 'Fail (as found)', 'As found OOT', 'As-found fail; adjusted',
     'Adjusted, pass', 'In tol', 'Limited use', 'Conditional pass', 'N/A', '–', '-', 'Pass - see note'])
     assert.equal(isFailResult(t), false, t);

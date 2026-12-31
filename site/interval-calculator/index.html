@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Interval Calculator (adjust from As found history) | Jarbas Labs</title>
+<meta name="description" content="Free calibration interval calculator. Enter the current interval and the As found results (in or out of tolerance) and get a suggested interval with a line-by-line reason. Works on your whole tracker list. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/interval-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calibration interval calculator">
+<meta property="og:description" content="How long should the calibration interval be? Paste the As found history, get a suggested interval and why. Simple staircase method, floor and ceiling, CSV export. Free, runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/interval-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; }
+  fieldset { border: 0; margin: 0; padding: 0 0 .25rem; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
+  /* Method settings: defaults work, so they sit closed under the result (3 fields before the answer, not 10). */
+  .settings { border: 1px solid var(--line); border-radius: 8px; padding: 0 1rem; margin: .75rem 0; }
+  .settings > summary { min-height: 44px; padding: .6rem 0; } /* stays list-item, so the open/closed marker shows */
+  .settings > summary .small { display: block; font-weight: 400; margin-left: 1.1rem; }
+  .settings[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: .5rem; }
+  .result { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .result.ch-increase { border-color: var(--green); } .result.ch-decrease { border-color: var(--red); }
+  .result .big { font-size: 1.25rem; margin: .3rem 0; }
+  .result ol { padding-left: 1.3rem; margin: .4rem 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .75rem 0; }
+  button { min-height: 44px; } input, select { min-height: 44px; }
+  .ch-increase .badge { background: #def2e4; color: var(--green); } .ch-decrease .badge { background: #fbe3e1; color: var(--red); }
+  .cta { font-weight: 600; }
+  .ch-floor .badge { background: #fbe3e1; color: var(--red); }
+  /* Phone cards for the tracker suggestions (built by page.js; style.css shows .cards and hides the table). */
+  .c.ch-increase article { border-left-color: var(--green); } .c.ch-decrease article, .c.ch-floor article { border-left-color: var(--red); }
+  .c-why { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Calibration Interval Calculator",
+      "url": "https://jarbaslabs.dev/calibration/interval-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Suggest a calibration interval from the current interval and the As found history (in or out of tolerance), with a simple staircase method, a floor and a ceiling. Works on a single instrument or the whole tracker list, with CSV export.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I determine a calibration interval?", "acceptedAnswer": { "@type": "Answer", "text": "Start from the manufacturer's recommendation or a common value such as 12 months, then adjust it from the instrument's own history. If it keeps coming back in tolerance, you can lengthen the interval; if it is found out of tolerance, shorten it." } },
+        { "@type": "Question", "name": "What is the staircase method for calibration intervals?", "acceptedAnswer": { "@type": "Answer", "text": "A simple response method: after each calibration you look at the As found result. A run of results in tolerance lengthens the interval by a set percentage, and a result out of tolerance shortens it, always between a minimum and a maximum you choose." } },
+        { "@type": "Question", "name": "Why use the As found result and not As left?", "acceptedAnswer": { "@type": "Answer", "text": "As found shows how the instrument drifted during the interval you used, which is what the interval controls. As left only shows the state after adjustment." } },
+        { "@type": "Question", "name": "How many results do I need before changing the interval?", "acceptedAnswer": { "@type": "Answer", "text": "This calculator waits for 3 in-tolerance results in a row by default before lengthening, and you can change that. Count only results taken at the current interval: after a change, start counting again." } },
+        { "@type": "Question", "name": "Does ISO 9001 or ISO/IEC 17025 set calibration frequency?", "acceptedAnswer": { "@type": "Answer", "text": "No. ISO 9001 asks for calibration \"at specified intervals\" (7.1.5.2), and ISO/IEC 17025 asks for a calibration program that is \"reviewed and adjusted as necessary\" (6.4.7). Neither gives a number. A documented method based on calibration history, like this one, can help you explain them. Guidance documents such as ILAC-G24 / OIML D 10 and NCSL RP-1 describe several methods in more depth." } },
+        { "@type": "Question", "name": "Is my data sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The calculation runs in your browser. The tracker list is only read from this browser's storage and is never changed or uploaded." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Calibration interval calculator</h1>
+    <p class="lead">Current interval + As found history = a suggested interval, with the reason line by line. Simple staircase method, floor and ceiling you choose. Free, no signup, runs in your browser.</p>
+  </div>
+</header>
+
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Suggest a calibration interval</h2>
+    <form id="calc">
+      <div class="calc-grid">
+        <label>Current interval <input id="n" type="number" min="1" step="1" value="12" inputmode="numeric" required></label>
+        <label>Unit
+          <select id="unit"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option><option value="years">years</option></select>
+        </label>
+      </div>
+      <label for="hist">As found results at this interval, oldest first (one per line)</label>
+      <textarea id="hist" rows="6" aria-describedby="hist-hint" placeholder="2024-01-10, In tolerance&#10;2025-01-12, In tolerance&#10;2026-01-09, In tolerance"></textarea>
+      <p id="hist-hint" class="small">Paste a column from Excel or type one result per line. A date and notes on the same line are fine. Words like In tolerance, Pass, OK, IT, Out of tolerance, OOT, Fail are understood; a line of codes such as <code>IT IT OOT IT</code> works too.</p>
+      <div id="result" class="result" aria-live="polite"></div>
+      <p class="note"><strong>A suggestion, not a decision.</strong> Have the person responsible for quality review it and record the reason before changing an interval.</p>
+      <details class="settings">
+        <summary>Method settings <span class="small">default: +25% after 3 in tolerance, &minus;50% after an out of tolerance, 1 to 24 months</span></summary>
+        <fieldset>
+          <legend class="sr">Method settings</legend>
+          <div class="calc-grid">
+            <label>Lengthen after this many in tolerance in a row <input id="streak" type="number" min="1" max="20" step="1" value="3" inputmode="numeric"></label>
+            <label>Lengthen by (%) <input id="inc" type="number" min="1" max="200" step="1" value="25" inputmode="numeric"></label>
+            <label>Shorten by (%) after an out of tolerance <input id="dec" type="number" min="1" max="90" step="1" value="50" inputmode="numeric"></label>
+            <label>Floor (shortest) <input id="floor-n" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+            <label>Floor unit <select id="floor-u"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option><option value="years">years</option></select></label>
+            <label>Ceiling (longest) <input id="ceil-n" type="number" min="1" step="1" value="24" inputmode="numeric"></label>
+            <label>Ceiling unit <select id="ceil-u"><option value="days">days</option><option value="weeks">weeks</option><option value="months" selected>months</option><option value="years">years</option></select></label>
+          </div>
+        </fieldset>
+      </details>
+    </form>
+  </section>
+
+  <section aria-labelledby="trk-h" class="card">
+    <h2 id="trk-h">Use the instruments in my tracker</h2>
+    <p>If you keep your list in the <a href="../">free calibration tracker</a> in this browser, get a suggestion for every instrument from its As found history. The tracker is only read, never changed. The method settings above apply. An in-tolerance result only counts toward lengthening if it came about one current interval after the previous calibration (up to 25% later, and sooner only down to halfway between the current interval and the one it was lengthened from), so applying a suggestion and running this again does not lengthen the same instrument twice.</p>
+    <div class="btns">
+      <button type="button" id="trk-go" class="primary">Suggest intervals for my tracker</button>
+      <button type="button" id="trk-csv" hidden>Download CSV</button>
+    </div>
+    <p id="trk-msg" class="msg" aria-live="polite"></p>
+    <div id="trk-table" class="table-wrap"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How this calibration interval calculator works</h2>
+    <p>Every calibration tells you something: the <strong>As found</strong> result shows whether the instrument stayed in tolerance during the interval you used. This calculator uses a simple, documented response rule, often called a staircase method:</p>
+    <ul>
+      <li>If the newest As found result is <strong>out of tolerance</strong>, shorten the interval by the percentage you set (50% by default).</li>
+      <li>If the last results are <strong>in tolerance</strong> several times in a row (3 by default), lengthen it by the percentage you set (25% by default).</li>
+      <li>Otherwise, keep the interval.</li>
+      <li>The result is rounded to whole days, weeks, months or years, changes by at least one unit when it changes, and never goes below the floor or above the ceiling.</li>
+    </ul>
+    <p>Count only results taken at the current interval. After you change an interval, start counting again, or the same good results would lengthen it twice.</p>
+    <p>When an instrument is found out of tolerance, the interval is only half of the job: also check whether measurements made since its last good calibration are still valid, and record what you did.</p>
+    <h3>Choosing the numbers</h3>
+    <p>The defaults are cautious: shorten fast, lengthen slowly. If measurements are critical, consider a lower ceiling and a smaller increase. Write the rule you choose into your calibration procedure, so an auditor can see why each interval is what it is.</p>
+    <h3>See also</h3>
+    <p>For more methods (control charts, in-use time, reliability targets), see the public guidance documents ILAC-G24 / OIML D 10, "Guidelines for the determination of calibration intervals of measuring instruments", and NCSL International RP-1, "Establishment and Adjustment of Calibration Intervals". This page is an independent tool and does not claim to follow either one.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>How do I determine a calibration interval?</summary><p>Start from the manufacturer's recommendation or a common value such as 12 months, then adjust it from the instrument's own history. If it keeps coming back in tolerance, you can lengthen the interval; if it is found out of tolerance, shorten it.</p></details>
+    <details><summary>What is the staircase method for calibration intervals?</summary><p>A simple response method: after each calibration you look at the As found result. A run of results in tolerance lengthens the interval by a set percentage, and a result out of tolerance shortens it, always between a minimum and a maximum you choose.</p></details>
+    <details><summary>Why use the As found result and not As left?</summary><p>As found shows how the instrument drifted during the interval you used, which is what the interval controls. As left only shows the state after adjustment.</p></details>
+    <details><summary>How many results do I need before changing the interval?</summary><p>This calculator waits for 3 in-tolerance results in a row by default before lengthening, and you can change that. Count only results taken at the current interval: after a change, start counting again.</p></details>
+    <details><summary>Does ISO 9001 or ISO/IEC 17025 set calibration frequency?</summary><p>No. ISO 9001 asks for calibration "at specified intervals" (7.1.5.2), and ISO/IEC 17025 asks for a calibration program that is "reviewed and adjusted as necessary" (6.4.7). Neither gives a number. A documented method based on calibration history, like this one, can help you explain them. Guidance documents such as ILAC-G24 / OIML D 10 and NCSL RP-1 describe several methods in more depth.</p></details>
+    <details><summary>Is my data sent anywhere?</summary><p>No. The calculation runs in your browser. The tracker list is only read from this browser's storage and is never changed or uploaded.</p></details>
+
+    <p class="cta"><a href="../">Track all your instruments free &rarr;</a></p>
+  </section>
+</main>
+
+<footer class="wrap small">
+  <p>Calibration Interval Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel formula for calibration due dates</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>. Not affiliated with ISO, ILAC, OIML or NCSL International.</p>
+</footer>
+
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

@@ -48,3 +48,8 @@ export function cardHTML(r, open = false, n = 0) {
   <button type="button" data-act="del" data-id="${id}" aria-label="Delete ${id}">Delete</button></div>${histBody}
 </article></li>`;
 }
+
+/** True when at least one instrument has a value in `key` (the tracker hides the Owner column when none has one). */
+export function anyHas(items, key) {
+  return Array.isArray(items) && items.some((i) => i && String(i[key] ?? '').trim() !== '');
+}

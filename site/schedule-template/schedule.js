@@ -105,8 +105,8 @@ export function gridRows(schedule) {
   });
 }
 
-const csvCell = (v) => {
-  const s = formulaSafe(v);
+const csvCell = (v, sep) => {
+  const s = formulaSafe(v, sep);
   return /[",;\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const intervalText = (it) => { const u = it.unit || 'months'; return `${it.interval} ${it.interval === 1 ? u.replace(/s$/, '') : u}`; };
@@ -115,7 +115,7 @@ const intervalText = (it) => { const u = it.unit || 'months'; return `${it.inter
 export function scheduleCSV(schedule, sep = ',') {
   const head = ['Month', 'Due date', 'ID', 'Description', 'Location', 'Owner', 'Last calibration', 'Interval', 'Status'];
   const line = (o, status) => [monthKey(o.due), o.due, o.item.id, o.item.description, o.item.location, o.item.owner,
-    o.item.last, intervalText(o.item), status].map(csvCell).join(sep);
+    o.item.last, intervalText(o.item), status].map((v) => csvCell(v, sep)).join(sep);
   const lines = [head.join(sep)];
   for (const o of schedule.overdue) lines.push(line(o, `Overdue ${o.daysOverdue} days`));
   for (const o of schedule.occurrences) lines.push(line(o, o.projected ? 'Due (if calibrated today)' : 'Due'));

@@ -1,6 +1,6 @@
 // Pure logic: convert a GAGEtrak-style gage export (CSV, cells pasted from Excel, or an .xlsx file; a gage list or a
 // calibration history) into the tracker's list and CSV. No DOM. Used by page.js and node:test.
-import { parseCSV, parseDate, detectDateOrder, parseInterval, addInterval, nextDue, daysBetween, toCSV, mergeById } from '../calib.js';
+import { parseCSV, parseDate, detectDateOrder, parseInterval, addInterval, nextDue, daysBetween, toCSV, mergeById, clipCell } from '../calib.js';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -134,11 +134,11 @@ export function convertRows(rows, opts = {}) {
     const rawLast = get(r, 'last'), rawDue = get(r, 'nextDue'), rawIv = get(r, 'interval');
     const last = rawLast ? readDate(rawLast) : null;
     const due = rawDue ? readDate(rawDue) : null;
-    if (rawLast && !last) out.errors.push({ line, reason: `could not read date "${rawLast}"` });
-    if (rawDue && !due) out.errors.push({ line, reason: `could not read next due date "${rawDue}"` });
+    if (rawLast && !last) out.errors.push({ line, reason: `could not read date "${clipCell(rawLast)}"` });
+    if (rawDue && !due) out.errors.push({ line, reason: `could not read next due date "${clipCell(rawDue)}"` });
     const unitCol = get(r, 'unit');
     const iv = rawIv ? parseInterval(rawIv, unitCol || 'months') : null;
-    if (rawIv && !iv) out.errors.push({ line, reason: `could not read frequency "${rawIv}${unitCol ? ' ' + unitCol : ''}"` });
+    if (rawIv && !iv) out.errors.push({ line, reason: `could not read frequency "${clipCell(rawIv + (unitCol ? ' ' + unitCol : ''))}"` });
     const f = {};
     for (const k of FIELD_ROWS) f[k] = get(r, k);
     if (resultAsLeft) f.asLeft = f.result;
@@ -169,7 +169,7 @@ export function convertRows(rows, opts = {}) {
   if (!out.history) {
     const seen = new Set();
     for (const x of recs) {
-      if (seen.has(x.id)) out.errors.push({ line: x.line, reason: `duplicate Gage ID "${x.id}" (the last row wins)` });
+      if (seen.has(x.id)) out.errors.push({ line: x.line, reason: `duplicate Gage ID "${clipCell(x.id)}" (the last row wins)` });
       seen.add(x.id);
       out.items.push(build(x, x.last ? [record(x)] : []));
     }

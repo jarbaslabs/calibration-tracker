@@ -31,6 +31,8 @@ button.link { border: 0; padding: 0; background: none; color: #0b5cad; text-deco
 .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
 .search { flex: 1 1 240px; margin: 0; }
 .msg { min-height: 1.5em; font-weight: 600; }
+/* Import stays in reach while scrolling the column list (13 selects were 2.5 phone screens tall). */
+.map-actions { position: sticky; bottom: 0; background: var(--card); padding: .6rem 0; margin-bottom: 0; border-top: 1px solid var(--line); z-index: 3; }
 .table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; position: relative; } /* relative: keeps .sr text inside the scroller */
 /* Keep the instrument ID in view while the table scrolls sideways on a phone. */
 .table-wrap tbody th[scope=row], .table-wrap thead th:first-child, .table-wrap tfoot th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }
@@ -41,7 +43,26 @@ button.link { border: 0; padding: 0; background: none; color: #0b5cad; text-deco
 table { border-collapse: collapse; width: 100%; font-size: .93rem; }
 th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { background: #eef3f2; position: sticky; top: 0; }
-.actions { white-space: nowrap; } .actions button { padding: .25rem .5rem; font-size: .85rem; }
+.actions { white-space: nowrap; } .actions button, .more summary { padding: .25rem .5rem; font-size: .85rem; }
+/* Dense desktop table (client 31/12: 1206 px in 1026 at 1366): dates and day counts on one line, the frequent action
+   (Record calibration) visible, the rest in a per-row More menu (secondary actions in a menu: Polaris common actions),
+   and the Owner column hidden when no instrument has an owner. */
+.nw { white-space: nowrap; }
+body:has(table.tracker) .wrap { max-width: 1240px; } /* tracker page only: room for 10 columns; sibling pages keep 1100 */
+.no-owner .c-owner { display: none; }
+.tracker th, .tracker td { padding: .45rem .4rem; }
+.row-acts { display: flex; gap: .3rem; align-items: flex-start; }
+.more { position: relative; border: 0; padding: 0; } /* undo the FAQ details rule */
+.more summary { display: block; line-height: 1.5; list-style: none; border: 1px solid #6c7a78; border-radius: 6px; cursor: pointer; background: #fff; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: " \25BE"; } .more[open] summary::after { content: " \25B4"; }
+.more summary:hover { background: #eef3f2; }
+.more .menu { position: absolute; right: 0; top: calc(100% + .25rem); z-index: 5; min-width: 9.5rem; display: flex; flex-direction: column; gap: .3rem;
+  padding: .4rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+/* Wide screens: the table fits (checked at 1280 and 1366, 15 rows, with and without Owner), so the open menu may
+   hang below the last row instead of being clipped by the scroller. Narrower: the scroller stays as the safety net. */
+@media (min-width: 1270px) { .table-wrap:has(> .tracker) { overflow: visible; } }
+.more .menu button { text-align: left; }
 .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-weight: 600; font-size: .82rem; white-space: nowrap; background: #eee; }
 .st-overdue .badge { background: #fbe3e1; color: var(--red); } .st-overdue th { border-left: 4px solid var(--red); }
 /* Failed (As left out of tolerance): darker red, struck through, double bar: not just "late". */
@@ -67,6 +88,8 @@ tr.hist > td { background: #f7faf9; padding: .5rem .75rem; }
 .cards { display: none; list-style: none; margin: 0; padding: 0; }
 @media (max-width: 600px) {
   .table-wrap > table { display: none; }
+  /* Only the tracker has a cards list; other pages' tables (log, certificate, batch, interval) must stay visible. */
+  .table-wrap:not(:has(> .cards)) > table { display: table; }
   .cards { display: grid; gap: .75rem; }
   .c article { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: .75rem .85rem; background: var(--card); }
   .c.st-overdue article { border-left-color: var(--red); } .c.st-due30 article { border-left-color: var(--orange); }
@@ -85,5 +108,9 @@ tr.hist > td { background: #f7faf9; padding: .5rem .75rem; }
   .c-hist { margin: .6rem 0 0; padding-left: 1.2rem; font-size: .9rem; } .c-hist span { display: block; color: var(--muted); }
   /* 44 px targets on the phone for the rest of the tracker controls too (GUIA 6, WCAG 2.5.8). */
   .filters button, .toolbar button { min-height: 44px; }
-  .table-wrap { overflow-x: visible; }
+  .table-wrap:has(> .cards) { overflow-x: visible; }
+  /* Two selects per row on the phone: the column list is half as tall. */
+  .map-grid { grid-template-columns: 1fr 1fr; gap: .25rem .75rem; } .map-grid label { font-size: .9rem; min-width: 0; }
+  .map-grid select { min-height: 44px; } .map-actions button { min-height: 44px; }
 }
+.oot-note { color: var(--orange); border-left: 3px solid var(--orange); padding-left: .5em; }

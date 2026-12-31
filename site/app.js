@@ -2,9 +2,10 @@
 import {
   FIELDS, parseCSV, guessMapping, mappingComplete, detectDateOrder, importRows, mergeById, recordCalibration,
   nextDue, statusOf, summarize, daysBetween, todayISO, toCSV, toICS, parseInterval, intervalText,
-  normalizeItem, latestRecord, historyCSV, stickerCSV, STICKER_HANDOFF_KEY,
+  normalizeItem, latestRecord, historyCSV, stickerCSV, STICKER_HANDOFF_KEY, asFoundFailed, reviewNote,
 } from './calib.js';
-import { cardHTML } from './cards.js';
+import { cardHTML, anyHas } from './cards.js';
+import { decodeImportHash, stripImport } from './agent.js';
 
 const KEY = 'jl-calibration-v1';
 const $ = (s) => document.querySelector(s);
@@ -69,15 +70,20 @@ function finishImport() {
   const added = [...ids].filter((id) => !before.has(id)).length;
   const dup = items.length - ids.size;
   save(); render();
-  $('#import-errors').innerHTML = errors.slice(0, 20).map((e) => `<li>Row ${e.line}: ${esc(e.reason)}</li>`).join('')
+  $('#import-errors').innerHTML = errors.slice(0, 20).map((e) => `<li>${e.note ? 'Note: ' : ''}Row ${e.line}: ${esc(e.reason)}</li>`).join('')
     + (errors.length > 20 ? `<li>and ${errors.length - 20} more</li>` : '');
   const updated = ids.size - added;
   // Duplicate IDs are merged, not lost: only rows that could not be read keep the panel open.
-  const look = new Set(errors.filter((e) => !e.duplicate).map((e) => e.line)).size;
+  const look = new Set(errors.filter((e) => !e.duplicate && !e.note).map((e) => e.line)).size;
+  const notes = errors.filter((e) => e.note && !e.missing);
+  const noIv = errors.filter((e) => e.missing);
+  const kept = (notes.length ? `, ${notes.length} interval${notes.length > 1 ? 's' : ''} kept exact as days (row ${notes[0].line}: ${notes[0].reason.replace(/^interval /, '')})` : '')
+    + (noIv.length ? `, ${noIv.length} without an interval (row ${noIv[0].line}): add it with Edit to get a due date` : '');
   if (!look) $('#mapping').hidden = true;
   pending = look ? pending : null;
   say(`Imported ${ids.size} instrument${ids.size === 1 ? "" : "s"} (${added} new${updated ? `, ${updated} updated` : ''})`
     + `${dup ? `, ${dup} duplicate ID${dup > 1 ? 's' : ''} merged` : ''}`
+    + kept
     + `${look ? `, ${look} row${look > 1 ? "s" : ""} need${look > 1 ? "" : "s"} a look: fix those cells in your sheet and paste again (rows already here are updated, not doubled)` : ''}.`);
 }
 
@@ -99,20 +105,22 @@ function render() {
   $('#empty').hidden = list.length > 0;
   $('#table-wrap').hidden = list.length === 0;
   shownRows = rows.map((r) => r.i);
+  $('#table-wrap table').classList.toggle('no-owner', !anyHas(list, 'owner')); // empty column = wasted width at 1280-1366
   $('#rows').innerHTML = rows.map(({ i, due, st }) => {
     const hist = i.history || [];
     const isOpen = openHist.has(i.id);
     const left = due ? daysBetween(today, due) : null;
     const leftTxt = left === null ? '' : left < 0 ? `${-left} day${left === -1 ? '' : 's'} late` : left === 0 ? 'today' : `${left} day${left === 1 ? '' : 's'}`;
     return `<tr class="st-${st}">
-      <th scope="row">${esc(i.id)}</th><td>${esc(i.description)}</td><td>${esc(i.location)}</td><td>${esc(i.owner)}</td>
-      <td>${esc(i.last || '')}</td><td>${esc(intervalText(i.interval, i.unit))}</td>
-      <td>${esc(due || '')}</td><td>${leftTxt}</td><td><span class="badge">${left === 0 && st !== 'failed' ? 'Due today' : LABEL[st]}</span></td>
-      <td class="actions"><button type="button" data-act="cal" data-id="${esc(i.id)}">Record calibration</button>
+      <th scope="row">${esc(i.id)}</th><td>${esc(i.description)}</td><td>${esc(i.location)}</td><td class="c-owner">${esc(i.owner)}</td>
+      <td class="nw">${esc(i.last || '')}</td><td class="nw">${esc(intervalText(i.interval, i.unit))}</td>
+      <td class="nw">${esc(due || '')}</td><td class="nw">${leftTxt}</td><td><span class="badge">${left === 0 && st !== 'failed' ? 'Due today' : LABEL[st]}</span></td>
+      <td class="actions"><div class="row-acts"><button type="button" data-act="cal" data-id="${esc(i.id)}" aria-label="Record calibration for ${esc(i.id)}">Record calibration</button>
+      <details class="more"${isOpen ? ' open' : ''}><summary aria-label="More actions for ${esc(i.id)}">More</summary><div class="menu">
       <button type="button" data-act="hist" data-id="${esc(i.id)}" aria-expanded="${isOpen}">History (${hist.length})</button>
       <button type="button" data-act="sticker" data-id="${esc(i.id)}" aria-label="Print sticker for ${esc(i.id)}">Print sticker</button>
-      <button type="button" data-act="edit" data-id="${esc(i.id)}">Edit</button>
-      <button type="button" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.id)}">Delete</button></td></tr>`
+      <button type="button" data-act="edit" data-id="${esc(i.id)}" aria-label="Edit ${esc(i.id)}">Edit</button>
+      <button type="button" data-act="del" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.id)}">Delete</button></div></details></div></td></tr>`
       + (isOpen ? historyRow(i) : '');
   }).join('');
   $('#cards').innerHTML = rows.map(({ i, due, st }, n) => cardHTML({ i, due, st, left: due ? daysBetween(today, due) : null }, openHist.has(i.id), n)).join('');
@@ -155,7 +163,7 @@ function saveEdit(e) {
   const f = e.target.elements;
   const id = f.id.value.trim();
   const iv = parseInterval(f.interval.value, f.unit.value);
-  if (!id || !iv) { $('#edit-error').textContent = 'ID and a positive interval are required.'; return; }
+  if (!id || !iv) { $('#edit-error').textContent = 'ID and a positive interval (up to 100 years) are required.'; return; }
   if (id !== editing && list.some((x) => x.id === id)) { $('#edit-error').textContent = 'That ID is already in the list.'; return; }
   const old = list.find((x) => x.id === editing) || { history: [] };
   const item = { ...old, id, description: f.description.value.trim(), location: f.location.value.trim(), owner: f.owner.value.trim(),
@@ -174,6 +182,7 @@ function openCal(id) {
   const f = $('#cal-form').elements;
   for (const k of ['asFound', 'asLeft', 'cert']) f[k].value = '';
   f.by.value = prev.by || '';
+  $('#cal-oot').hidden = true;
   $('#cal-dialog').showModal();
 }
 function saveCal(e) {
@@ -182,10 +191,11 @@ function saveCal(e) {
   if (!d) return;
   const f = $('#cal-form').elements;
   const details = { asFound: f.asFound.value, asLeft: f.asLeft.value, cert: f.cert.value, by: f.by.value };
+  const note = reviewNote(list.find((x) => x.id === calId) || { id: calId }, d, details.asFound);
   list = list.map((x) => (x.id === calId ? recordCalibration(x, d, details) : x));
   save(); render(); $('#cal-dialog').close();
   const i = list.find((x) => x.id === calId);
-  say(`${calId} calibrated on ${d}. Next due ${nextDue(i) || 'not set'}.`);
+  say(`${calId} calibrated on ${d}. Next due ${nextDue(i) || 'not set'}.${note ? ` ${note}` : ''}`);
 }
 
 // ---------- events ----------
@@ -197,6 +207,19 @@ $('#file').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 $('#paste-go').addEventListener('click', () => startImport($('#paste').value));
+// Read pasted or dropped rows as soon as they land; typing waits for the Read button (no jump to the mapping while
+// someone types a list by hand, cetico 31/12 08:47).
+let pasteTimer = 0; let lastRead = '';
+function autoRead(delay) {
+  clearTimeout(pasteTimer);
+  pasteTimer = setTimeout(() => {
+    const text = $('#paste').value;
+    if (text === lastRead || parseCSV(text).length < 2) return; // quiet while there is no header + 1 row yet
+    lastRead = text; startImport(text);
+  }, delay);
+}
+$('#paste').addEventListener('paste', () => autoRead(50));
+$('#paste').addEventListener('input', (e) => { if (/^insertFrom(Paste|Drop)/.test(e.inputType || '')) autoRead(50); });
 $('#sample').addEventListener('click', async () => {
   const r = await fetch('calibration-log-template.csv');
   startImport(await r.text());
@@ -207,6 +230,7 @@ $('#add').addEventListener('click', () => openEdit(null));
 $('#edit-form').addEventListener('submit', saveEdit);
 $('#edit-cancel').addEventListener('click', () => $('#edit-dialog').close());
 $('#cal-form').addEventListener('submit', saveCal);
+$('#cal-form').elements.asFound.addEventListener('input', (e) => { $('#cal-oot').hidden = !asFoundFailed(e.target.value); });
 $('#cal-cancel').addEventListener('click', () => $('#cal-dialog').close());
 $('#search').addEventListener('input', render);
 document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
@@ -214,11 +238,21 @@ $('#table-wrap').addEventListener('click', (e) => { // table rows and phone card
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const id = b.dataset.id;
+  const menu = b.closest('details.more'); if (menu && b.dataset.act !== 'hist') menu.open = false;
   if (b.dataset.act === 'cal') openCal(id);
   if (b.dataset.act === 'edit') openEdit(id);
   if (b.dataset.act === 'hist') { if (openHist.has(id)) openHist.delete(id); else openHist.add(id); render(); }
   if (b.dataset.act === 'sticker') printStickers(list.filter((x) => x.id === id));
   if (b.dataset.act === 'del' && confirm(`Delete ${id}?`)) { list = list.filter((x) => x.id !== id); save(); render(); say(`Deleted ${id}.`); }
+});
+$('#table-wrap').addEventListener('toggle', (e) => { // one More menu open at a time
+  if (e.target.matches?.('details.more') && e.target.open) {
+    document.querySelectorAll('#table-wrap details.more[open]').forEach((d) => { if (d !== e.target) d.open = false; });
+  }
+}, true);
+$('#table-wrap').addEventListener('keydown', (e) => { // Esc closes a row's More menu and returns focus to it
+  const d = e.key === 'Escape' && e.target.closest('details.more[open]');
+  if (d) { d.open = false; d.querySelector('summary').focus(); }
 });
 $('#export-csv').addEventListener('click', () => download(`calibration-log-${todayISO()}.csv`, toCSV(list, todayISO()), 'text/csv;charset=utf-8'));
 $('#export-history').addEventListener('click', () => download(`calibration-history-${todayISO()}.csv`, historyCSV(list), 'text/csv;charset=utf-8'));
@@ -229,3 +263,17 @@ $('#clear').addEventListener('click', () => {
 });
 window.addEventListener('storage', (e) => { if (e.key === KEY) { list = load(); render(); } });
 render();
+
+// ---------- agent door: #import=<base64url CSV> ----------
+// Same path as paste: preview + mapping, nothing saved until the user clicks Import (merge, never delete).
+function openFromLink() {
+  const r = decodeImportHash(location.hash);
+  if (r === null) return;
+  try { history.replaceState(null, '', stripImport(location.href)); } catch { /* old browser: harmless */ }
+  if (r.error) { say(r.error); return; }
+  pending = null;
+  startImport(r.csv);
+  if (pending) say('Opened a list from a link. Check the columns below, then click Import. Nothing is saved until you do, and your current instruments are kept.');
+}
+window.addEventListener('hashchange', openFromLink);
+openFromLink();

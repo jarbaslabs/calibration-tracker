@@ -140,9 +140,31 @@ export const FIELD_LABEL = {
 export const RESULT_TEXT = { pass: 'Pass', fail: 'Fail', '': '' };
 
 // Copy of the tracker's formulaSafe (calib.js), kept here so this page does not depend on its CSV internals.
-export const formulaSafe = (v) => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; };
+// Only a plain signed number ("+4.2%", "-0.02") skips the ' after the file's own separator: a sheet that splits
+// pasted text on that separator ignoring quotes (Sheets "Split text to columns", Excel Text to Columns with no
+// qualifier) would otherwise get a live =IMAGE(...) cell (seguranca 31/12 09:45). Sticky + no backtracking: linear.
+const SIGNED_NUM = /[+\-][\d. %\u00a0]*(?=[,;]|$)/y;
+const signedNum = (str, i) => { SIGNED_NUM.lastIndex = i; return SIGNED_NUM.test(str); };
+export const formulaSafe = (v, sep) => {
+  const s = String(v ?? '');
+  // sep = the separator of the file being written (',' or ';'). Every cell holding , or ; leaves in quotes, so a
+  // reader using that same separator never splits there: "Out of tolerance, +4.2%" stays clean in a ',' file.
+  // The OTHER separators (a ',' file opened by a ';' Excel, tab, line breaks) still get the '. A tab in the run
+  // keeps it protected, and so does a cell with a line break (a pasted CSV splits lines before honoring quotes).
+  // No sep (or any other value) = protect after all of them, the safest default.
+  const own = (sep === ',' || sep === ';') && !/[\r\n]/.test(s);
+  // Also after a , ; tab or line break inside the text: Excel in a decimal-comma locale splits .csv on ';' (and a
+  // ';' file opened in a ',' locale splits on ','), ignoring our quotes when they are not at the start of its field,
+  // and a pasted CSV splits on line breaks, so "x;=HYPERLINK(...)" would start a live cell there.
+  // Full-width ＝＋－＠ too: Excel in CJK locales treats them as formula starts. A run of quotes counts too:
+  // ";""=1" would reopen a quoted field that starts with "=" in a ";" reader (seguranca 31/12 03:45).
+  return (/^'*[ \t\r\n"\u00a0\u3000]*[=+\-@＝＋－＠]|^'*[\t\r]/.test(s) ? `'${s}` : s) // also behind spaces/NBSP/U+3000/quotes; apostrophes counted for round-trip (seguranca 31/12 06:15)
+  // Each match takes the whole delimiter/space run and checks the next char (no lookahead), so a long run of
+  // tabs stays linear instead of being rescanned from every tab (quadratic, seguranca 31/12 04:30).
+    .replace(/[,;\t\r\n][ \t"\u00a0\u3000]*/g, (m, at, str) => (/[=+\-@＝＋－＠]/.test(str[at + m.length] || '') && !(own && m[0] === sep && !m.includes('\t') && signedNum(str, at + m.length)) ? `${m}'` : m));
+};
 const cell = (v) => {
-  const s = formulaSafe(v);
+  const s = formulaSafe(v, ','); // this file is always comma-separated
   return /[",;\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

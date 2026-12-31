@@ -1,5 +1,5 @@
 // Pure logic for the calibration due date calculator. No DOM. Reuses the tracker's date code.
-import { formulaSafe, addInterval, daysBetween, daysInMonth, parseCSV, parseDate, parseInterval, detectDateOrder, foldLine } from '../calib.js';
+import { formulaSafe, addInterval, daysBetween, daysInMonth, parseCSV, parseDate, parseInterval, detectDateOrder, foldLine, clipCell } from '../calib.js';
 
 /** Last day of the month that contains isoDate. */
 export function endOfMonth(isoDate) {
@@ -72,12 +72,12 @@ export function parseBatch(text, { order = 'auto', monthEnd = false, today } = {
     const last = parseDate(rawDate, dateOrder);
     if (!last) {
       if (k === 0) return; // header row
-      errors.push({ line, reason: `could not read date "${rawDate}"` });
+      errors.push({ line, reason: `could not read date "${clipCell(rawDate)}"` });
       return;
     }
     if (!id) { errors.push({ line, reason: 'missing ID' }); return; }
     const iv = parseInterval(ivText, 'months');
-    if (!iv) { errors.push({ line, reason: `could not read interval "${ivText}"` }); return; }
+    if (!iv) { errors.push({ line, reason: `could not read interval "${clipCell(ivText)}"` }); return; }
     const res = computeDue({ last, n: iv.n, unit: iv.unit, monthEnd, today });
     rows.push({ id, last, interval: iv.n, unit: iv.unit, due: res.due, daysLeft: res.daysLeft, status: res.status });
   });
@@ -86,7 +86,7 @@ export function parseBatch(text, { order = 'auto', monthEnd = false, today } = {
 }
 
 const csvCell = (v) => {
-  const s = formulaSafe(v);
+  const s = formulaSafe(v, ','); // this file is always comma-separated
   return /[",;\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

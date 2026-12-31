@@ -1,4 +1,4 @@
-// Fixes from a new-customer test (2026-12-30): import and date-reading edge cases.
+// Fixes from the new-customer test of 2026-12-30 23:40 (rodadas/20261230-2340-calibracao-cliente.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDate, importRows, parseCSV } from '../site/calib.js';
