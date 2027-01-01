@@ -98,3 +98,14 @@ test('page: keyword in title and H1, canonical, JSON-LD parses, no external scri
   const live = html.replace(/<!--[\s\S]*?-->/g, '');
   assert.doesNotMatch(live, /<script[^>]+src="https?:/);
 });
+
+test('hostile huge numbers: interval capped at 100 years, reminder/grace capped, .ics never has NaN or 1e+21', () => {
+  for (const [n, unit] of [['1e12', 'days'], ['999999999', 'days'], ['1e20', 'months'], ['101', 'years'], ['36526', 'days'], ['1e308', 'weeks']]) {
+    assert.equal(computeDue({ last: '2026-01-31', n, unit, today: '2027-01-01' }), null, `${n} ${unit}`);
+  }
+  assert.equal(computeDue({ last: '2026-01-31', n: 100, unit: 'years' }).due, '2126-01-31');
+  const r = computeDue({ last: '2026-01-31', n: 12, unit: 'months', remindDays: '1e21', graceDays: '1e300', today: '2026-06-01' });
+  assert.doesNotMatch(JSON.stringify(r), /NaN/);
+  const ics = dueICS({ due: r.due, title: 'x', remindDays: '1e21', today: '2026-06-01' });
+  assert.doesNotMatch(ics, /NaN|e\+/);
+});

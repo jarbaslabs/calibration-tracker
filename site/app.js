@@ -6,6 +6,7 @@ import {
 } from './calib.js';
 import { cardHTML, anyHas } from './cards.js';
 import { decodeImportHash, stripImport } from './agent.js';
+import { readPickedFile, clipForMapping, LIMITS } from './xlsx-import.js';
 
 const KEY = 'jl-calibration-v1';
 const $ = (s) => document.querySelector(s);
@@ -37,8 +38,10 @@ function download(name, text, type) {
 }
 
 // ---------- import ----------
-function startImport(text) {
-  const rows = parseCSV(text);
+function startImport(text) { startRows(parseCSV(text)); }
+
+function startRows(all) {
+  const { rows, clipped } = clipForMapping(all);
   if (rows.length < 2) { say('Nothing to import: we need a header row and at least one instrument.'); return; }
   pending = rows;
   const map = guessMapping(rows[0]);
@@ -55,7 +58,8 @@ function startImport(text) {
   $('#mapping').hidden = false;
   $('#mapping-intro').textContent = (mappingComplete(map)
     ? `Found ${rows.length - 1} rows. Check the columns, then import.`
-    : `Found ${rows.length - 1} rows. Some columns did not match: pick them below.`) + previewCounts(rows, map.id);
+    : `Found ${rows.length - 1} rows. Some columns did not match: pick them below.`) + previewCounts(rows, map.id)
+    + (clipped ? ` Only the first ${LIMITS.cols} columns were read.` : '');
   $('#mapping').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -208,9 +212,12 @@ function saveCal(e) {
 $('#file').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  if (/\.xlsx?$/i.test(file.name)) { say('This is an Excel file. In Excel use File > Save As > CSV, or copy the cells and paste them in the box.'); return; }
-  startImport(await file.text());
   e.target.value = '';
+  if (file.size > LIMITS.fileBytes) { say(`This file is larger than ${Math.round(LIMITS.fileBytes / 1048576)} MB. Save only the instrument sheet, or export a CSV.`); return; }
+  const r = await readPickedFile(file.name, new Uint8Array(await file.arrayBuffer()));
+  if (r.stop) { say(r.stop); return; }
+  if (r.rows) { startRows(r.rows); if (r.notes.length) say(r.notes.join(' ')); return; }
+  startImport(r.text);
 });
 $('#paste-go').addEventListener('click', () => startImport($('#paste').value));
 // Read pasted or dropped rows as soon as they land; typing waits for the Read button (no jump to the mapping while

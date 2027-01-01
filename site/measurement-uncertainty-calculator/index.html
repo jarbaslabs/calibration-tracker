@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measurement Uncertainty Calculator (Uncertainty Budget, GUM) | Jarbas Labs</title>
+<meta name="description" content="Free measurement uncertainty calculator: build an uncertainty budget (Type A and Type B, normal, rectangular, triangular, U-shaped), get the combined uncertainty, Welch-Satterthwaite degrees of freedom, k and the expanded uncertainty U, with % contribution per source. GUM method, CSV export, no signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/measurement-uncertainty-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Measurement Uncertainty Calculator (Uncertainty Budget)">
+<meta property="og:description" content="Uncertainty budget in your browser: Type A from pasted readings, Type B with divisors √3, √6, √2, combined uncertainty, effective degrees of freedom, k and U. Free.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/measurement-uncertainty-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; }
+  .calc-grid input, .calc-grid select { width: 100%; max-width: 100%; min-width: 0; }
+  .calc-grid [hidden] { display: none; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: .6rem 0; padding: .3rem .8rem .6rem; min-width: 0; }
+  legend { font-weight: 600; padding: 0 .3rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; align-items: center; }
+  button, input, select { min-height: 44px; }
+  textarea { width: 100%; min-height: 5.5rem; font: inherit; box-sizing: border-box; }
+  .verdict { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .verdict .big { font-size: 1.25rem; margin: .3rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.budget { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.budget th, table.budget td { border-bottom: 1px solid var(--line); padding: .3rem .3rem; vertical-align: middle; }
+  table.budget input, table.budget select { width: 100%; min-width: 4.5rem; box-sizing: border-box; }
+  table.budget td.name input { min-width: 10rem; }
+  table.grr { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.grr th, table.grr td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.grr th:first-child, table.grr td:first-child { text-align: left; }
+  table.grr tr.key td { font-weight: 600; }
+  .bar { display: inline-block; height: .6rem; background: var(--blue); vertical-align: middle; margin-right: .4rem; min-width: 1px; }
+  .verdict, .err { scroll-margin-top: .75rem; }
+  .verdict:focus, .err:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.budget thead, table.grr thead { position: absolute; left: -9999px; }
+    table.budget, table.budget tbody, table.budget tr, table.budget td,
+    table.grr, table.grr tbody, table.grr tr, table.grr td { display: block; width: 100%; box-sizing: border-box; }
+    table.budget tr, table.grr tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .6rem; padding: .3rem .6rem; background: var(--card); }
+    table.budget td, table.grr td { border: 0; padding: .2rem 0; overflow-wrap: anywhere; }
+    table.budget td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .85rem; }
+    table.grr td { text-align: right; }
+    table.grr td:first-child { text-align: left; font-weight: 600; }
+    table.grr td[data-label]:not(:first-child)::before { content: attr(data-label); float: left; color: var(--muted); }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Measurement Uncertainty Calculator (Uncertainty Budget)",
+      "url": "https://jarbaslabs.dev/calibration/measurement-uncertainty-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free online measurement uncertainty budget calculator following the GUM (JCGM 100:2008): Type A from pasted repeated readings (mean, standard deviation, standard deviation of the mean), Type B with normal, rectangular, triangular or U-shaped distributions, sensitivity coefficients, combined standard uncertainty by root sum of squares, Welch-Satterthwaite effective degrees of freedom, coverage factor k from Student's t at 95.45% or a fixed k, expanded uncertainty U and % contribution per source. CSV export.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do you calculate measurement uncertainty?", "acceptedAnswer": { "@type": "Answer", "text": "List every source that can change the result (repeatability, reference standard, resolution, temperature and so on). Turn each into a standard uncertainty u: Type A from repeated readings, Type B from certificates, specifications or judgement, divided by the divisor of its distribution. Multiply each by its sensitivity coefficient c, combine them as the square root of the sum of squares to get the combined standard uncertainty uc, then multiply by a coverage factor k to get the expanded uncertainty U = k × uc. This is the method of the GUM, JCGM 100:2008." } },
+        { "@type": "Question", "name": "What is the difference between Type A and Type B uncertainty?", "acceptedAnswer": { "@type": "Answer", "text": "Type A is evaluated by statistics on a series of readings: the standard uncertainty is the experimental standard deviation of the mean, s / √n, with n − 1 degrees of freedom (or s itself if you report a single reading). Type B is evaluated by any other means: a calibration certificate, a manufacturer specification, the resolution of the display, handbook data or experience. Both are combined the same way; the letters say how the number was found, not how important it is." } },
+        { "@type": "Question", "name": "Why divide by √3, √6 or √2?", "acceptedAnswer": { "@type": "Answer", "text": "The divisor turns a limit ± a into a standard uncertainty. If any value inside ± a is equally likely (rectangular distribution, for example the resolution of a digital display, where a is half the last digit), u = a / √3. If values near the centre are more likely (triangular), u = a / √6. If values near the limits are more likely (U-shaped, for example a temperature that cycles between limits), u = a / √2. For a certificate that states U with a coverage factor k, the distribution is normal and the divisor is k, usually 2." } },
+        { "@type": "Question", "name": "What are effective degrees of freedom and the Welch-Satterthwaite formula?", "acceptedAnswer": { "@type": "Answer", "text": "When some sources come from few readings, the combined uncertainty is itself uncertain. The Welch-Satterthwaite formula in GUM Annex G estimates the effective degrees of freedom: νeff = uc⁴ / Σ((ci ui)⁴ / νi). Type B sources usually count as infinite degrees of freedom and drop out of the sum. The coverage factor k is then Student's t for νeff (truncated down to a whole number) at 95.45%, the probability that k = 2 gives for a normal distribution; with many degrees of freedom k is about 2." } },
+        { "@type": "Question", "name": "What coverage factor k should I use?", "acceptedAnswer": { "@type": "Answer", "text": "Calibration certificates usually report U with k = 2, for a coverage probability of about 95%. That is fine when the effective degrees of freedom are large. When they are small (for example repeatability from 5 readings dominates the budget), k = 2 covers less than 95%, and the GUM Annex G approach is to take k from Student's t for the effective degrees of freedom. This calculator does that by default and also lets you fix k = 2 or another value." } },
+        { "@type": "Question", "name": "Does ISO/IEC 17025 require an uncertainty budget?", "acceptedAnswer": { "@type": "Answer", "text": "ISO/IEC 17025:2017 clause 7.6 requires laboratories to identify the contributions to measurement uncertainty and to take into account all significant contributions when evaluating it, and a calibration laboratory must evaluate it for all calibrations. It does not prescribe a spreadsheet layout; an uncertainty budget table like this one is the usual way to show the contributions. Your accreditation body and quality manual decide what has to be recorded." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Measurement Uncertainty Calculator (Uncertainty Budget)</h1>
+    <p class="lead">Fill in your uncertainty budget, or paste repeated readings for the Type A part, and get the combined uncertainty, effective degrees of freedom, k and the expanded uncertainty U, with the % each source contributes. GUM method. No signup, nothing uploaded.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Uncertainty budget</h2>
+    <div class="btns">
+      <button type="button" id="ex">Load example</button>
+    </div>
+    <form id="calc" novalidate>
+      <p class="small" id="budget-hint">Value: for Type A the standard uncertainty; for Type B the half-width a (± limit), or U from a certificate with normal distribution and divisor k. Leave the divisor empty for the default (√3, √6, √2), c empty for 1, degrees of freedom empty for infinite.</p>
+      <div class="table-wrap">
+        <table class="budget" aria-describedby="budget-hint">
+          <thead><tr><th scope="col">Source</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Distribution</th><th scope="col">Divisor</th><th scope="col">Sensitivity c</th><th scope="col">Degrees of freedom</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="btns">
+        <button type="button" id="add">Add a source</button>
+      </div>
+      <details id="typeA-box">
+        <summary>Type A from repeated readings</summary>
+        <label for="readings">Paste the readings (one per line, or copied from an Excel column)</label>
+        <textarea id="readings" spellcheck="false" autocomplete="off" placeholder="25.0012&#10;25.0009&#10;25.0015"></textarea>
+        <div class="calc-grid">
+          <label>The result you report is
+            <select id="reportAs">
+              <option value="mean">The mean of these readings (s / √n)</option>
+              <option value="single">A single reading (s)</option>
+            </select>
+          </label>
+        </div>
+        <div class="btns"><button type="button" id="addA">Add as Type A source</button></div>
+        <p id="msgA" class="msg" aria-live="polite"></p>
+      </details>
+      <fieldset>
+        <legend>Coverage</legend>
+        <div class="calc-grid">
+          <label>Coverage factor k
+            <select id="kMode">
+              <option value="t">Student t at 95.45% (from degrees of freedom)</option>
+              <option value="fixed">Fixed k</option>
+            </select>
+          </label>
+          <label id="k-l" hidden>k <input id="k" type="text" inputmode="decimal" value="2" autocomplete="off"></label>
+          <label>Units (optional) <input id="units" type="text" maxlength="20" autocomplete="off" placeholder="mm, psi, °C"></label>
+        </div>
+      </fieldset>
+      <div class="btns">
+        <button type="submit" class="primary">Calculate</button>
+        <button type="button" id="csv" hidden>Download CSV</button>
+      </div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to use the measurement uncertainty calculator</h2>
+    <ol>
+      <li>Add one row per source of uncertainty. For a certificate, type its U with a normal distribution and its k as divisor. For a resolution or a specification limit, type the half-width a and pick rectangular (or triangular, U-shaped).</li>
+      <li>For repeatability, open "Type A from repeated readings", paste your readings and add them: the row gets s / √n and n − 1 degrees of freedom.</li>
+      <li>Set sensitivity coefficients when an input is in other units (for example °C to mm), press Calculate, and read uc, νeff, k and U. Then check the ratio with the <a href="../tur-calculator/">TUR calculator</a>.</li>
+    </ol>
+    <p>The example (micrometer checked with a gauge block; made-up values) gives uc = 0.000537 mm, 24.1 effective degrees of freedom, k = 2.11 and U = 0.0011 mm (repeatability is 61% of the variance).</p>
+
+    <h2 id="f-h">Formulas</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Result</th><th scope="col">Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Type A</td><td>mean, s = &radic;(&Sigma;(x &minus; mean)&sup2; / (n &minus; 1)), u = s / &radic;n, &nu; = n &minus; 1</td></tr>
+          <tr><td>Type B</td><td>u = value / divisor: normal U / k, rectangular a / &radic;3, triangular a / &radic;6, U-shaped a / &radic;2</td></tr>
+          <tr><td>Contribution</td><td>c &times; u; % = (c u)&sup2; / uc&sup2;</td></tr>
+          <tr><td>Combined standard uncertainty</td><td>uc = &radic;&Sigma;(c<sub>i</sub> u<sub>i</sub>)&sup2; (uncorrelated inputs)</td></tr>
+          <tr><td>Effective degrees of freedom</td><td>&nu;<sub>eff</sub> = uc&#8308; / &Sigma;((c<sub>i</sub> u<sub>i</sub>)&#8308; / &nu;<sub>i</sub>) (Welch-Satterthwaite)</td></tr>
+          <tr><td>Coverage factor</td><td>k = t<sub>95.45%</sub>(&nu;<sub>eff</sub> truncated down), 2 when &nu;<sub>eff</sub> is infinite; or fixed</td></tr>
+          <tr><td>Expanded uncertainty</td><td>U = k &times; uc, reported with 2 significant digits</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sources: <a href="https://www.bipm.org/en/committees/jc/jcgm/publications" rel="noopener">JCGM 100:2008 (GUM)</a> sections 4, 5, 6, 7 and Annex G; the U-shaped divisor as in EA-4/02. Correlated inputs (GUM 5.2) are not handled: if two sources are correlated, combine them first. This page does not claim compliance with any standard; your quality manual decides.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>How do you calculate measurement uncertainty?</summary><p>List every source that can change the result (repeatability, reference standard, resolution, temperature and so on). Turn each into a standard uncertainty u: Type A from repeated readings, Type B from certificates, specifications or judgement, divided by the divisor of its distribution. Multiply each by its sensitivity coefficient c, combine them as the square root of the sum of squares to get the combined standard uncertainty uc, then multiply by a coverage factor k to get the expanded uncertainty U = k × uc. This is the method of the GUM, JCGM 100:2008.</p></details>
+    <details><summary>What is the difference between Type A and Type B uncertainty?</summary><p>Type A is evaluated by statistics on a series of readings: the standard uncertainty is the experimental standard deviation of the mean, s / √n, with n − 1 degrees of freedom (or s itself if you report a single reading). Type B is evaluated by any other means: a calibration certificate, a manufacturer specification, the resolution of the display, handbook data or experience. Both are combined the same way; the letters say how the number was found, not how important it is.</p></details>
+    <details><summary>Why divide by √3, √6 or √2?</summary><p>The divisor turns a limit ± a into a standard uncertainty. If any value inside ± a is equally likely (rectangular distribution, for example the resolution of a digital display, where a is half the last digit), u = a / √3. If values near the centre are more likely (triangular), u = a / √6. If values near the limits are more likely (U-shaped, for example a temperature that cycles between limits), u = a / √2. For a certificate that states U with a coverage factor k, the distribution is normal and the divisor is k, usually 2.</p></details>
+    <details><summary>What are effective degrees of freedom and the Welch-Satterthwaite formula?</summary><p>When some sources come from few readings, the combined uncertainty is itself uncertain. The Welch-Satterthwaite formula in GUM Annex G estimates the effective degrees of freedom: νeff = uc⁴ / Σ((ci ui)⁴ / νi). Type B sources usually count as infinite degrees of freedom and drop out of the sum. The coverage factor k is then Student's t for νeff (truncated down to a whole number) at 95.45%, the probability that k = 2 gives for a normal distribution; with many degrees of freedom k is about 2.</p></details>
+    <details><summary>What coverage factor k should I use?</summary><p>Calibration certificates usually report U with k = 2, for a coverage probability of about 95%. That is fine when the effective degrees of freedom are large. When they are small (for example repeatability from 5 readings dominates the budget), k = 2 covers less than 95%, and the GUM Annex G approach is to take k from Student's t for the effective degrees of freedom. This calculator does that by default and also lets you fix k = 2 or another value.</p></details>
+    <details><summary>Does ISO/IEC 17025 require an uncertainty budget?</summary><p>ISO/IEC 17025:2017 clause 7.6 requires laboratories to identify the contributions to measurement uncertainty and to take into account all significant contributions when evaluating it, and a calibration laboratory must evaluate it for all calibrations. It does not prescribe a spreadsheet layout; an uncertainty budget table like this one is the usual way to show the contributions. Your accreditation body and quality manual decide what has to be recorded.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../tur-calculator/">TUR &amp; TAR calculator</a>: test uncertainty ratio, 4:1 check and guard band from your U.</li>
+      <li><a href="../type-1-gage-study/">Type 1 gage study calculator</a>: Cg, Cgk and bias of one gage against a reference.</li>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: paste a study, get ANOVA and Average &amp; Range results.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Measurement Uncertainty Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="../attribute-agreement-analysis/">attribute agreement analysis calculator</a>, <a href="../tur-calculator/">TUR &amp; TAR calculator</a>, <a href="../process-capability-calculator/">Cp Cpk calculator</a>, <a href="../control-chart-calculator/">control chart calculator</a>, <a href="../aql-calculator/">AQL calculator</a>. Not affiliated with BIPM, JCGM or ISO.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

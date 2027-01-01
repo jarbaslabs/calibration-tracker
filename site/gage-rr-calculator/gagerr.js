@@ -309,12 +309,13 @@ export function averageRange(data, { k = 6, tolerance } = {}) {
 /** Display number: 5 significant digits; small values in fixed notation (0.00009292, as Minitab shows), never 9.292e-5. */
 export function fmtNum(v) {
   if (v == null) return '';
-  if (!Number.isFinite(v)) return '∞';
+  if (Number.isNaN(v)) return '–';
+  if (!Number.isFinite(v)) return v > 0 ? '∞' : '−∞';
   if (v === 0) return '0';
   const a = Math.abs(v);
   if (a >= 1e-3 && a < 1e6) return String(Number(v.toPrecision(5)));
   if (a >= 1e-8 && a < 1e-3) return v.toFixed(Math.min(12, 3 - Math.floor(Math.log10(a))));
-  return v.toExponential(3);
+  return v.toExponential(3).replace(/\.?0+e/, 'e');
 }
 
 /** Common guideline (AIAG MSA): <10% acceptable, 10-30% may be acceptable, >30% unacceptable; ndc >= 5. */

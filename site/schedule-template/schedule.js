@@ -135,7 +135,7 @@ export function scheduleICS(schedule, { remindDays = 7, now = new Date() } = {})
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Schedule//EN', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH', 'X-WR-CALNAME:Calibration schedule'];
   const seen = new Set();
-  const remind = Math.max(0, Math.floor(Number(remindDays) || 0));
+  const remind = Math.min(36525, Math.max(0, Math.floor(Number(remindDays) || 0))); // 1e21 would print TRIGGER:-P1e+21D
   const add = (o, overdueFlag) => {
     const it = o.item, day = overdueFlag ? schedule.today : o.due, start = compact(day);
     let uid = `${String(it.id).replace(/[^A-Za-z0-9._-]/g, '_')}-${start}`;

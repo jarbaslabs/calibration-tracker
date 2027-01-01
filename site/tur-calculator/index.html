@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Uncertainty Ratio (TUR) &amp; TAR Calculator with Guard Band | Jarbas Labs</title>
+<meta name="description" content="Free test uncertainty ratio (TUR) calculator: tolerance and expanded uncertainty in, TUR (Z540.3), TAR, 4:1 check, ILAC-G8 guard band acceptance limits, pass / conditional pass / fail and false accept risk (PFA). No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/tur-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Test Uncertainty Ratio (TUR) &amp; TAR Calculator">
+<meta property="og:description" content="TUR and TAR, the 4:1 rule, guard-banded acceptance limits, the ILAC-G8 decision for a measured value and the false accept risk. Free, runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/tur-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; }
+  .calc-grid input, .calc-grid select { width: 100%; max-width: 100%; min-width: 0; }
+  .calc-grid [hidden] { display: none; }
+  figure { margin: .5rem 0; max-width: 100%; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: .6rem 0; padding: .3rem .8rem .6rem; min-width: 0; }
+  legend { font-weight: 600; padding: 0 .3rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; align-items: center; }
+  button, input, select { min-height: 44px; }
+  .verdict { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .verdict.good { border-color: var(--green); } .verdict.bad { border-color: var(--red); } .verdict.mid { border-color: var(--orange); }
+  .verdict .big { font-size: 1.25rem; margin: .3rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.grr { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.grr th, table.grr td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.grr th:first-child, table.grr td:first-child, table.grr td:last-child, table.grr th:last-child { text-align: left; }
+  table.grr tr.key td { font-weight: 600; }
+  .chart { display: block; width: 100%; max-width: 720px; height: auto; }
+  .chart text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .verdict, .err { scroll-margin-top: .75rem; }
+  .verdict:focus, .err:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.grr thead { position: absolute; left: -9999px; }
+    table.grr, table.grr tbody, table.grr tr, table.grr td { display: block; width: 100%; }
+    table.grr tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 .6rem; padding: .3rem .6rem; background: var(--card); }
+    table.grr td { border: 0; text-align: right; padding: .2rem 0; overflow-wrap: anywhere; }
+    table.grr td:first-child { text-align: left; font-weight: 600; }
+    table.grr td:last-child { color: var(--muted); font-size: .85rem; }
+    table.grr td[data-label]:not(:first-child):not(:last-child)::before { content: attr(data-label); float: left; color: var(--muted); }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Test Uncertainty Ratio (TUR) & TAR Calculator",
+      "url": "https://jarbaslabs.dev/calibration/tur-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free online test uncertainty ratio calculator: TUR as defined in ANSI/NCSL Z540.3, TAR, a selectable 4:1 check, ILAC-G8 guard band acceptance limits, the non-binary pass / conditional pass / conditional fail / fail decision for a measured value, and the global probability of false accept (PFA) for a given in-tolerance rate. CSV export.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do you calculate the test uncertainty ratio (TUR)?", "acceptedAnswer": { "@type": "Answer", "text": "Divide the span of the tolerance (upper limit minus lower limit) by twice the 95% expanded uncertainty of the calibration: TUR = (USL − LSL) / (2 × U95). For a symmetric ± tolerance this is the same as tolerance / U. Example: ±0.05 mm with U = 0.01 mm (k = 2) gives 0.10 / 0.02 = 5:1. This is the ANSI/NCSL Z540.3 definition; ILAC-G8 writes it as TL / U, which gives the same number for a symmetric tolerance." } },
+        { "@type": "Question", "name": "What is the difference between TUR and TAR?", "acceptedAnswer": { "@type": "Answer", "text": "TAR (test accuracy ratio) compares the tolerance of the instrument being calibrated with the accuracy specification of the reference standard only. TUR compares it with the whole measurement uncertainty of the calibration (standard, resolution, repeatability, environment, method), so TUR is usually lower than TAR. Z540.3 uses TUR; ISO/IEC 17025 asks for a documented decision rule, which ILAC-G8 explains." } },
+        { "@type": "Question", "name": "What is the 4:1 rule in calibration?", "acceptedAnswer": { "@type": "Answer", "text": "When a lab does not calculate the probability of false accept, ANSI/NCSL Z540.3 accepts a TUR of at least 4:1 instead. Older practice used a 4:1 or 10:1 test accuracy ratio. ILAC-G8 shows simple acceptance examples with a TUR above 3:1. Pick the ratio your procedure or customer asks for." } },
+        { "@type": "Question", "name": "What is a guard band and how is it calculated?", "acceptedAnswer": { "@type": "Answer", "text": "A guard band w moves the acceptance limits inside the tolerance limits: acceptance limit = tolerance limit − w. ILAC-G8:09/2019 says w = U is common and gives a specific false accept risk below 2.5% for a normal distribution; w = r × U with other r values gives other risks, and w = 0 is simple acceptance. This page also offers Dobbert's managed guard band, which keeps the global false accept risk at or below 2% for any in-tolerance rate." } },
+        { "@type": "Question", "name": "What do pass, conditional pass and conditional fail mean?", "acceptedAnswer": { "@type": "Answer", "text": "These are the non-binary statements of ILAC-G8: pass means the measured value is inside the acceptance limits; conditional pass means it is inside the tolerance but within the guard band; conditional fail means it is outside the tolerance by no more than the guard band; fail means it is further out than that." } },
+        { "@type": "Question", "name": "How is the probability of false accept (PFA) calculated?", "acceptedAnswer": { "@type": "Answer", "text": "The calculator assumes the true values of the instruments you calibrate are normal, centred on the nominal value, with a spread chosen so that your in-tolerance rate (EOPR, for example 95%) falls inside the tolerance, and that the measurement error is normal with the standard uncertainty u = U / k. PFA is the chance that an instrument is really out of tolerance but measures inside the acceptance limits. Z540.3 asks for PFA of 2% or less. It is an estimate; your own history and distribution may differ." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Test Uncertainty Ratio (TUR) &amp; TAR Calculator</h1>
+    <p class="lead">Type the tolerance and the calibration uncertainty and get the TUR, the TAR, the 4:1 check, guard-banded acceptance limits, the pass / conditional pass / fail decision for a reading and the false accept risk. No signup, nothing uploaded.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Calculate TUR, TAR and the guard band</h2>
+    <div class="btns">
+      <button type="button" id="ex">Load example</button>
+    </div>
+    <form id="calc" novalidate>
+      <fieldset>
+        <legend>Tolerance of the instrument under test</legend>
+        <div class="calc-grid">
+          <label>Tolerance type
+            <select id="tolMode">
+              <option value="sym">Symmetric (nominal ± tolerance)</option>
+              <option value="limits">Lower and upper limits</option>
+            </select>
+          </label>
+          <label>Nominal value <input id="nominal" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label data-mode="sym">Tolerance ± <input id="tol" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label data-mode="limits" hidden>Lower limit (LSL) <input id="lsl" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label data-mode="limits" hidden>Upper limit (USL) <input id="usl" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Units (optional) <input id="units" type="text" maxlength="20" autocomplete="off" placeholder="mm, psi, °C"></label>
+        </div>
+        <p class="small" id="lim-hint" hidden>Nominal is optional with limits (the midpoint is used). It centres the risk estimate.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Calibration uncertainty</legend>
+        <div class="calc-grid">
+          <label>Entered as
+            <select id="uMode">
+              <option value="U">Expanded uncertainty U</option>
+              <option value="u">Standard uncertainty u</option>
+            </select>
+          </label>
+          <label><span id="unc-l">Expanded uncertainty U</span> <input id="unc" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label id="k-l">Coverage factor k <input id="k" type="text" inputmode="decimal" value="2" autocomplete="off"></label>
+          <label>Standard accuracy ± (for TAR, optional) <input id="acc" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Rule and guard band</legend>
+        <div class="calc-grid">
+          <label>Required ratio (N:1) <input id="target" type="text" inputmode="decimal" value="4" autocomplete="off"></label>
+          <label>Guard band
+            <select id="gbMethod">
+              <option value="ilac">ILAC-G8: w = r × U</option>
+              <option value="dobbert">Managed guard band (PFA ≤ 2%)</option>
+              <option value="none">None (simple acceptance)</option>
+            </select>
+          </label>
+          <label id="r-l">Multiplier r <input id="r" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+          <label>In-tolerance rate, % (EOPR, optional) <input id="eopr" type="text" inputmode="decimal" autocomplete="off" placeholder="95"></label>
+          <label>Measured value (optional) <input id="measured" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </fieldset>
+      <div class="btns">
+        <button type="submit" class="primary">Calculate</button>
+        <button type="button" id="csv" hidden>Download CSV</button>
+      </div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to use the TUR calculator</h2>
+    <ol>
+      <li>Type the tolerance of the instrument you calibrate: nominal ± tolerance, or its lower and upper limits.</li>
+      <li>Type the expanded uncertainty U of your calibration and its coverage factor k (from your uncertainty budget or the scope of accreditation). Add the accuracy of the reference standard to also see the TAR.</li>
+      <li>Read the TUR against the ratio you need (4:1 by default) and the acceptance limits after the guard band. Add a measured value for the decision, and your in-tolerance rate for the false accept risk.</li>
+    </ol>
+    <p>The example (±0.05 mm, U = 0.01 mm, standard accuracy ±0.01 mm) gives TUR 5:1, TAR 5:1, acceptance limits 99.96 to 100.04 with w = U, and a reading of 100.045 is a conditional pass.</p>
+
+    <h2 id="f-h">Formulas</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Result</th><th scope="col">Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Standard uncertainty</td><td>u = U / k</td></tr>
+          <tr><td>95% expanded uncertainty</td><td>U95 = U as entered (about 95% coverage); from a standard uncertainty, U95 = 2 &times; u</td></tr>
+          <tr><td>TUR</td><td>(USL &minus; LSL) / (2 &times; U95); for &plusmn;T, T / U95</td></tr>
+          <tr><td>TAR</td><td>(USL &minus; LSL) / (2 &times; accuracy of the standard)</td></tr>
+          <tr><td>Guard band (ILAC-G8)</td><td>w = r &times; U95 (r = 1 is common)</td></tr>
+          <tr><td>Managed guard band</td><td>w = M &times; U95, M = 1.04 &minus; e<sup>0.38 ln(TUR) &minus; 0.54</sup> (0 from about 4.6:1)</td></tr>
+          <tr><td>Acceptance limits</td><td>LSL + w to USL &minus; w</td></tr>
+          <tr><td>Chance the reading is in tolerance</td><td>&Phi;((USL &minus; y) / u) &minus; &Phi;((LSL &minus; y) / u), normal</td></tr>
+          <tr><td>Global PFA</td><td>P(true value outside tolerance and reading inside the acceptance limits), true values normal with your EOPR, error normal with u</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sources: the TUR definition and the 4:1 and 2% rules are from ANSI/NCSL Z540.3 and its Handbook (as summarised in the <a href="https://standards.nasa.gov/sites/default/files/standards/NASA/Baseline/0/nasa-hdbk-873919-4.pdf" rel="noopener">NASA measurement quality assurance handbook</a>); the guard band, acceptance limits and decision statements are from <a href="https://ilac.org/publications-and-resources/ilac-guidance-series/" rel="noopener">ILAC-G8:09/2019</a>; the managed guard band is from Dobbert (NCSLI, 2008), as described in this <a href="https://www.osti.gov/servlets/purl/1855029" rel="noopener">Sandia report on OSTI</a>. The risk model is the usual one in JCGM 106:2012 and NCSLI RP-18. This page does not claim compliance with any standard; your quality manual decides.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>How do you calculate the test uncertainty ratio (TUR)?</summary><p>Divide the span of the tolerance (upper limit minus lower limit) by twice the 95% expanded uncertainty of the calibration: TUR = (USL − LSL) / (2 × U95). For a symmetric ± tolerance this is the same as tolerance / U. Example: ±0.05 mm with U = 0.01 mm (k = 2) gives 0.10 / 0.02 = 5:1. This is the ANSI/NCSL Z540.3 definition; ILAC-G8 writes it as TL / U, which gives the same number for a symmetric tolerance.</p></details>
+    <details><summary>What is the difference between TUR and TAR?</summary><p>TAR (test accuracy ratio) compares the tolerance of the instrument being calibrated with the accuracy specification of the reference standard only. TUR compares it with the whole measurement uncertainty of the calibration (standard, resolution, repeatability, environment, method), so TUR is usually lower than TAR. Z540.3 uses TUR; ISO/IEC 17025 asks for a documented decision rule, which ILAC-G8 explains.</p></details>
+    <details><summary>What is the 4:1 rule in calibration?</summary><p>When a lab does not calculate the probability of false accept, ANSI/NCSL Z540.3 accepts a TUR of at least 4:1 instead. Older practice used a 4:1 or 10:1 test accuracy ratio. ILAC-G8 shows simple acceptance examples with a TUR above 3:1. Pick the ratio your procedure or customer asks for.</p></details>
+    <details><summary>What is a guard band and how is it calculated?</summary><p>A guard band w moves the acceptance limits inside the tolerance limits: acceptance limit = tolerance limit − w. ILAC-G8:09/2019 says w = U is common and gives a specific false accept risk below 2.5% for a normal distribution; w = r × U with other r values gives other risks, and w = 0 is simple acceptance. This page also offers Dobbert's managed guard band, which keeps the global false accept risk at or below 2% for any in-tolerance rate.</p></details>
+    <details><summary>What do pass, conditional pass and conditional fail mean?</summary><p>These are the non-binary statements of ILAC-G8: pass means the measured value is inside the acceptance limits; conditional pass means it is inside the tolerance but within the guard band; conditional fail means it is outside the tolerance by no more than the guard band; fail means it is further out than that.</p></details>
+    <details><summary>How is the probability of false accept (PFA) calculated?</summary><p>The calculator assumes the true values of the instruments you calibrate are normal, centred on the nominal value, with a spread chosen so that your in-tolerance rate (EOPR, for example 95%) falls inside the tolerance, and that the measurement error is normal with the standard uncertainty u = U / k. PFA is the chance that an instrument is really out of tolerance but measures inside the acceptance limits. Z540.3 asks for PFA of 2% or less. It is an estimate; your own history and distribution may differ.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../type-1-gage-study/">Type 1 gage study calculator</a>: Cg, Cgk and bias of one gage against a reference.</li>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: paste a study, get ANOVA and Average &amp; Range results.</li>
+      <li><a href="../certificate-template/">Calibration certificate template</a>: as found / as left with pass/fail per point.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>TUR &amp; TAR Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="../attribute-agreement-analysis/">attribute agreement analysis calculator</a>, <a href="../measurement-uncertainty-calculator/">measurement uncertainty calculator</a>, <a href="../process-capability-calculator/">Cp Cpk calculator</a>, <a href="../control-chart-calculator/">control chart calculator</a>, <a href="../aql-calculator/">AQL calculator</a>. Not affiliated with NCSL International, ILAC or ANSI.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

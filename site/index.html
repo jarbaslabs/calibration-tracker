@@ -33,7 +33,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "Is it really free with no signup?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The tracker runs in your browser. There is no account and no limit on the number of instruments." } },
         { "@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "In your browser's local storage on this computer. Nothing is uploaded. Export a CSV regularly as a backup, and to move the list to another computer." } },
-        { "@type": "Question", "name": "Can I import my Excel calibration log?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save the sheet as CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours." } },
+        { "@type": "Question", "name": "Can I import my Excel calibration log?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the .xlsx file directly (the first sheet is read, in your browser), open a CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours." } },
         { "@type": "Question", "name": "How is the next due date calculated?", "acceptedAnswer": { "@type": "Answer", "text": "Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29)." } },
         { "@type": "Question", "name": "Does this make me ISO 9001 compliant?", "acceptedAnswer": { "@type": "Answer", "text": "No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what ISO 9001 clause 7.1.5 asks for. Your certificates and procedures still matter." } },
         { "@type": "Question", "name": "Can I get due dates in my calendar?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before." } },
@@ -60,9 +60,9 @@
     <p>Columns we look for: ID, description, location, last calibration date, interval (months or days), owner. Names do not need to match: you can pick them.</p>
     <div class="import-grid">
       <div>
-        <label for="file">Open a CSV file</label>
-        <input id="file" type="file" accept=".csv,.txt,text/csv">
-        <p class="small"><a href="calibration-log-template.csv" download>Download the CSV template</a> or <button type="button" id="sample" class="link">try it with sample data</button>.</p>
+        <label for="file">Open an Excel (.xlsx) or CSV file</label>
+        <input id="file" type="file" accept=".xlsx,.xlsm,.csv,.txt,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <p class="small">Download the template: <a href="log-template/calibration-log-template.xlsx" download>Excel (.xlsx)</a> or <a href="calibration-log-template.csv" download>CSV</a>, or <button type="button" id="sample" class="link">try it with sample data</button>.</p>
       </div>
       <div>
         <label for="paste">Or paste rows from Excel or Google Sheets (with the header row). We read them as soon as you paste.</label>
@@ -176,7 +176,7 @@
     <h2 id="faq-h">FAQ</h2>
     <details><summary>Is it really free with no signup?</summary><p>Yes. The tracker runs in your browser. There is no account and no limit on the number of instruments.</p></details>
     <details><summary>Where is my data stored?</summary><p>In your browser's local storage on this computer. Nothing is uploaded. Export a CSV regularly as a backup, and to move the list to another computer. Clearing browser data deletes the list.</p></details>
-    <details><summary>Can I import my Excel calibration log?</summary><p>Yes. Save the sheet as CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours. Dates can be YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY.</p></details>
+    <details><summary>Can I import my Excel calibration log?</summary><p>Yes. Open the .xlsx file directly (the first sheet is read, in your browser), open a CSV, or copy the cells and paste them. Commas, semicolons and tabs all work, and you can match your column names to ours. Dates can be YYYY-MM-DD, MM/DD/YYYY or DD/MM/YYYY.</p></details>
     <details><summary>How is the next due date calculated?</summary><p>Last calibration date plus the interval. Intervals in months keep the same day of the month; if that day does not exist, the last day of the month is used (January 31 plus 1 month is February 28 or 29).</p></details>
     <details><summary>Does this make me ISO 9001 compliant?</summary><p>No tool does that on its own. It helps you keep the calibration status of each instrument visible and up to date, which is part of what clause 7.1.5 asks for. Your certificates and procedures still matter.</p></details>
     <details><summary>Can I get due dates in my calendar?</summary><p>Yes. Export the .ics file and import it into Google Calendar, Outlook or Apple Calendar. Each due date becomes an all-day event with a reminder 7 days before.</p></details>
@@ -185,7 +185,7 @@
 </main>
 
 <footer class="wrap small">
-  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>, <a href="iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="schedule-template/">calibration schedule template</a>, <a href="gagetrak-alternative/">GAGEtrak alternative</a>, <a href="certificate-template/">calibration certificate template</a>, <a href="interval-calculator/">calibration interval calculator</a>, <a href="gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="type-1-gage-study/">Type 1 gage study calculator</a>, <a href="gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="attribute-agreement-analysis/">attribute agreement analysis calculator</a>. For AI agents: <a href="llms.txt">llms.txt</a>.</p>
+  <p>Calibration Tracker by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="due-date-calculator/">due date calculator</a>, <a href="sticker-generator/">sticker generator</a>, <a href="excel-due-date-formula/">Excel due date formula</a>, <a href="log-template/">calibration log template</a>, <a href="iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="schedule-template/">calibration schedule template</a>, <a href="gagetrak-alternative/">GAGEtrak alternative</a>, <a href="certificate-template/">calibration certificate template</a>, <a href="interval-calculator/">calibration interval calculator</a>, <a href="gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="type-1-gage-study/">Type 1 gage study calculator</a>, <a href="gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="attribute-agreement-analysis/">attribute agreement analysis calculator</a>, <a href="tur-calculator/">TUR &amp; TAR calculator</a>, <a href="measurement-uncertainty-calculator/">measurement uncertainty calculator</a>, <a href="process-capability-calculator/">Cp Cpk calculator</a>, <a href="control-chart-calculator/">control chart calculator</a>, <a href="aql-calculator/">AQL calculator</a>. For AI agents: <a href="llms.txt">llms.txt</a>.</p>
 </footer>
 
 <script type="module" src="app.js"></script>

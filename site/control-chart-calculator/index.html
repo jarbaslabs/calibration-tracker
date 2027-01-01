@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Chart Calculator: X-bar R, X-bar S, I-MR Control Limits | Jarbas Labs</title>
+<meta name="description" content="Free control chart calculator: paste your subgroups or single values and get UCL, CL and LCL for an X-bar R, X-bar S or I-MR chart, the chart itself and the points that break Western Electric rules. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/control-chart-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Control Chart Calculator: X-bar R, X-bar S, I-MR Control Limits">
+<meta property="og:description" content="Paste subgroups or single values and get the control limits, the chart and the out-of-control points. Free, runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/control-chart-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; }
+  .calc-grid input { width: 100%; max-width: 100%; min-width: 0; }
+  figure { margin: .5rem 0; max-width: 100%; }
+  textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; align-items: center; }
+  button, input { min-height: 44px; }
+  .dl-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 2px solid var(--brand); border-radius: 8px; color: var(--brand); text-decoration: none; font-weight: 600; }
+  .dl-link:hover { background: #eef3f2; }
+  .verdict { border-left: 5px solid var(--blue); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  .verdict.good { border-color: var(--green); } .verdict.bad { border-color: var(--red); } .verdict.warn { border-color: var(--amber); } .calc-grid[hidden] { display: none; }
+  .check { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; } .check input { min-height: auto; width: 1.2rem; height: 1.2rem; }
+  select { min-height: 44px; max-width: 100%; }
+  .verdict .big { font-size: 1.25rem; margin: .3rem 0; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.grr { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  table.grr th, table.grr td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.grr th:first-child, table.grr td:first-child, table.grr td:last-child, table.grr th:last-child { text-align: left; }
+  table.grr tr.key td { font-weight: 600; }
+  table.grr tr.key td:last-child { font-weight: 400; }
+  table.grr td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chart { display: block; width: 100%; max-width: 720px; height: auto; }
+  .chart text { font: 12px system-ui, sans-serif; fill: var(--ink); }
+  .verdict, .err { scroll-margin-top: .75rem; }
+  .verdict:focus { outline: none; } .err:focus { outline: none; }
+  .verdict:focus-visible, .err:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cols td:first-child { font-weight: 600; white-space: nowrap; }
+  table.lim { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  table.lim th, table.lim td { padding: .35rem .5rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  table.lim th:first-child, table.lim td:first-child { text-align: left; white-space: normal; }
+  svg.chart text.rule { fill: #b3261e; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  @media (max-width: 600px) {
+    table.lim thead { position: absolute; left: -9999px; }
+    table.lim, table.lim tbody { display: block; width: 100%; }
+    table.lim tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem .75rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+    table.lim td { display: block; border: 0; padding: 0; text-align: left; }
+    table.lim td:first-child { grid-column: 1 / -1; font-weight: 600; }
+    table.lim td:not(:first-child)::before { content: attr(data-label); display: block; font-size: .8rem; color: var(--muted); }
+    table.grr thead { position: absolute; left: -9999px; }
+    table.grr, table.grr tbody, table.grr tr, table.grr td { display: block; width: 100%; }
+    /* one line per statistic: name left, value right, how it was computed under it (no repeated "Value" label) */
+    table.grr tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; border-bottom: 1px solid var(--line); padding: .45rem 0; }
+    table.grr td { width: auto; border: 0; padding: 0; overflow-wrap: anywhere; }
+    table.grr td:first-child { text-align: left; font-weight: 400; }
+    table.grr td:nth-child(2) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    table.grr td:last-child { grid-column: 1 / -1; text-align: left; color: var(--muted); font-size: .85rem; }
+    table.grr tr.key { border-left: 4px solid var(--brand); padding-left: .5rem; }
+    table.grr tr.key td { font-weight: 700; } table.grr tr.key td:last-child { font-weight: 400; }
+  }
+  .chart-title { font-weight: 600; margin: .75rem 0 .25rem; }
+  ul.signals li { margin: .2rem 0; }
+  pre.ex { background: #f6f8f8; padding: .5rem .75rem; overflow-x: auto; font-size: .85rem; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Control Chart Calculator (X-bar R, X-bar S, I-MR)",
+      "url": "https://jarbaslabs.dev/calibration/control-chart-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free online control chart calculator: paste subgroups or individual values and get the control limits (UCL, CL, LCL) of an X-bar R, X-bar S or I-MR chart, with the A2, D3, D4, A3, B3, B4 constants, the chart and the points that break Western Electric rules 1 to 4. CSV export.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Jarbas Labs",
+        "url": "https://jarbaslabs.dev/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is an X-bar R chart?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An X-bar R chart is a pair of control charts for data collected in small subgroups, for example 5 parts measured every hour. The X-bar chart plots the subgroup means and shows whether the process center moves; the R chart plots the subgroup ranges (max − min) and shows whether the spread changes. Use it for subgroups of 2 to about 10."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you calculate the control limits of an X-bar R chart?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Average the subgroup means to get the center line X̿ and average the ranges to get R̄. Then UCL = X̿ + A2·R̄ and LCL = X̿ − A2·R̄ for the X-bar chart, and UCL = D4·R̄, LCL = D3·R̄ for the R chart. A2, D3 and D4 depend on the subgroup size; for subgroups of 5 they are 0.577, 0 and 2.114."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I use X-bar S instead of X-bar R?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use X-bar S when subgroups have more than about 10 values, or when you compute with software anyway: the standard deviation uses every value, while the range only uses the largest and smallest. The limits are X̿ ± A3·S̄ and B3·S̄ to B4·S̄."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is an I-MR chart and when do I use it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An I-MR (individuals and moving range) chart is for one measurement at a time, such as one batch per day or a slow process. The moving range is the difference between consecutive values. Limits are X̄ ± 2.66·MR̄ (that is, 3·MR̄/1.128) for the individuals and 3.267·MR̄ for the moving range."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which rules does this calculator check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Western Electric rules 1 to 4 on the X-bar or Individuals chart: 1) one point beyond the 3-sigma limits; 2) 2 of 3 points in a row beyond 2 sigma on the same side; 3) 4 of 5 points in a row beyond 1 sigma on the same side; 4) 8 points in a row on the same side of the center line. On the R, S and moving range charts only rule 1 is checked. Nelson's rules and Minitab's 8 tests use other run lengths (for example 9 points in a row), so counts can differ."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many subgroups do I need for control limits?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The AIAG SPC manual suggests 25 or more subgroups, with 100 or more individual values, for initial limits. With fewer, treat the limits as trial limits and recompute them as data comes in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I make an X-bar R chart in Excel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Put one subgroup per row (for example B2:F26). In G2 use =AVERAGE(B2:F2) and in H2 =MAX(B2:F2)-MIN(B2:F2), and fill down. The center lines are =AVERAGE(G2:G26) and =AVERAGE(H2:H26). For subgroups of 5: UCL = X̿ + 0.577·R̄, LCL = X̿ − 0.577·R̄, R chart UCL = 2.114·R̄. Or paste the same rows here and download the CSV."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are control limits the same as specification limits?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Control limits come from the process itself (3 sigma around its average) and say whether it is stable. Specification limits come from the drawing or the customer and say whether parts are good. A stable process can still make bad parts; compare it with the specification using the Cp Cpk calculator."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>Control Chart Calculator (X-bar R, X-bar S, I-MR)</h1>
+    <p class="lead">Paste your data and get the control limits (UCL, CL, LCL), the chart, and every point that breaks a Western Electric rule. X-bar R chart calculator, X-bar S and individuals (I-MR) in one page. Free, no signup, nothing uploaded.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">Calculate control limits from data</h2>
+    <div class="btns">
+      <button type="button" id="ex">Load example</button>
+    </div>
+    <form id="calc">
+      <label for="data">Data: one subgroup per row (for example 5 values separated by spaces, commas or TABs, copied from Excel is fine), or one value per line for an I-MR chart</label>
+      <textarea id="data" rows="8" spellcheck="false" placeholder="10.002 9.998 10.011 10.004 9.995&#10;10.007 10.001 9.993 10.010 10.003"></textarea>
+      <p class="check"><input id="sub" type="checkbox" checked><label for="sub">Each row is a subgroup (untick for single values: I-MR chart)</label></p>
+      <div id="chart-row" class="calc-grid">
+        <label>Chart type
+          <select id="chart">
+            <option value="xbar-r">X-bar R (subgroups of 2 to 10)</option>
+            <option value="xbar-s">X-bar S (subgroups over 10)</option>
+          </select>
+        </label>
+      </div>
+      <p class="small">A single column of values always gives an I-MR chart. All subgroups must have the same size (2 to 25).</p>
+      <div class="btns">
+        <button type="submit" class="primary">Calculate</button>
+        <button type="button" id="csv" hidden>Download CSV</button>
+      </div>
+      <p id="msg" class="msg" aria-live="polite"></p>
+    </form>
+    <div id="out"></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to read the results</h2>
+    <ul>
+      <li><strong>In control</strong> means no point breaks the rules: the variation looks like common cause only, and the limits describe what the process does when left alone.</li>
+      <li><strong>Out of control</strong> lists each signal by subgroup (or value) and rule. Find and remove the cause, drop those points and recalculate: the first limits are trial limits.</li>
+      <li><strong>Check the range (or S) chart first</strong>. The X-bar limits come from the average range, so if the spread is unstable the X-bar limits are not reliable either.</li>
+      <li><strong>Stable first, then capable</strong>. Only a stable process has a meaningful Cpk: once the chart is in control, use the <a href="../process-capability-calculator/">Cp Cpk calculator</a> with the same data.</li>
+      <li><strong>Measure your gauge</strong>: if the gauge varies a lot, the chart shows the gauge, not the process. Check it with the <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>.</li>
+    </ul>
+
+    <h2 id="f-h">Formulas</h2>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">Chart</th><th scope="col">Center line and limits</th></tr></thead>
+        <tbody>
+          <tr><td>X-bar R</td><td>X-bar: X̿ &plusmn; A2&middot;R̄; R: LCL = D3&middot;R̄, UCL = D4&middot;R̄; &sigma; = R̄ / d2</td></tr>
+          <tr><td>X-bar S</td><td>X-bar: X̿ &plusmn; A3&middot;S̄; S: LCL = B3&middot;S̄, UCL = B4&middot;S̄; &sigma; = S̄ / c4</td></tr>
+          <tr><td>I-MR</td><td>I: X̄ &plusmn; 3&middot;MR̄ / 1.128 (= 2.66&middot;MR̄); MR: LCL = 0, UCL = 3.267&middot;MR̄</td></tr>
+          <tr><td>Constants</td><td>A2 = 3 / (d2&radic;n), D3 = max(0, 1 &minus; 3d3/d2), D4 = 1 + 3d3/d2, A3 = 3 / (c4&radic;n), B3 = max(0, 1 &minus; 3&radic;(1 &minus; c4&sup2;)/c4), B4 = 1 + 3&radic;(1 &minus; c4&sup2;)/c4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>d2 and d3 are the mean and standard deviation of the range of n normal values, computed here by numerical integration (the usual tables round them to 3 decimals); c4 comes from the gamma function. Common values (from the unrounded constants, so a table may differ in the last digit, for example D4 for n = 3 is 2.575 here and 2.574 in some printed tables):</p>
+    <div class="table-wrap">
+      <table class="cols">
+        <thead><tr><th scope="col">n</th><th scope="col">A2</th><th scope="col">D3</th><th scope="col">D4</th><th scope="col">d2</th><th scope="col">A3</th><th scope="col">B3</th><th scope="col">B4</th><th scope="col">c4</th></tr></thead>
+        <tbody id="ctable">
+          <tr><td>2</td><td>1.880</td><td>0.000</td><td>3.267</td><td>1.128</td><td>2.659</td><td>0.000</td><td>3.267</td><td>0.7979</td></tr>
+          <tr><td>3</td><td>1.023</td><td>0.000</td><td>2.575</td><td>1.693</td><td>1.954</td><td>0.000</td><td>2.568</td><td>0.8862</td></tr>
+          <tr><td>4</td><td>0.729</td><td>0.000</td><td>2.282</td><td>2.059</td><td>1.628</td><td>0.000</td><td>2.266</td><td>0.9213</td></tr>
+          <tr><td>5</td><td>0.577</td><td>0.000</td><td>2.114</td><td>2.326</td><td>1.427</td><td>0.000</td><td>2.089</td><td>0.9400</td></tr>
+          <tr><td>6</td><td>0.483</td><td>0.000</td><td>2.004</td><td>2.534</td><td>1.287</td><td>0.030</td><td>1.970</td><td>0.9515</td></tr>
+          <tr><td>7</td><td>0.419</td><td>0.076</td><td>1.924</td><td>2.704</td><td>1.182</td><td>0.118</td><td>1.882</td><td>0.9594</td></tr>
+          <tr><td>8</td><td>0.373</td><td>0.136</td><td>1.864</td><td>2.847</td><td>1.099</td><td>0.185</td><td>1.815</td><td>0.9650</td></tr>
+          <tr><td>9</td><td>0.337</td><td>0.184</td><td>1.816</td><td>2.970</td><td>1.032</td><td>0.239</td><td>1.761</td><td>0.9693</td></tr>
+          <tr><td>10</td><td>0.308</td><td>0.223</td><td>1.777</td><td>3.078</td><td>0.975</td><td>0.284</td><td>1.716</td><td>0.9727</td></tr>
+          <tr><td>15</td><td>0.223</td><td>0.347</td><td>1.653</td><td>3.472</td><td>0.789</td><td>0.428</td><td>1.572</td><td>0.9823</td></tr>
+          <tr><td>20</td><td>0.180</td><td>0.415</td><td>1.585</td><td>3.735</td><td>0.680</td><td>0.510</td><td>1.490</td><td>0.9869</td></tr>
+          <tr><td>25</td><td>0.153</td><td>0.459</td><td>1.541</td><td>3.931</td><td>0.606</td><td>0.565</td><td>1.435</td><td>0.9896</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These follow the AIAG Statistical Process Control reference manual and Montgomery's Introduction to Statistical Quality Control. Minitab uses S̄ / c4 for X-bar S by default, as here; if you switch it to the pooled standard deviation its limits differ slightly. This page does not claim compliance with any standard or customer manual.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What is an X-bar R chart?</summary><p>An X-bar R chart is a pair of control charts for data collected in small subgroups, for example 5 parts measured every hour. The X-bar chart plots the subgroup means and shows whether the process center moves; the R chart plots the subgroup ranges (max − min) and shows whether the spread changes. Use it for subgroups of 2 to about 10.</p></details>
+    <details><summary>How do you calculate the control limits of an X-bar R chart?</summary><p>Average the subgroup means to get the center line X̿ and average the ranges to get R̄. Then UCL = X̿ + A2·R̄ and LCL = X̿ − A2·R̄ for the X-bar chart, and UCL = D4·R̄, LCL = D3·R̄ for the R chart. A2, D3 and D4 depend on the subgroup size; for subgroups of 5 they are 0.577, 0 and 2.114.</p></details>
+    <details><summary>When should I use X-bar S instead of X-bar R?</summary><p>Use X-bar S when subgroups have more than about 10 values, or when you compute with software anyway: the standard deviation uses every value, while the range only uses the largest and smallest. The limits are X̿ ± A3·S̄ and B3·S̄ to B4·S̄.</p></details>
+    <details><summary>What is an I-MR chart and when do I use it?</summary><p>An I-MR (individuals and moving range) chart is for one measurement at a time, such as one batch per day or a slow process. The moving range is the difference between consecutive values. Limits are X̄ ± 2.66·MR̄ (that is, 3·MR̄/1.128) for the individuals and 3.267·MR̄ for the moving range.</p></details>
+    <details><summary>Which rules does this calculator check?</summary><p>Western Electric rules 1 to 4 on the X-bar or Individuals chart: 1) one point beyond the 3-sigma limits; 2) 2 of 3 points in a row beyond 2 sigma on the same side; 3) 4 of 5 points in a row beyond 1 sigma on the same side; 4) 8 points in a row on the same side of the center line. On the R, S and moving range charts only rule 1 is checked. Nelson's rules and Minitab's 8 tests use other run lengths (for example 9 points in a row), so counts can differ.</p></details>
+    <details><summary>How many subgroups do I need for control limits?</summary><p>The AIAG SPC manual suggests 25 or more subgroups, with 100 or more individual values, for initial limits. With fewer, treat the limits as trial limits and recompute them as data comes in.</p></details>
+    <details><summary>How do I make an X-bar R chart in Excel?</summary><p>Put one subgroup per row (for example B2:F26). In G2 use =AVERAGE(B2:F2) and in H2 =MAX(B2:F2)-MIN(B2:F2), and fill down. The center lines are =AVERAGE(G2:G26) and =AVERAGE(H2:H26). For subgroups of 5: UCL = X̿ + 0.577·R̄, LCL = X̿ − 0.577·R̄, R chart UCL = 2.114·R̄. Or paste the same rows here and download the CSV.</p></details>
+    <details><summary>Are control limits the same as specification limits?</summary><p>No. Control limits come from the process itself (3 sigma around its average) and say whether it is stable. Specification limits come from the drawing or the customer and say whether parts are good. A stable process can still make bad parts; compare it with the specification using the Cp Cpk calculator.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../process-capability-calculator/">Cp Cpk calculator</a>: once the process is in control, check it against the specification.</li>
+      <li><a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>: make sure the gauge is good enough to chart the process.</li>
+      <li><a href="../type-1-gage-study/">Type 1 gage study calculator</a>: Cg and Cgk of the gauge on one reference part.</li>
+      <li><a href="../">Free calibration tracker</a>: see which gages are overdue or due in 30/60/90 days, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>Control Chart Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="../attribute-agreement-analysis/">attribute agreement analysis calculator</a>, <a href="../tur-calculator/">TUR &amp; TAR calculator</a>, <a href="../measurement-uncertainty-calculator/">measurement uncertainty calculator</a>, <a href="../process-capability-calculator/">Cp Cpk calculator</a>, <a href="../aql-calculator/">AQL calculator</a>. Not affiliated with Minitab or AIAG.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

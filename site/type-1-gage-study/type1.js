@@ -129,12 +129,13 @@ export function analyze(text, settings) {
 /** Display number: 5 significant digits, small values in fixed notation. */
 export function fmt(v, sig = 5) {
   if (v == null) return '–';
-  if (!Number.isFinite(v)) return v > 0 ? '∞' : '–';
+  if (Number.isNaN(v)) return '–';
+  if (!Number.isFinite(v)) return v > 0 ? '∞' : '−∞';
   if (v === 0) return '0';
   const a = Math.abs(v);
   if (a >= 1e-3 && a < 1e7) return String(Number(v.toPrecision(sig)));
   if (a >= 1e-9 && a < 1e-3) return v.toFixed(Math.min(14, sig - 1 - Math.floor(Math.log10(a))));
-  return v.toExponential(sig - 1);
+  return v.toExponential(sig - 1).replace(/\.?0+e/, 'e'); // 5.37e-4, not 5.37000e-4
 }
 export const fmtP = (p) => (p == null || !Number.isFinite(p) ? '–' : p < 0.001 ? '< 0.001' : p.toFixed(3));
 

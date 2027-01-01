@@ -19,7 +19,7 @@ function calc() {
   });
   current = res;
   const out = $('result');
-  if (!res) { out.innerHTML = '<p>Enter a last calibration date and an interval above 0.</p>'; $('ics').disabled = true; return; }
+  if (!res) { out.innerHTML = '<p>Enter a last calibration date and an interval above 0 (up to 100 years).</p>'; $('ics').disabled = true; return; }
   const cls = res.status === 'overdue' ? 'st-overdue' : res.status === 'grace' || res.status === 'due-today' ? 'st-due30' : res.daysLeft <= 30 ? 'st-due60' : 'st-ok';
   const extra = res.status === 'grace' ? ' (inside grace period)' : '';
   out.className = 'result ' + cls;

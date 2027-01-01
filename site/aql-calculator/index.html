@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQL Calculator: Sampling Plan and Sample Size (ANSI Z1.4 / ISO 2859-1 tables) | Jarbas Labs</title>
+<meta name="description" content="Free AQL calculator: enter the lot size, inspection level and AQL and get the sample size code letter, sample size and accept/reject numbers for normal, tightened or reduced single sampling, with the arrows resolved. No signup.">
+<link rel="canonical" href="https://jarbaslabs.dev/calibration/aql-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AQL Calculator: Sampling Plan and Sample Size">
+<meta property="og:description" content="Lot size, inspection level and AQL in; sample size and accept/reject numbers out. Free, runs in your browser.">
+<meta property="og:url" content="https://jarbaslabs.dev/calibration/aql-calculator/">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="alternate" type="text/plain" href="../llms.txt">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .calc-grid { display: grid; gap: .5rem 1rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: end; }
+  .calc-grid label { margin: .25rem 0; min-width: 0; display: block; }
+  .calc-grid input, .calc-grid select { width: 100%; max-width: 100%; min-width: 0; }
+  button, input, select { min-height: 44px; }
+  @media (max-width: 600px) { .calc-grid { grid-template-columns: 1fr 1fr; } }
+  .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; align-items: center; }
+  .verdict { border-left: 5px solid var(--brand); padding: .4rem 1rem; margin: 1rem 0; background: #f8fbfa; }
+  dl.plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .5rem 1rem; margin: .5rem 0; }
+  dl.plan dt { font-size: .85rem; color: var(--muted); }
+  dl.plan dd { margin: 0; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .note { border-left: 4px solid var(--amber); background: #fffbeb; padding: .4rem .8rem; margin: .5rem 0; }
+  .err { border-left: 4px solid var(--red); background: #fdf0ef; padding: .4rem .8rem; margin: .5rem 0; }
+  table.oc { border-collapse: collapse; width: 100%; max-width: 32rem; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  table.oc th, table.oc td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: right; }
+  table.oc th:first-child, table.oc td:first-child { text-align: left; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "AQL Calculator (Sampling Plan, ANSI Z1.4 / ISO 2859-1 tables)",
+      "url": "https://jarbaslabs.dev/calibration/aql-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Free online AQL calculator: lot size, inspection level (I, II, III, S-1 to S-4), AQL and normal, tightened or reduced inspection give the sample size code letter, sample size and accept/reject numbers of the single sampling plan, with the arrows resolved and the chance of acceptance at several quality levels. CSV export.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Jarbas Labs",
+        "url": "https://jarbaslabs.dev/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does AQL mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "AQL stands for Acceptance Quality Limit (older editions said Acceptable Quality Level). It is the worst average quality, in percent defective or defects per hundred units, that the sampling plan is built to accept most of the time when lots are submitted over and over. A plan at AQL 2.5 accepts lots that are 2.5% defective roughly 90% or more of the time, depending on the sample size."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which inspection level should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "General inspection level II, unless your contract or customer says otherwise. Level I takes smaller samples (less protection), level III larger ones (more protection). Special levels S-1 to S-4 give very small samples and are meant for costly or destructive tests where a large sample is not practical."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the sample size change when I change the AQL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The master table has arrows. When the cell for your code letter holds an arrow, you follow it to the first plan below or above and use that plan's own sample size, not the one of your code letter. This calculator follows the arrows for you and says when it did. If the sample is as large as the lot, inspect every unit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are normal, tightened and reduced inspection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You start with normal inspection. In short: if 2 of 5 or fewer consecutive lots are rejected, switch to tightened (same or larger samples, stricter accept numbers). Go back to normal after 5 consecutive lots are accepted under tightened. Reduced inspection (smaller samples) is allowed only after a run of good lots under normal, steady production, and approval of the responsible authority, and it ends as soon as a lot is rejected or production becomes irregular. Reduced plans can have a gap between Ac and Re: a count in that gap still accepts the lot, but you go back to normal inspection. Check the exact switching rules in the standard or contract you work under."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the AQL the defect rate I am allowed to ship?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The AQL is a property of the sampling plan, not a target or a permission to make defects. Lots worse than the AQL can still be accepted by chance, and lots at the AQL are sometimes rejected. The table of acceptance chances under the result shows how likely each quality level is to pass."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What AQL is used for critical, major and minor defects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A common convention in consumer goods inspection is 0 (no defect accepted, often with a larger sample) for critical defects, 2.5 for major defects and 4.0 for minor defects. Medical, automotive and aerospace work often use much smaller AQLs. These are habits, not rules: the AQL is whatever you and your customer agree in the contract or quality agreement."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the same as ANSI/ASQ Z1.4 and ISO 2859-1?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The single sampling plans here are transcribed from MIL-STD-105E, a public US government document. ANSI/ASQ Z1.4 and ISO 2859-1 use the same code letters and single sampling plans. This page does not reproduce those standards and does not claim compliance with any of them; keep your own copy of the standard your contract names."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I do AQL sampling in Excel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Excel has no built-in AQL table. Look up the code letter from the lot size and level, then the plan from the master table, as this page does. To check a plan, =BINOM.DIST(Ac, n, p, TRUE) gives the chance of accepting a lot with defect rate p (for example =BINOM.DIST(5, 200, 0.02, TRUE) for n = 200, Ac = 5, 2% defective). The Download CSV button saves the plan and these chances for your records."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <h1>AQL Calculator (Sampling Plan, ANSI Z1.4 / ISO 2859-1 tables)</h1>
+    <p class="lead">Lot size, level and AQL in; sample size and accept/reject numbers out, arrows resolved. Free, no signup.</p>
+  </div>
+</header>
+<main id="tool" class="wrap">
+  <section aria-labelledby="calc-h" class="card">
+    <h2 id="calc-h">AQL sampling plan</h2>
+    <form id="calc">
+      <div class="calc-grid">
+        <label for="lot">Lot size (units)
+          <input id="lot" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="20" value="5000">
+        </label>
+        <label for="level">Inspection level
+          <select id="level"><option value="II">General II (default)</option><option value="I">General I</option><option value="III">General III</option><option value="S-1">Special S-1</option><option value="S-2">Special S-2</option><option value="S-3">Special S-3</option><option value="S-4">Special S-4</option></select>
+        </label>
+        <label for="aql">AQL
+          <select id="aql"></select>
+        </label>
+        <label for="type">Inspection type
+          <select id="type"><option value="normal">Normal</option><option value="tightened">Tightened</option><option value="reduced">Reduced</option></select>
+        </label>
+      </div>
+      <p class="small">AQL up to 10 = percent defective; above 10 = defects per hundred units. Results update as you type.</p>
+      <p id="msg" class="sr" aria-live="polite"></p>
+    </form>
+    <div id="out"><noscript><p class="err">This calculator needs JavaScript. For lot 5,000, level II, AQL 2.5 normal: code letter L, sample 200, accept 10, reject 11.</p></noscript></div>
+    <div class="btns"><button type="button" id="csv" hidden>Download CSV</button></div>
+  </section>
+
+  <section class="prose" aria-labelledby="how-h">
+    <h2 id="how-h">How the AQL sampling plan is found</h2>
+    <ol>
+      <li><strong>Code letter</strong>: the lot size and the inspection level give a sample size code letter (Table I). Lot 5,000 at level II is letter L.</li>
+      <li><strong>Plan</strong>: the code letter and the AQL give the sample size n, the accept number Ac and the reject number Re in the master table for normal, tightened or reduced inspection.</li>
+      <li><strong>Arrows</strong>: if the cell holds an arrow, use the first plan in the direction of the arrow, with that plan's own sample size. If n is as large as the lot, inspect 100%.</li>
+      <li><strong>Decide</strong>: inspect n units picked at random. Ac or fewer defectives: accept the lot. Re or more: reject it.</li>
+    </ol>
+    <p>The chance of acceptance uses the binomial distribution for AQL up to 10 (percent defective) and the Poisson distribution above 10 (defects per hundred units). Tables transcribed from MIL-STD-105E (public domain), whose single sampling plans ANSI/ASQ Z1.4 and ISO 2859-1 keep. This page does not claim compliance with any standard; double and multiple sampling are not covered.</p>
+
+    <h2 id="faq-h">FAQ</h2>
+    <details><summary>What does AQL mean?</summary><p>AQL stands for Acceptance Quality Limit (older editions said Acceptable Quality Level). It is the worst average quality, in percent defective or defects per hundred units, that the sampling plan is built to accept most of the time when lots are submitted over and over. A plan at AQL 2.5 accepts lots that are 2.5% defective roughly 90% or more of the time, depending on the sample size.</p></details>
+    <details><summary>Which inspection level should I use?</summary><p>General inspection level II, unless your contract or customer says otherwise. Level I takes smaller samples (less protection), level III larger ones (more protection). Special levels S-1 to S-4 give very small samples and are meant for costly or destructive tests where a large sample is not practical.</p></details>
+    <details><summary>Why does the sample size change when I change the AQL?</summary><p>The master table has arrows. When the cell for your code letter holds an arrow, you follow it to the first plan below or above and use that plan's own sample size, not the one of your code letter. This calculator follows the arrows for you and says when it did. If the sample is as large as the lot, inspect every unit.</p></details>
+    <details><summary>What are normal, tightened and reduced inspection?</summary><p>You start with normal inspection. In short: if 2 of 5 or fewer consecutive lots are rejected, switch to tightened (same or larger samples, stricter accept numbers). Go back to normal after 5 consecutive lots are accepted under tightened. Reduced inspection (smaller samples) is allowed only after a run of good lots under normal, steady production, and approval of the responsible authority, and it ends as soon as a lot is rejected or production becomes irregular. Reduced plans can have a gap between Ac and Re: a count in that gap still accepts the lot, but you go back to normal inspection. Check the exact switching rules in the standard or contract you work under.</p></details>
+    <details><summary>Is the AQL the defect rate I am allowed to ship?</summary><p>No. The AQL is a property of the sampling plan, not a target or a permission to make defects. Lots worse than the AQL can still be accepted by chance, and lots at the AQL are sometimes rejected. The table of acceptance chances under the result shows how likely each quality level is to pass.</p></details>
+    <details><summary>What AQL is used for critical, major and minor defects?</summary><p>A common convention in consumer goods inspection is 0 (no defect accepted, often with a larger sample) for critical defects, 2.5 for major defects and 4.0 for minor defects. Medical, automotive and aerospace work often use much smaller AQLs. These are habits, not rules: the AQL is whatever you and your customer agree in the contract or quality agreement.</p></details>
+    <details><summary>Is this the same as ANSI/ASQ Z1.4 and ISO 2859-1?</summary><p>The single sampling plans here are transcribed from MIL-STD-105E, a public US government document. ANSI/ASQ Z1.4 and ISO 2859-1 use the same code letters and single sampling plans. This page does not reproduce those standards and does not claim compliance with any of them; keep your own copy of the standard your contract names.</p></details>
+    <details><summary>How do I do AQL sampling in Excel?</summary><p>Excel has no built-in AQL table. Look up the code letter from the lot size and level, then the plan from the master table, as this page does. To check a plan, =BINOM.DIST(Ac, n, p, TRUE) gives the chance of accepting a lot with defect rate p (for example =BINOM.DIST(5, 200, 0.02, TRUE) for n = 200, Ac = 5, 2% defective). The Download CSV button saves the plan and these chances for your records.</p></details>
+
+    <h2 id="more-h">Related free tools</h2>
+    <ul>
+      <li><a href="../attribute-agreement-analysis/">Attribute agreement analysis calculator</a>: check that your inspectors agree on pass and fail before you trust the sample.</li>
+      <li><a href="../process-capability-calculator/">Cp Cpk calculator</a>: measure the process instead of sampling lots.</li>
+      <li><a href="../control-chart-calculator/">Control chart calculator</a>: watch the process over time.</li>
+      <li><a href="../">Free calibration tracker</a>: keep the gauges used for inspection in calibration, no signup.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap small">
+  <p>AQL Calculator by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. Free, no signup, runs in your browser. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../excel-due-date-formula/">Excel due date formula</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>, <a href="../attribute-agreement-analysis/">attribute agreement analysis calculator</a>, <a href="../tur-calculator/">TUR &amp; TAR calculator</a>, <a href="../measurement-uncertainty-calculator/">measurement uncertainty calculator</a>, <a href="../process-capability-calculator/">Cp Cpk calculator</a>, <a href="../control-chart-calculator/">control chart calculator</a>. For AI agents: <a href="../llms.txt">llms.txt</a>. Not affiliated with ASQ, ANSI or ISO.</p>
+</footer>
+<script type="module" src="page.js"></script>
+<!-- Cloudflare Web Analytics: replace TOKEN when the site is set up (no cookies).
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "TOKEN"}'></script>
+-->
+</body>
+</html>

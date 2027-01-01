@@ -59,7 +59,7 @@ test('fmtNum: fixed notation for small numbers, not 9.292e-5', () => {
   assert.equal(fmtNum(0), '0');
   assert.equal(fmtNum(null), '');
   assert.equal(fmtNum(Infinity), '∞');
-  assert.equal(fmtNum(1.5e-10), '1.500e-10');
+  assert.equal(fmtNum(1.5e-10), '1.5e-10');
   assert.ok(!/e/.test(fmtNum(-4.2e-6)));
 });
 

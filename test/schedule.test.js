@@ -209,3 +209,11 @@ test('schedule page: example is a placeholder, tracker load writes the box, grid
   assert.match(js, /\$\('list'\)\.value = listToText\(list\)/);
   assert.doesNotMatch(js, /^\$\('list'\)\.value = exampleText\(today\);$/m);
 });
+
+test('hostile reminder days (1e21) are capped: .ics has no 1e+21 trigger', async () => {
+  const m = await import('../site/schedule-template/schedule.js');
+  const { items } = m.parseList('CAL-1,Caliper,2026-01-15,12 months', { order: 'auto' });
+  const ics = m.scheduleICS(m.buildSchedule(items, '2026-06-02', 12), { remindDays: '1e21' });
+  assert.doesNotMatch(ics, /e\+|NaN/);
+  assert.match(ics, /TRIGGER:-P36525D/);
+});
