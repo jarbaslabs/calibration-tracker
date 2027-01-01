@@ -31,6 +31,15 @@ export function num(v) {
   return Number.isFinite(n) && Math.abs(n) <= MAX_ABS ? n : NaN;
 }
 
+/** TUR fields: a leading ± or +/- copied from the spec is dropped ("±0.02" -> 0.02). */
+const pm = (v) => (typeof v === 'string' ? v.trim().replace(/^(±|\+\s*\/\s*-|\+-)\s*/, '') : v);
+/** "0.02 mm" -> { number: '0.02', unit: 'mm' }, else null (number followed by unit text). */
+export function unitTail(v) {
+  if (typeof v !== 'string' || v.length > 60) return null;
+  const m = pm(v).match(/^([+\-−]?(?:\d+[.,]?\d*|[.,]\d+)(?:e[+-]?\d+)?)\s*([a-zµμ°%"'][^\d]{0,19})$/i);
+  return m && num(m[1]) != null && !Number.isNaN(num(m[1])) ? { number: m[1], unit: m[2].trim() } : null;
+}
+
 /** Standard normal CDF, double precision (W. J. Cody / Hart-West algorithm, |error| ~ 1e-15). */
 export function Phi(x) {
   if (Number.isNaN(x)) return NaN;
@@ -69,6 +78,11 @@ export function dobbertM(tur) {
  * Uncertainty: mode 'U' (expanded U with its k) or 'u' (standard uncertainty). Standard accuracy (+-) optional.
  */
 export function readInputs(f = {}) {
+  for (const [key, label] of [['nominal', 'nominal value'], ['tol', 'tolerance'], ['lsl', 'lower limit'], ['usl', 'upper limit'], ['unc', 'uncertainty'], ['acc', 'standard accuracy'], ['measured', 'measured value']]) {
+    const t = unitTail(f[key]);
+    if (t) return fail(`The ${label} "${t.number} ${t.unit}" has unit text: type the number only (${t.number}) and put ${t.unit} in Units.`);
+  }
+  f = { ...f, tol: pm(f.tol), acc: pm(f.acc), unc: pm(f.unc) };
   const mode = f.tolMode === 'limits' ? 'limits' : 'sym';
   let nominal = num(f.nominal), lsl, usl, symTol = null;
   if (Number.isNaN(nominal)) return fail('The nominal value is not a number between -1e100 and 1e100.');

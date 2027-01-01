@@ -91,7 +91,7 @@ test('in-control data gives the In control verdict and no signals', () => {
 
 test('input errors are clear', () => {
   assert.match(analyze('', { subgroups: true }).error, /Paste/);
-  assert.match(analyze('1 2 3\n4 5', { subgroups: true }).error, /same number of values: row 1 has 3, row 2 has 2/);
+  assert.match(analyze('1 2 3\n4 5\n6', { subgroups: true }).error, /Row 3 has only one value/); // unequal sizes: test/control-unequal.test.js
   assert.match(analyze('1 2 3', { subgroups: true }).error, /At least 2 subgroups/);
   assert.match(analyze(Array(2).fill(Array(26).fill(1).map((v, i) => i).join(' ')).join('\n'), { subgroups: true }).error, /2 to 25/);
   assert.match(analyze('5\n5\n5', { subgroups: false }).error, /moving range 0/);
@@ -199,7 +199,7 @@ test('design 3-5: I-MR fallback unticks the box, input errors focus the textarea
   assert.match(js, /\$\('data'\)\.focus\(\)/);
   assert.match(analyze('', { subgroups: true }).error, /one subgroup per row/);
   assert.match(analyze('', { subgroups: false }).error, /one per line/);
-  assert.match(js, /Math\.abs\(y\(v\) - 7 - y\(c\.ucl\)\) < 8 \? y\(v\) \+ 15 : y\(v\) - 7/);
+  assert.match(js, /Math\.abs\(y\(v\) - 7 - y\(c\.uclAt \? c\.uclAt\[i\] : c\.ucl\)\) < 8 \? y\(v\) \+ 15 : y\(v\) - 7/);
   assert.match(html, /svg\.chart text\.rule \{[^}]*paint-order: stroke; stroke: #fff; stroke-width: 3px/);
 });
 

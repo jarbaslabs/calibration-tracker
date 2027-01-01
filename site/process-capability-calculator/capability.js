@@ -61,20 +61,33 @@ const clip = (s) => { const a = [...String(s)]; return a.length > 20 ? a.slice(0
 
 /**
  * Pasted text -> rows of numbers. Separators: line breaks, TAB, ';', ',' or spaces.
- * Decimal comma: accepted when the text uses TAB/';' as separators, or when every value is a single "12,345".
- * A first line with no digit (a header) is skipped. Returns { ok, rows: number[][], values: number[] }.
+ * Decimal comma, decided per value: with TAB/';' separators a comma is always decimal; otherwise a value like "10,012"
+ * (one comma, digits after it, no dot) is read as 10.012, unless the paste clearly uses commas as separators (a value
+ * with 2+ commas, a comma next to a dot, or a trailing comma), as in "10.01,10.02". "1,234"-style values (3 digits after
+ * every comma) could be thousands: they are read as decimals and a note says so.
+ * Line 1 is a header when any of its values is not a number ("Subgroup x1 x2", "Reading 1").
+ * A first column 1, 2, 3 ... (or 0, 1, 2) next to non-integer values is subgroup numbers: dropped, with a note.
+ * Returns { ok, rows: number[][], values: number[], notes: string[] }.
  */
+const NUM_DOT = /^[+\-−]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
+const NUM_COMMA = /^[+\-−]?\d*,\d+(e[+-]?\d+)?$/i;
 export function parseData(text) {
   const s = String(text ?? '');
   if (s.length > LIMITS.chars) return fail(`That is too much text (over ${LIMITS.chars.toLocaleString('en-US')} characters). Paste only the measurement values.`);
   let lines = s.replace(/\r\n?/g, '\n').split('\n').map((l) => l.trim()).filter((l) => l !== '');
   if (!lines.length) return fail('Paste your measurements first: one per line, or copied from Excel. Or click Load example.');
+  const notes = [];
   const hasStrongSep = /[\t;]/.test(s);
-  const allDecimalComma = !hasStrongSep && lines.every((l) => /^[+\-−]?\d*,\d+(e[+-]?\d+)?$/i.test(l) || !/\d/.test(l));
-  const splitter = hasStrongSep || allDecimalComma ? /[\t; ]+/ : /[\t;, ]+/;
-  const dec = hasStrongSep || allDecimalComma ? ';' : ',';
-  if (!/\d/.test(lines[0])) lines = lines.slice(1);
-  const rows = []; let count = 0;
+  // Comma as a separator only when some value shows it: "1,2,3", "10.01,10.02", "10, 11".
+  const commaSep = !hasStrongSep && lines.some((l) => l.split(/[ ]+/).some((t) => t.length <= LIMITS.tokenChars && t.includes(',') && !NUM_COMMA.test(t)));
+  const splitter = commaSep ? /[\t;, ]+/ : /[\t; ]+/;
+  const dec = commaSep ? ',' : ';';
+  const isNum = (t) => t.length <= LIMITS.tokenChars && (NUM_DOT.test(t) || NUM_COMMA.test(t));
+  // Header: a token of line 1 that is not a number and does not start like one ("Subgroup", "x1", "Reading 1");
+  // a typo such as "10.0l" stays data and gets the error below.
+  if (lines[0].split(/[\t;, ]+/).some((t) => t !== '' && !isNum(t) && !/^[+\-−.,]?\d/.test(t))) lines = lines.slice(1);
+  if (!lines.length) return fail('Paste your measurements first: only a header line was found. Or click Load example.');
+  const rows = []; let count = 0; const commaToks = [];
   for (const line of lines) {
     const row = [];
     for (const tok of line.split(splitter)) {
@@ -85,14 +98,31 @@ export function parseData(text) {
         if (/^[+\-−]?\d*[.,]?\d+(e[+-]?\d+)?$/i.test(tok.replace(',', '.'))) return fail(`"${clip(tok)}" is out of range: values must be between -1e100 and 1e100.`);
         return fail(`"${clip(tok)}" is not a number. Paste only the measurement values (a header in the first line is fine).`);
       }
+      if (dec !== ',' && tok.includes(',')) commaToks.push(tok);
       row.push(v);
       if (++count > LIMITS.values) return fail(`Too many values: the limit is ${LIMITS.values.toLocaleString('en-US')} measurements.`);
     }
     if (row.length) rows.push(row);
   }
+  // One value per line expected, but commas split some lines: ask instead of guessing.
+  if (commaSep && !/[ .]/.test(lines.join('')) && rows.some((r) => r.length !== rows[0].length)) {
+    return fail(`We read ${count} values from ${rows.length} lines. Are the commas decimal separators (10,012 = 10.012)? Use a dot for decimals, or put one value per line.`);
+  }
+  if (commaToks.length && !s.includes('.') && commaToks.every((t) => /,\d{3}(e|$)/i.test(t))) {
+    notes.push(`Read "${clip(commaToks[0])}" as ${toNum(commaToks[0], ';')} (comma = decimal point). If your commas are thousands separators, remove them and paste again.`);
+  }
+  // Subgroup numbers from Excel: first column 1, 2, 3 ... while the other columns are not whole numbers.
+  if (rows.length >= 2 && rows.every((r) => r.length >= 2)) {
+    const first = rows.map((r) => r[0]);
+    const consecutive = (first[0] === 0 || first[0] === 1) && first.every((v, i) => Number.isInteger(v) && (i === 0 || v === first[i - 1] + 1));
+    if (consecutive && rows.some((r) => r.slice(1).some((v) => !Number.isInteger(v)))) {
+      for (const r of rows) r.shift();
+      notes.push('Ignored the first column (subgroup numbers).');
+    }
+  }
   const values = rows.flat();
   if (values.length < 2) return fail('At least 2 measurements are needed (30 or more for a meaningful capability study).');
-  return { ok: true, rows, values };
+  return { ok: true, rows, values, notes };
 }
 
 const numIn = (v) => {
@@ -205,7 +235,11 @@ export function analyze(text, form) {
   if (!(r.within.sigma > 0)) return fail('The within-subgroup variation is 0 (every subgroup or every consecutive pair is identical), so Cp and Cpk cannot be computed. Add more digits, or use the overall indices.');
   const chk = [r.mean, r.s, r.within.sigma, r.within.k, r.overall.k];
   if (!chk.every(Number.isFinite)) return fail('The values are too large or too spread out to analyze reliably. Check for typos, or rescale the measurements.');
-  const notes = [];
+  const notes = [...pd.notes];
+  if (st.lsl != null && st.usl != null) {
+    const w = st.usl - st.lsl;
+    if (pd.values.every((v) => v < st.lsl - w || v > st.usl + w)) notes.push('All measurements are far outside the specification limits: check the units or the separators (for example, 1,234 read as 1.234).');
+  }
   if (r.n < GUIDE.smallN) notes.push(`Only ${r.n} measurements: capability estimates are very uncertain below about 30 (see the confidence interval). 100 or more is common for a study.`);
   if (r.within.note) notes.push(r.within.note);
   if (st.lsl == null || st.usl == null) notes.push(`One-sided specification: only ${st.usl == null ? 'Cpl and Ppl' : 'Cpu and Ppu'} exist, so Cpk = ${st.usl == null ? 'Cpl' : 'Cpu'}, and Cp and Pp are not defined.`);

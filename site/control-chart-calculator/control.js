@@ -5,6 +5,14 @@
 //   I-MR:    CL +/- 3 MRbar / d2(2) (= 2.66 MRbar); MR chart UCL = D4(2) MRbar = 3.267 MRbar, LCL = 0.
 //   A2 = 3/(d2 sqrt n), D3 = max(0, 1 - 3 d3/d2), D4 = 1 + 3 d3/d2, A3 = 3/(c4 sqrt n),
 //   B3 = max(0, 1 - 3 sqrt(1 - c4^2)/c4), B4 = 1 + 3 sqrt(1 - c4^2)/c4.
+// Unequal subgroup sizes (e.g. 5, 4, 5 after a part was scrapped), as Minitab's "Methods and formulas" for the Xbar-R and
+// Xbar-S charts (Rbar and Sbar methods, the defaults) and SAS PROC SHEWHART SMETHOD=MVLUE (Burr 1969):
+//   X-bar CL = mean of all values; sigma = sum(f_i R_i/d2(n_i)) / sum(f_i), f_i = d2(n_i)^2 / d3(n_i)^2   (X-bar R)
+//                                   sigma = sum(h_i S_i/c4(n_i)) / sum(h_i), h_i = c4(n_i)^2 / (1 - c4(n_i)^2) (X-bar S)
+//   X-bar limits per subgroup: CL +/- 3 sigma / sqrt(n_i); zones for the run rules at sigma / sqrt(n_i).
+//   R chart: CL_i = d2(n_i) sigma, UCL_i = (d2 + 3 d3) sigma, LCL_i = max(0, (d2 - 3 d3) sigma).
+//   S chart: CL_i = c4(n_i) sigma, UCL_i/LCL_i = (c4 +/- 3 sqrt(1 - c4^2)) sigma, LCL floored at 0.
+//   With equal sizes these reduce exactly to the constant formulas above, and the equal-size code path is kept as is.
 // Run rules: Western Electric rules 1-4 (Western Electric Statistical Quality Control Handbook, 1956) on the X-bar or
 // Individuals chart, with zones of 1/3 of the distance CL-UCL; rule 1 only on the R, S and MR charts.
 import { formulaSafe } from '../calib.js';
@@ -47,7 +55,8 @@ export function parseData(text) {
  * 0-based indices, and byPoint: Map index -> [rule numbers].
  */
 export function westernElectric(x, cl, sigma, rules = [1, 2, 3, 4]) {
-  const z = x.map((v) => (v == null ? NaN : (v - cl) / sigma));
+  // sigma: one number, or one per point (unequal subgroup sizes: sigma / sqrt(n_i)).
+  const z = x.map((v, i) => (v == null ? NaN : (v - cl) / (Array.isArray(sigma) ? sigma[i] : sigma)));
   const out = { 1: [], 2: [], 3: [], 4: [] };
   const on = new Set(rules);
   const count = (from, to, pred) => { let c = 0; for (let j = from; j <= to; j++) if (pred(z[j])) c++; return c; };
@@ -87,10 +96,7 @@ export function compute(rows, { chart }) {
   }
   const sizes = rows.map((r) => r.length), n = sizes[0];
   if (rows.length < 2) return fail('At least 2 subgroups (rows) are needed. Untick "Each row is a subgroup" for an I-MR chart of single values.');
-  if (!sizes.every((m) => m === n)) {
-    const bad = sizes.findIndex((m) => m !== n);
-    return fail(`Every subgroup must have the same number of values: row 1 has ${n}, row ${bad + 1} has ${sizes[bad]}. Fix or remove that row.`);
-  }
+  if (!sizes.every((m) => m === n)) return computeUnequal(rows, sizes, chart);
   if (n < 2) return fail('Each row has only one value, so there are no subgroups. Untick "Each row is a subgroup" to get an I-MR chart.');
   if (n > LIMITS.subgroup) return fail(`Subgroups of 2 to ${LIMITS.subgroup} values are supported (here ${n}). For larger groups, split them or use X-bar S with smaller subgroups.`);
   const k = constants(n), means = rows.map(meanOf), cl = meanOf(means);
@@ -102,11 +108,43 @@ export function compute(rows, { chart }) {
   return finish({ chart, n, count: rows.length, k, sigma, top, bottom, values: rows.flat() });
 }
 
+/** Subgroups of different sizes: limits per subgroup (see the header). */
+function computeUnequal(rows, sizes, chart) {
+  const one = sizes.findIndex((m) => m < 2);
+  if (one >= 0) return fail(`Row ${one + 1} has only one value, and X-bar ${chart === 'xbar-s' ? 'S' : 'R'} needs at least 2 values per subgroup. Add the missing value, delete that row, or untick "Each row is a subgroup" for an I-MR chart.`);
+  const big = sizes.findIndex((m) => m > LIMITS.subgroup);
+  if (big >= 0) return fail(`Subgroups of 2 to ${LIMITS.subgroup} values are supported (row ${big + 1} has ${sizes[big]}). Split that row or use smaller subgroups.`);
+  const ks = sizes.map(constants), means = rows.map(meanOf), cl = meanOf(rows.flat());
+  const s = chart === 'xbar-s';
+  const disp = s ? rows.map(sdOf) : rows.map((r) => Math.max(...r) - Math.min(...r));
+  let num = 0, den = 0;
+  ks.forEach((k, i) => {
+    const w = s ? k.c4 ** 2 / (1 - k.c4 ** 2) : k.d2 ** 2 / k.d3 ** 2;
+    num += w * disp[i] / (s ? k.c4 : k.d2); den += w;
+  });
+  const sigma = num / den;
+  const zone = sizes.map((m) => sigma / Math.sqrt(m));
+  const lim = ks.map((k) => {
+    const c = s ? k.c4 : k.d2, e = s ? Math.sqrt(1 - k.c4 ** 2) : k.d3;
+    return { cl: c * sigma, ucl: (c + 3 * e) * sigma, lcl: Math.max(0, (c - 3 * e) * sigma) };
+  });
+  // Scalars (summary, verdict, CSV header) at the most common size; ties go to the larger size.
+  const count = new Map(); for (const m of sizes) count.set(m, (count.get(m) || 0) + 1);
+  const n = [...count.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  const k = constants(n), at = sizes.indexOf(n);
+  const top = { name: 'X-bar (subgroup means)', short: 'X̄', points: means, cl, ucl: cl + 3 * zone[at], lcl: cl - 3 * zone[at],
+    clAt: sizes.map(() => cl), uclAt: zone.map((z) => cl + 3 * z), lclAt: zone.map((z) => cl - 3 * z), zoneAt: zone };
+  const bottom = { name: s ? 'S (subgroup standard deviations)' : 'R (subgroup ranges)', short: s ? 'S' : 'R', points: disp,
+    cl: lim[at].cl, ucl: lim[at].ucl, lcl: lim[at].lcl, clAt: lim.map((l) => l.cl), uclAt: lim.map((l) => l.ucl), lclAt: lim.map((l) => l.lcl) };
+  return finish({ chart, n, sizes, vary: true, count: rows.length, k, sigma, top, bottom, values: rows.flat() });
+}
+
 function finish(r) {
   const t = r.top, b = r.bottom;
-  t.rules = westernElectric(t.points, t.cl, (t.ucl - t.cl) / 3);
+  t.rules = westernElectric(t.points, t.cl, t.zoneAt || (t.ucl - t.cl) / 3);
   // Rule 1 only on the dispersion chart: its distribution is skewed, so the zone rules do not apply.
-  const b1 = []; b.points.forEach((v, i) => { if (v != null && (v > b.ucl || (b.lcl > 0 && v < b.lcl))) b1.push(i); });
+  const bu = (i) => (b.uclAt ? b.uclAt[i] : b.ucl), bl = (i) => (b.lclAt ? b.lclAt[i] : b.lcl);
+  const b1 = []; b.points.forEach((v, i) => { if (v != null && (v > bu(i) || (bl(i) > 0 && v < bl(i)))) b1.push(i); });
   b.rules = { 1: b1, 2: [], 3: [], 4: [], byPoint: new Map(b1.map((i) => [i, [1]])) };
   r.flagged = new Set([...t.rules.byPoint.keys(), ...b.rules.byPoint.keys()]).size;
   return { ok: true, ...r };
@@ -126,12 +164,14 @@ export function analyze(text, form) {
   if (!r.ok) return r;
   if (!(r.sigma > 0)) return fail(st.chart === 'imr' ? 'Every consecutive pair of values is identical (average moving range 0), so control limits cannot be computed. Add more digits or use a gage with finer resolution.' : 'Every subgroup has zero spread (all values inside each row are identical), so control limits cannot be computed. Add more digits or use a gage with finer resolution.');
   if (![r.top.cl, r.top.ucl, r.top.lcl, r.bottom.ucl, r.sigma].every(Number.isFinite)) return fail('The values are too large or too spread out to analyze reliably. Check for typos, or rescale the measurements.');
-  const notes = [];
+  const notes = [...(pd.notes || [])];
   if (single) notes.push('Each row has one value, so this is an I-MR chart (individuals and moving range). For X-bar R or X-bar S, put one subgroup per row, for example 5 values separated by spaces or TABs.');
   if (st.chart === 'imr' && r.count < GUIDE.individuals) notes.push(`Only ${r.count} values: limits from fewer than about 20 to 25 points are rough. Treat them as trial limits and recompute when you have more data.`);
   if (st.chart !== 'imr' && r.count < GUIDE.subgroups) notes.push(`Only ${r.count} subgroups: the AIAG SPC manual suggests 25 or more subgroups (100+ values) for initial limits. Treat these as trial limits.`);
-  if (st.chart === 'xbar-r' && r.n > 10) notes.push(`Subgroups of ${r.n}: with more than about 10 values per subgroup the X-bar S chart is usually preferred, because the range wastes information.`);
-  if (st.chart === 'xbar-r' && r.k.D3 === 0) notes.push(`With subgroups of ${r.n} the lower range limit is 0 (D3 = 0), so a low range never flags.`);
+  if (r.vary) notes.push(`Subgroups have different sizes: limits vary per subgroup. Sizes ${Math.min(...r.sizes)} to ${Math.max(...r.sizes)}; sigma is the weighted average of each subgroup's ${st.chart === 'xbar-s' ? 'S / c4' : 'R / d2'}, as Minitab does.`);
+  const nMax = r.vary ? Math.max(...r.sizes) : r.n;
+  if (st.chart === 'xbar-r' && nMax > 10) notes.push(`Subgroups of ${r.vary ? 'up to ' : ''}${nMax}: with more than about 10 values per subgroup the X-bar S chart is usually preferred, because the range wastes information.`);
+  if (st.chart === 'xbar-r' && constants(nMax).D3 === 0) notes.push(`With subgroups of ${r.vary ? 'up to ' : ''}${nMax} the lower range limit is 0 (D3 = 0), so a low range never flags.`);
   r.settings = st; r.notes = notes; r.dp = decimalsFor(text);
   return r;
 }
@@ -204,14 +244,17 @@ export function resultsCSV(r, sep = ',') {
     : [['d2', num(k.d2)], ['d3', num(k.d3)], ['A2', num(k.A2)], ['D3', num(k.D3)], ['D4', num(k.D4)]];
   const rows = [
     ['Control Chart (Jarbas Labs)', CHART_NAME[r.chart]],
-    [r.chart === 'imr' ? 'Values' : 'Subgroups', r.count], ['Subgroup size', r.n], ...cst,
+    [r.chart === 'imr' ? 'Values' : 'Subgroups', r.count], r.vary ? ['Subgroup size', `varies (${Math.min(...r.sizes)} to ${Math.max(...r.sizes)}); limits below are for n = ${r.n}, per-subgroup limits in the table`] : ['Subgroup size', r.n], ...cst,
     ['Estimated sigma (within)', num(r.sigma)],
     [`${t.short} chart CL`, num(t.cl)], [`${t.short} chart UCL`, num(t.ucl)], [`${t.short} chart LCL`, num(t.lcl)],
     [`${b.short} chart CL`, num(b.cl)], [`${b.short} chart UCL`, num(b.ucl)], [`${b.short} chart LCL`, num(b.lcl)],
     ['Rules', 'Western Electric 1-4 on the ' + t.short + ' chart; rule 1 on the ' + b.short + ' chart'],
     ['Verdict', verdictText(r).head], ['', ''],
-    [r.chart === 'imr' ? 'Value no.' : 'Subgroup', t.short, b.short, `${t.short} rules broken`, `${b.short} rules broken`],
-    ...t.points.map((v, i) => [i + 1, num(v), num(b.points[i]), (t.rules.byPoint.get(i) || []).join(' '), (b.rules.byPoint.get(i) || []).join(' ')]),
+    ...(r.vary
+      ? [['Subgroup', 'n', t.short, `${t.short} LCL`, `${t.short} UCL`, b.short, `${b.short} CL`, `${b.short} LCL`, `${b.short} UCL`, `${t.short} rules broken`, `${b.short} rules broken`],
+        ...t.points.map((v, i) => [i + 1, r.sizes[i], num(v), num(t.lclAt[i]), num(t.uclAt[i]), num(b.points[i]), num(b.clAt[i]), num(b.lclAt[i]), num(b.uclAt[i]), (t.rules.byPoint.get(i) || []).join(' '), (b.rules.byPoint.get(i) || []).join(' ')])]
+      : [[r.chart === 'imr' ? 'Value no.' : 'Subgroup', t.short, b.short, `${t.short} rules broken`, `${b.short} rules broken`],
+        ...t.points.map((v, i) => [i + 1, num(v), num(b.points[i]), (t.rules.byPoint.get(i) || []).join(' '), (b.rules.byPoint.get(i) || []).join(' ')])]),
   ];
   return rows.map((row) => row.map(q).join(sep)).join('\r\n') + '\r\n';
 }

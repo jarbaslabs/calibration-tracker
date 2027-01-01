@@ -187,12 +187,12 @@
       <div id="chart-row" class="calc-grid">
         <label>Chart type
           <select id="chart">
-            <option value="xbar-r">X-bar R (subgroups of 2 to 10)</option>
-            <option value="xbar-s">X-bar S (subgroups over 10)</option>
+            <option value="xbar-r">X-bar R (usual, subgroups up to 10)</option>
+            <option value="xbar-s">X-bar S (usual, subgroups over 10)</option>
           </select>
         </label>
       </div>
-      <p class="small">A single column of values always gives an I-MR chart. All subgroups must have the same size (2 to 25).</p>
+      <p class="small">A single column of values always gives an I-MR chart. Subgroups can have 2 to 25 values; if sizes differ (a part was scrapped), the limits step per subgroup.</p>
       <div class="btns">
         <button type="submit" class="primary">Calculate</button>
         <button type="button" id="csv" hidden>Download CSV</button>
@@ -244,7 +244,7 @@
         </tbody>
       </table>
     </div>
-    <p>These follow the AIAG Statistical Process Control reference manual and Montgomery's Introduction to Statistical Quality Control. Minitab uses S̄ / c4 for X-bar S by default, as here; if you switch it to the pooled standard deviation its limits differ slightly. This page does not claim compliance with any standard or customer manual.</p>
+    <p>These follow the AIAG Statistical Process Control reference manual and Montgomery's Introduction to Statistical Quality Control. Minitab uses S̄ / c4 for X-bar S by default, as here; if you switch it to the pooled standard deviation its limits differ slightly. If subgroups have different sizes (for example 5, 4, 5 because a part was scrapped), the limits vary per subgroup as in Minitab: X-bar limits X̿ ± 3σ/√n<sub>i</sub>, R or S limits from d2, d3 or c4 of each subgroup's own n, and σ from the weighted average of R<sub>i</sub>/d2(n<sub>i</sub>) or S<sub>i</sub>/c4(n<sub>i</sub>). This page does not claim compliance with any standard or customer manual.</p>
 
     <h2 id="faq-h">FAQ</h2>
     <details><summary>What is an X-bar R chart?</summary><p>An X-bar R chart is a pair of control charts for data collected in small subgroups, for example 5 parts measured every hour. The X-bar chart plots the subgroup means and shows whether the process center moves; the R chart plots the subgroup ranges (max − min) and shows whether the spread changes. Use it for subgroups of 2 to about 10.</p></details>
