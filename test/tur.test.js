@@ -182,7 +182,7 @@ test('page: keyword in title/H1/URL, JSON-LD, 6 FAQ visible, analytics, no HTML 
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   assert.match(html, /<title>Test Uncertainty Ratio \(TUR\) &amp; TAR Calculator/);
   assert.match(html, /<h1>Test Uncertainty Ratio \(TUR\) &amp; TAR Calculator<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/tur-calculator\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/tur-calculator\/">/);
   assert.ok(!/\son[a-z]+=/i.test(html), 'no inline handlers');
   assert.ok(!/<script(?![^>]*application\/ld\+json)(?![^>]*\bsrc=)[^>]*>/.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no inline scripts');
   assert.match(html, /cloudflareinsights/);

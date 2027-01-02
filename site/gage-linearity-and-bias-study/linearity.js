@@ -229,7 +229,7 @@ export function resultsCSV(r, sep = ',') {
   const num = (v) => (v == null || !Number.isFinite(v) ? '' : String(Number(v.toPrecision(10))));
   const v = verdictText(r);
   const rows = [
-    ['Gage Linearity and Bias Study (Jarbas Labs)', '', '', '', '', '', '', ''],
+    ['Gage Linearity and Bias Study (Factota)', '', '', '', '', '', '', ''],
     ['Process variation', num(r.processVariation)], ['Bias test method', METHODS[r.method]], ['n (measurements)', r.n], ['Reference values', r.g],
     ['Slope', num(r.slope), 'SE', num(r.seSlope), 'p', num(r.pSlope)],
     ['Constant', num(r.constant), 'SE', num(r.seConst), 'p', num(r.pConst)],

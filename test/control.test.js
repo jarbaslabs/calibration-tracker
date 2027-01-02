@@ -130,7 +130,7 @@ test('page: SEO, schema, analytics placeholder, no HTML sinks, links both ways',
   const js = readFileSync(new URL('page.js', dir), 'utf8');
   assert.match(html, /<title>Control Chart Calculator[^<]*X-bar R/);
   assert.match(html, /<h1>Control Chart Calculator \(X-bar R, X-bar S, I-MR\)<\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/control-chart-calculator\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota\.dev\/calibration\/control-chart-calculator\/"/);
   assert.match(html, /"@type": "FAQPage"/); assert.match(html, /"@type": "WebApplication"/);
   assert.match(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

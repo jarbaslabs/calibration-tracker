@@ -118,7 +118,7 @@ test('page: keyword in title/H1/URL, JSON-LD, 6 FAQ visible, analytics, no HTML 
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   assert.match(html, /<title>Measurement Uncertainty Calculator \(Uncertainty Budget, GUM\)/);
   assert.match(html, /<h1>Measurement Uncertainty Calculator \(Uncertainty Budget\)<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/measurement-uncertainty-calculator\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/measurement-uncertainty-calculator\/">/);
   assert.ok(!/\son[a-z]+=/i.test(html), 'no inline handlers');
   assert.ok(!/\sstyle=/i.test(html), 'no style attributes');
   assert.ok(!/<script(?![^>]*application\/ld\+json)(?![^>]*\bsrc=)[^>]*>/.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no inline scripts');

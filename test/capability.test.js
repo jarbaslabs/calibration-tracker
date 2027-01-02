@@ -125,7 +125,7 @@ test('page: SEO, schema, analytics placeholder, no HTML sinks, links both ways',
   const js = readFileSync(new URL('page.js', dir), 'utf8');
   assert.match(html, /<title>[^<]*Cpk Calculator/);
   assert.match(html, /<h1>[^<]*Cpk Calculator/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/process-capability-calculator\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota\.dev\/calibration\/process-capability-calculator\/"/);
   assert.match(html, /"@type": "FAQPage"/); assert.match(html, /"@type": "WebApplication"/);
   assert.match(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
   assert.match(html, /href="\.\.\/gage-rr-calculator\/"/);

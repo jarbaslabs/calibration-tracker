@@ -351,7 +351,7 @@ export function resultsCSV(res, sep = ',') {
   const q = (v) => { const s = formulaSafe(v, sep); return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const line = (a) => a.map(q).join(sep);
   const out = [];
-  out.push(line(['Gage R&R Calculator (Jarbas Labs)', res.study.note]));
+  out.push(line(['Gage R&R Calculator (Factota)', res.study.note]));
   out.push(line(['Method', 'Source', 'Variance', '%Contribution', 'StdDev', `Study Var (${res.k}*SD)`, '%Study Var', '%Tolerance']));
   for (const r of res.rows) out.push(line(['ANOVA', r.source, f(r.variance), f2(r.contribution), f(r.sd), f(r.studyVar), f2(r.pctStudy), r.pctTol == null ? '' : f2(r.pctTol)]));
   out.push(line(['ANOVA', 'ndc', res.ndc]));
@@ -370,7 +370,7 @@ export function resultsCSV(res, sep = ',') {
 
 export function summaryText(res) {
   const s = [];
-  s.push('Gage R&R (ANOVA, crossed) - Jarbas Labs Gage R&R Calculator');
+  s.push('Gage R&R (ANOVA, crossed) - Factota Gage R&R Calculator');
   s.push(res.study.note);
   s.push(`Study variation = ${res.k} × SD${res.tolerance ? `; tolerance = ${res.tolerance}` : ''}.`);
   s.push('');

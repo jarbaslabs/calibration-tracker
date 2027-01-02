@@ -118,7 +118,7 @@ export function sheetXML(study = sampleStudy()) {
     const isStr = typeof v === 'string';
     put(Number(ref.replace(/^[A-Z]+/, '')), `<c r="${ref}"${s ? ` s="${s}"` : ''}${isStr ? ' t="str"' : ''}><f>${xml(fs[ref])}</f><v>${xml(v)}</v></c>`);
   };
-  put(1, inl('A1', 'Gage Linearity and Bias Study template (AIAG MSA / Minitab method) - Jarbas Labs', 7));
+  put(1, inl('A1', 'Gage Linearity and Bias Study template (AIAG MSA / Minitab method) - Factota', 7));
   put(2, inl('A2', 'Measure 5 or more reference parts across the gage range, 10+ times each. One measurement per row: type the reference and the measurement in the yellow cells, and list each reference once in G27:G36.', 8));
   put(3, inl('A3', 'Setting', 1)); put(3, inl('B3', 'Value', 1));
   put(3, inl('G3', 'Results', 1)); put(3, inl('H3', 'Value', 1)); put(3, inl('I3', 'What the formula does', 1));
@@ -144,7 +144,7 @@ export function sheetXML(study = sampleStudy()) {
     put(r, g ? num(`G${r}`, g.reference, 2) : `<c r="G${r}" s="2"/>`);
     for (const ref of Object.keys(refRow(r))) fcell(ref, KIND_STYLE[REF_KIND[ref[0]]]);
   }
-  put(LAST + 2, inl(`A${LAST + 2}`, 'Formulas as in Minitab\'s Gage Linearity and Bias Study help (bias tests: sample standard deviation method, an option in Minitab. Minitab\'s default range method, also the default of the online calculator, can give other p-values and conclusions: on the AIAG example the average bias is p 0.089 here and 0.040 with the range method). Free from jarbaslabs.dev/calibration/gage-linearity-and-bias-study/', 8));
+  put(LAST + 2, inl(`A${LAST + 2}`, 'Formulas as in Minitab\'s Gage Linearity and Bias Study help (bias tests: sample standard deviation method, an option in Minitab. Minitab\'s default range method, also the default of the online calculator, can give other p-values and conclusions: on the AIAG example the average bias is p 0.089 here and 0.040 with the range method). Free from factota.dev/calibration/gage-linearity-and-bias-study/', 8));
   const colIdx = (ref) => ref.match(/^[A-Z]+/)[0].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0);
   const sheetRows = [...rows.keys()].sort((a, b) => a - b).map((r) => {
     const cells = rows.get(r).sort((a, b) => colIdx(a.match(/r="([A-Z]+\d+)"/)[1]) - colIdx(b.match(/r="([A-Z]+\d+)"/)[1]));
@@ -211,7 +211,7 @@ export function linearityXLSX(study = sampleStudy()) {
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
     { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
-      '<dc:title>Gage Linearity and Bias Study template</dc:title><dc:creator>Jarbas Labs</dc:creator></cp:coreProperties>' },
+      '<dc:title>Gage Linearity and Bias Study template</dc:title><dc:creator>Factota</dc:creator></cp:coreProperties>' },
     { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       `<sheets><sheet name="${SHEET}" sheetId="1" r:id="rId1"/></sheets>` +
       `<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">${xml(PRINT_AREA)}</definedName></definedNames>` +

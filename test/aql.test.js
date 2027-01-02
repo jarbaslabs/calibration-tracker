@@ -150,7 +150,7 @@ test('page: SEO, schema, analytics placeholder, no HTML sinks, links both ways',
   const js = readFileSync(new URL('page.js', dir), 'utf8');
   assert.match(html, /<title>AQL Calculator[^<]*Sampling Plan/);
   assert.match(html, /<h1>AQL Calculator \(Sampling Plan, ANSI Z1\.4 \/ ISO 2859-1 tables\)<\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/aql-calculator\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota\.dev\/calibration\/aql-calculator\/"/);
   assert.match(html, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const faq = ld['@graph'].find((g) => g['@type'] === 'FAQPage').mainEntity;

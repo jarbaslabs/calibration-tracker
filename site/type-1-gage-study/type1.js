@@ -155,7 +155,7 @@ export function resultsCSV(r, sep = ',') {
   const num = (v) => (v == null || !Number.isFinite(v) ? '' : String(Number(v.toPrecision(10))));
   const st = r.settings, v = verdictText(r);
   const rows = [
-    ['Type 1 Gage Study (Jarbas Labs)', ''],
+    ['Type 1 Gage Study (Factota)', ''],
     ['Reference value', num(st.reference)], ['Tolerance', num(st.tolerance)], ['K (% of tolerance)', num(st.K)], ['L (study variation multiplier)', num(st.L)],
     ['Resolution', st.resolution == null ? '' : num(st.resolution)],
     ['n', r.n], ['Mean', num(r.mean)], ['Standard deviation (s)', num(r.s)], ['Study variation (L x s)', num(r.sv)], ['Bias', num(r.bias)],

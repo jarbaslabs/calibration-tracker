@@ -157,7 +157,7 @@ test('page: keyword in title/H1, JSON-LD parses, no inline handlers, sitemap and
   const html = readFileSync(new URL('gage-rr-calculator/index.html', site), 'utf8');
   assert.match(html, /<title>Gage R&amp;R Calculator/);
   assert.match(html, /<h1>Gage R&amp;R Calculator/);
-  assert.match(html, /https:\/\/jarbaslabs\.dev\/calibration\/gage-rr-calculator\//);
+  assert.match(html, /https:\/\/factota\.dev\/calibration\/gage-rr-calculator\//);
   assert.ok(!/\son[a-z]+=/i.test(html), 'no inline handlers');
   assert.match(html, /cloudflareinsights/);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);

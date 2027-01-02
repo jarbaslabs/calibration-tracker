@@ -115,7 +115,7 @@ test('100k-character input is clipped and stays fast', () => {
 test('page: keyword in title/H1, canonical, schema, fixed footer, no accreditation claims', () => {
   assert.match(html, /<title>Calibration Certificate Template \(free, printable\)/);
   assert.match(html, /<h1>Calibration Certificate Template \(free, printable\)<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/certificate-template\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/certificate-template\/">/);
   for (const t of ['"WebApplication"', '"FAQPage"']) assert.ok(html.includes(t), t);
   JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.match(html, /<p class="cert-footer" id="cert-footer">Internal calibration record\. Not an accredited calibration certificate\.<\/p>/);

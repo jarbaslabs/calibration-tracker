@@ -272,7 +272,7 @@ export function resultsCSV(res, sep = ',') {
   // Pure numbers (kappa, z can be negative) leave as numbers: an ' before them makes Excel read text (cético 31/12).
   const q = (v) => { const s = /^-?\d+(\.\d+)?$/.test(String(v ?? '')) ? String(v) : formulaSafe(v, sep); return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const line = (a) => a.map(q).join(sep);
-  const out = [line(['Attribute Agreement Analysis (Jarbas Labs)', res.study.note])];
+  const out = [line(['Attribute Agreement Analysis (Factota)', res.study.note])];
   out.push(line(['Section', 'Appraiser', '# Inspected', '# Matched', 'Percent', '95% CI low', '95% CI high', 'Kappa', 'SE kappa', 'Z', 'P (vs > 0)']));
   const row = (sec, name, r) => out.push(line([sec, name, r.inspected, r.matched, f1(r.pct), f1(r.lo), f1(r.hi), f3(r.kappa.kappa), f3(r.kappa.se), f3(r.kappa.z), fp(r.kappa.p)]));
   for (const r of res.within ?? []) row('Within appraiser', r.appraiser, r);

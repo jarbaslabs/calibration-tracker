@@ -80,7 +80,7 @@ export function sheetXML(study = sampleStudy()) {
     const isStr = typeof v === 'string';
     put(Number(ref.replace(/^[A-Z]+/, '')), `<c r="${ref}"${s ? ` s="${s}"` : ''}${isStr ? ' t="str"' : ''}><f>${xml(fs[ref])}</f><v>${xml(v)}</v></c>`);
   };
-  put(1, inl('A1', 'Type 1 Gage Study template (Cg, Cgk, bias t-test) - Jarbas Labs', 7));
+  put(1, inl('A1', 'Type 1 Gage Study template (Cg, Cgk, bias t-test) - Factota', 7));
   put(2, inl('A2', 'Measure one reference part 25 to 50 times with the same gage and operator. Type the settings and the measurements in the yellow cells; everything else is a formula.', 8));
   put(3, inl('A3', 'Settings', 1)); put(3, inl('B3', 'Value', 1));
   put(3, inl('D3', 'Results', 1)); put(3, inl('E3', 'Value', 1)); put(3, inl('F3', 'What the formula does', 1));
@@ -100,7 +100,7 @@ export function sheetXML(study = sampleStudy()) {
     const r = Number(ref.slice(1));
     put(r, inl(`D${r}`, label, 3)); fcell(ref, KIND_STYLE[kind]); if (why) put(r, inl(`F${r}`, why, 8));
   }
-  put(62, inl('A62', 'Formulas as in Minitab\'s Type 1 Gage Study help (K = 20, L = 6 are common defaults; your customer or procedure may set others). Free from jarbaslabs.dev/calibration/type-1-gage-study/', 8));
+  put(62, inl('A62', 'Formulas as in Minitab\'s Type 1 Gage Study help (K = 20, L = 6 are common defaults; your customer or procedure may set others). Free from factota.dev/calibration/type-1-gage-study/', 8));
   const colIdx = (ref) => ref.match(/^[A-Z]+/)[0].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0);
   const sheetRows = [...rows.keys()].sort((a, b) => a - b).map((r) => {
     const cells = rows.get(r).sort((a, b) => colIdx(a.match(/r="([A-Z]+\d+)"/)[1]) - colIdx(b.match(/r="([A-Z]+\d+)"/)[1]));
@@ -167,7 +167,7 @@ export function type1XLSX(study = sampleStudy()) {
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
     { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
-      '<dc:title>Type 1 Gage Study template</dc:title><dc:creator>Jarbas Labs</dc:creator></cp:coreProperties>' },
+      '<dc:title>Type 1 Gage Study template</dc:title><dc:creator>Factota</dc:creator></cp:coreProperties>' },
     { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<sheets><sheet name="Type 1 Gage Study" sheetId="1" r:id="rId1"/></sheets>' +
       `<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">${xml(PRINT_AREA)}</definedName></definedNames>` +

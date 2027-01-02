@@ -45,8 +45,8 @@ test('markdown and text exports', () => {
   assert.ok(md.includes(`Progress: 1/${ITEMS.length}`));
   assert.equal((md.match(/^- \[x\]/gm) || []).length, 1);
   assert.equal((md.match(/^- \[ \]/gm) || []).length, ITEMS.length - 1);
-  assert.ok(md.includes('](https://jarbaslabs.dev/calibration/sticker-generator/)'));
-  assert.ok(md.includes('](https://jarbaslabs.dev/calibration/)'));
+  assert.ok(md.includes('](https://factota.dev/calibration/sticker-generator/)'));
+  assert.ok(md.includes('](https://factota.dev/calibration/)'));
   assert.ok(md.includes('not certification advice'));
   const txt = toText(s);
   assert.equal((txt.match(/^\[X\]/gm) || []).length, 1);
@@ -54,9 +54,9 @@ test('markdown and text exports', () => {
 });
 
 test('page: keyword title/H1, canonical, valid FAQ schema, links, analytics', () => {
-  assert.match(html, /<title>ISO 9001 Clause 7\.1\.5 Calibration Requirements: Checklist \| Jarbas Labs<\/title>/);
+  assert.match(html, /<title>ISO 9001 Clause 7\.1\.5 Calibration Requirements: Checklist \| Factota<\/title>/);
   assert.match(html, /<h1>ISO 9001 7\.1\.5 calibration checklist<\/h1>/);
-  assert.ok(html.includes('<link rel="canonical" href="https://jarbaslabs.dev/calibration/iso-9001-7-1-5/">'));
+  assert.ok(html.includes('<link rel="canonical" href="https://factota.dev/calibration/iso-9001-7-1-5/">'));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const faq = ld['@graph'].find((x) => x['@type'] === 'FAQPage');
   assert.ok(faq.mainEntity.length >= 5 && faq.mainEntity.length <= 7);
@@ -76,7 +76,7 @@ test('page: keyword title/H1, canonical, valid FAQ schema, links, analytics', ()
 test('linked from the other pages and in the sitemap', () => {
   for (const p of ['../site/index.html', '../site/due-date-calculator/index.html', '../site/sticker-generator/index.html', '../site/excel-due-date-formula/index.html', '../site/log-template/index.html'])
     assert.ok(/href="(\.\.\/)?iso-9001-7-1-5\/"/.test(readFileSync(new URL(p, import.meta.url), 'utf8')), p);
-  assert.ok(readFileSync(new URL('../site/sitemap-entry.xml', import.meta.url), 'utf8').includes('https://jarbaslabs.dev/calibration/iso-9001-7-1-5/'));
+  assert.ok(readFileSync(new URL('../site/sitemap-entry.xml', import.meta.url), 'utf8').includes('https://factota.dev/calibration/iso-9001-7-1-5/'));
 });
 
 test('no leaks: local paths or e-mail addresses', () => {

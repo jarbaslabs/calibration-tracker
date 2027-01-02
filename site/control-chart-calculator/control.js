@@ -243,7 +243,7 @@ export function resultsCSV(r, sep = ',') {
     : r.chart === 'xbar-s' ? [['c4', num(k.c4)], ['A3', num(k.A3)], ['B3', num(k.B3)], ['B4', num(k.B4)]]
     : [['d2', num(k.d2)], ['d3', num(k.d3)], ['A2', num(k.A2)], ['D3', num(k.D3)], ['D4', num(k.D4)]];
   const rows = [
-    ['Control Chart (Jarbas Labs)', CHART_NAME[r.chart]],
+    ['Control Chart (Factota)', CHART_NAME[r.chart]],
     [r.chart === 'imr' ? 'Values' : 'Subgroups', r.count], r.vary ? ['Subgroup size', `varies (${Math.min(...r.sizes)} to ${Math.max(...r.sizes)}); limits below are for n = ${r.n}, per-subgroup limits in the table`] : ['Subgroup size', r.n], ...cst,
     ['Estimated sigma (within)', num(r.sigma)],
     [`${t.short} chart CL`, num(t.cl)], [`${t.short} chart UCL`, num(t.ucl)], [`${t.short} chart LCL`, num(t.lcl)],

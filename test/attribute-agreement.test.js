@@ -91,7 +91,7 @@ test('CSV export is formula-safe', () => {
 test('page: keyword, canonical, schema, analytics placeholder, no innerHTML, linked from siblings', () => {
   assert.match(page, /<title>Attribute Agreement Analysis Calculator/);
   assert.match(page, /<h1>Attribute Agreement Analysis Calculator<\/h1>/);
-  assert.match(page, /rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/attribute-agreement-analysis\/"/);
+  assert.match(page, /rel="canonical" href="https:\/\/factota\.dev\/calibration\/attribute-agreement-analysis\/"/);
   assert.match(page, /"@type": "WebApplication"/); assert.match(page, /"@type": "FAQPage"/);
   assert.match(page, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
   const ld = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

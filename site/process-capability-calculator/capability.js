@@ -290,7 +290,7 @@ export function resultsCSV(r, sep = ',') {
   const num = (v) => (v == null || !Number.isFinite(v) ? '' : String(Number(v.toPrecision(10))));
   const st = r.settings, w = r.within, o = r.overall, v = verdictText(r);
   const rows = [
-    ['Process Capability (Jarbas Labs)', ''],
+    ['Process Capability (Factota)', ''],
     ['LSL', num(st.lsl)], ['USL', num(st.usl)], ['Target', num(st.target)],
     ['n', r.n], ['Subgroups', st.subgroups ? r.subgroupCount : 'individuals'], ['Mean', num(r.mean)],
     ['Overall standard deviation (n-1)', num(r.s)], ['Within standard deviation', num(w.sigma)], ['Within method', w.label],

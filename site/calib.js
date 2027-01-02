@@ -543,7 +543,7 @@ export function icsDate(due, today) {
  */
 export function toICS(list, now = new Date(), today = todayISO(now)) {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Factota//Calibration Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:Calibration due dates'];
   for (const i of list) {
     const due = nextDue(i);
@@ -556,7 +556,7 @@ export function toICS(list, now = new Date(), today = todayISO(now)) {
       i.description, i.location && `Location: ${i.location}`, i.owner && `Owner: ${i.owner}`,
       i.last && `Last calibration: ${i.last}`, i.interval && `Interval: ${intervalText(i.interval, i.unit)}`].filter(Boolean).join('\n');
     const title = `${at.overdue ? `OVERDUE calibration (was due ${due})` : 'Calibration due'}: ${i.id}${i.description ? ' ' + i.description : ''}`;
-    lines.push('BEGIN:VEVENT', `UID:${uidPart}-${at.overdue ? 'overdue' : start}@calibration.jarbaslabs.dev`, `DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT', `UID:${uidPart}-${at.overdue ? 'overdue' : start}@calibration.factota.dev`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
       `SUMMARY:${icsEscape(title)}`, `DESCRIPTION:${icsEscape(desc)}`, 'TRANSP:TRANSPARENT',
       'BEGIN:VALARM', 'ACTION:DISPLAY',

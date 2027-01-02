@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calibration Due Date Formula in Excel (EDATE + overdue color) | Jarbas Labs</title>
+<title>Calibration Due Date Formula in Excel (EDATE + overdue color) | Factota</title>
 <meta name="description" content="Copy-ready Excel formulas for calibration due dates: EDATE for months, days and weeks, OVERDUE / DUE SOON status, days left, and conditional formatting step by step. Works in Google Sheets too. Free example CSV.">
-<link rel="canonical" href="https://jarbaslabs.dev/calibration/excel-due-date-formula/">
+<link rel="canonical" href="https://factota.dev/calibration/excel-due-date-formula/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Excel formula for calibration due dates">
 <meta property="og:description" content="=EDATE(C2,D2) for the due date, an IF formula for OVERDUE / DUE SOON, and red/amber conditional formatting. Generate the formulas for your own columns.">
-<meta property="og:url" content="https://jarbaslabs.dev/calibration/excel-due-date-formula/">
+<meta property="og:url" content="https://factota.dev/calibration/excel-due-date-formula/">
 <meta name="theme-color" content="#0f3d3e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f3d3e%27/%3E%3Cpath d=%27M9 17l5 5 9-11%27 stroke=%27%23fff%27 stroke-width=%274%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../style.css">
@@ -31,7 +31,7 @@
     {
       "@type": "HowTo",
       "name": "Calculate calibration due dates in Excel and flag overdue instruments",
-      "url": "https://jarbaslabs.dev/calibration/excel-due-date-formula/",
+      "url": "https://factota.dev/calibration/excel-due-date-formula/",
       "description": "Use EDATE to add the calibration interval to the last calibration date, an IF formula to show OVERDUE or DUE SOON, and conditional formatting to color the rows.",
       "tool": [{ "@type": "HowToTool", "name": "Microsoft Excel or Google Sheets" }],
       "step": [
@@ -42,7 +42,7 @@
         { "@type": "HowToStep", "name": "Fill down", "text": "Select E2:G2 and drag the fill handle down to the last instrument." },
         { "@type": "HowToStep", "name": "Color overdue rows", "text": "Select the rows, choose Conditional Formatting, New Rule, Use a formula, enter =AND($E2<>\"\",$E2<TODAY()) and pick a red fill. Add a second rule =AND($E2<>\"\",$E2>=TODAY(),$E2-TODAY()<=30) with an amber fill. The $E2<>\"\" part keeps empty rows uncolored." }
       ],
-      "publisher": { "@type": "Organization", "name": "Jarbas Labs", "url": "https://jarbaslabs.dev/" }
+      "publisher": { "@type": "Organization", "name": "Factota", "url": "https://factota.dev/" }
     },
     {
       "@type": "FAQPage",
@@ -63,7 +63,7 @@
 <a class="skip" href="#tool">Skip to the formula generator</a>
 <header class="top">
   <div class="wrap">
-    <p class="brand"><a href="https://jarbaslabs.dev/">Jarbas Labs</a> / <a href="../">Calibration</a></p>
+    <p class="brand"><a href="https://factota.dev/">Factota</a> / <a href="../">Calibration</a></p>
     <h1>Excel formula for calibration due dates</h1>
     <p class="lead">The short answer: <code>=EDATE(C2,D2)</code> adds an interval in months to the last calibration date. Below, pick your columns and get every formula ready to paste, plus overdue colors. Works in Google Sheets too.</p>
   </div>
@@ -166,7 +166,7 @@
 </main>
 
 <footer class="wrap small">
-  <p>Excel calibration due date formulas by <a href="https://jarbaslabs.dev/">Jarbas Labs</a>. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>. Not affiliated with Microsoft, Google or ISO.</p>
+  <p>Excel calibration due date formulas by <a href="https://factota.dev/">Factota</a>. More: <a href="../">calibration tracker</a>, <a href="../due-date-calculator/">due date calculator</a>, <a href="../sticker-generator/">sticker generator</a>, <a href="../log-template/">calibration log template</a>, <a href="../iso-9001-7-1-5/">ISO 9001 7.1.5 checklist</a>, <a href="../schedule-template/">calibration schedule template</a>, <a href="../gagetrak-alternative/">GAGEtrak alternative</a>, <a href="../certificate-template/">calibration certificate template</a>, <a href="../interval-calculator/">calibration interval calculator</a>, <a href="../gage-rr-calculator/">Gage R&amp;R calculator</a>, <a href="../gage-rr-excel-template/">Gage R&amp;R Excel template</a>, <a href="../type-1-gage-study/">Type 1 gage study calculator</a>, <a href="../gage-linearity-and-bias-study/">gage linearity and bias study</a>. Not affiliated with Microsoft, Google or ISO.</p>
 </footer>
 
 <script type="module" src="page.js"></script>

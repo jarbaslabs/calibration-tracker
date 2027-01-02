@@ -134,7 +134,7 @@ export function sheetXML(study = sampleStudy()) {
     const isStr = typeof v === 'string';
     put(Number(ref.replace(/^[A-Z]+/, '')), `<c r="${ref}"${s ? ` s="${s}"` : ''}${isStr ? ' t="str"' : ''}><f>${xml(fs[ref])}</f><v>${xml(v)}</v></c>`);
   };
-  put(1, inl('A1', 'Gage R&R Excel template (Average & Range, AIAG crossed study) - Jarbas Labs', 7));
+  put(1, inl('A1', 'Gage R&R Excel template (Average & Range, AIAG crossed study) - Factota', 7));
   put(2, inl('A2', 'Type your measurements in the yellow cells: up to 10 parts x 3 operators x 3 trials. Leave unused part columns empty (2-10 parts). Everything else is a formula.', 8));
   put(4, inl('A4', 'Tolerance (USL - LSL), optional', 3)); put(4, num(TOL, study.tolerance ?? '', 2).replace('<v></v>', ''));
   put(5, inl('A5', 'Multiplier k (6 = AIAG 4th ed.)', 3)); put(5, num(KCELL, study.k ?? 6, 2));
@@ -175,7 +175,7 @@ export function sheetXML(study = sampleStudy()) {
   // Summary at the top (rows 3-5), so the answer is visible when the file opens.
   put(3, inl('H3', 'Summary (full results in rows 26-49)', 3));
   for (const [c, label, , st] of SUMMARY) { put(4, inl(`${c}4`, label, 1)); fcell(`${c}5`, st); }
-  put(51, inl('A51', 'Guidance from the AIAG MSA manual (4th ed.); your customer or quality manual may set other limits. Free from jarbaslabs.dev/calibration/gage-rr-excel-template/. Online calculator with ANOVA: jarbaslabs.dev/calibration/gage-rr-calculator/', 8));
+  put(51, inl('A51', 'Guidance from the AIAG MSA manual (4th ed.); your customer or quality manual may set other limits. Free from factota.dev/calibration/gage-rr-excel-template/. Online calculator with ANOVA: factota.dev/calibration/gage-rr-calculator/', 8));
   const colIdx = (ref) => ref.match(/^[A-Z]+/)[0].split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0);
   const sheetRows = [...rows.keys()].sort((a, b) => a - b).map((r) => {
     const cells = rows.get(r).sort((a, b) => colIdx(a.match(/r="([A-Z]+\d+)"/)[1]) - colIdx(b.match(/r="([A-Z]+\d+)"/)[1]));
@@ -244,7 +244,7 @@ export function gageXLSX(study = sampleStudy()) {
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
     { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
-      '<dc:title>Gage R&amp;R Excel template</dc:title><dc:creator>Jarbas Labs</dc:creator></cp:coreProperties>' },
+      '<dc:title>Gage R&amp;R Excel template</dc:title><dc:creator>Factota</dc:creator></cp:coreProperties>' },
     { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<sheets><sheet name="Gage R&amp;R" sheetId="1" r:id="rId1"/></sheets>' +
       `<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">${xml(PRINT_AREA)}</definedName></definedNames>` +

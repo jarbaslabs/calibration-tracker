@@ -258,7 +258,7 @@ export function resultsCSV(res, sep = ',') {
   const n = (v) => (v == null || !Number.isFinite(v) ? '' : String(Number(v.toPrecision(12))));
   const p = res.inputs;
   const rows = [
-    ['TUR & TAR Calculator (Jarbas Labs)', ''],
+    ['TUR & TAR Calculator (Factota)', ''],
     ['Units', p.units],
     ['Nominal', n(p.nominal)], ['Lower tolerance limit', n(p.lsl)], ['Upper tolerance limit', n(p.usl)],
     ['Uncertainty entered', n(p.uEntered)], ['Entered as', p.uMode === 'U' ? `expanded U, k = ${p.k}` : 'standard uncertainty u'],

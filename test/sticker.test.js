@@ -75,9 +75,9 @@ test('labelHTML escapes every user field', () => {
 
 test('page: title, H1, canonical, JSON-LD parses, no external scripts', () => {
   const html = readFileSync(new URL('../site/sticker-generator/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<title>Free Calibration Sticker &amp; Label Generator \(printable\) \| Jarbas Labs<\/title>/);
+  assert.match(html, /<title>Free Calibration Sticker &amp; Label Generator \(printable\) \| Factota<\/title>/);
   assert.match(html, /<h1>Calibration sticker generator<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/sticker-generator\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/sticker-generator\/">/);
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
   const live = html.replace(/<!--[\s\S]*?-->/g, '');
   assert.ok(!/<script[^>]+src="https?:/.test(live));

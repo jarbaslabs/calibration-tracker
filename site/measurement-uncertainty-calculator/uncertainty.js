@@ -141,7 +141,7 @@ export function resultsCSV(res, sep = ',') {
   const q = (v) => { const s = /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(String(v ?? '')) ? String(v) : formulaSafe(String(v ?? ''), sep); return /[",;\t\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const n = (v) => (v == null ? '' : v === Infinity ? 'infinite' : !Number.isFinite(v) ? '' : String(Number(v.toPrecision(12))));
   const rows = [
-    ['Measurement Uncertainty Calculator (Jarbas Labs)'],
+    ['Measurement Uncertainty Calculator (Factota)'],
     ['Units', res.units],
     [],
     ['Source', 'Type', 'Distribution', 'Value', 'Divisor', 'Standard uncertainty u', 'Sensitivity c', 'Contribution |c x u|', 'Degrees of freedom', 'Contribution %'],

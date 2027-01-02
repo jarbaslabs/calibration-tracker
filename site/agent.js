@@ -1,5 +1,5 @@
 // Agent door: open the tracker with a list already filled in, from a link like
-//   https://jarbaslabs.dev/calibration/#import=<CSV as base64url, UTF-8>
+//   https://factota.dev/calibration/#import=<CSV as base64url, UTF-8>
 // The fragment never reaches a server. Pure functions, no DOM: used by app.js and node:test.
 // The decoded CSV goes through the SAME path as pasted text (parseCSV -> mapping preview -> importRows on click),
 // so it gets the same formula, clip and escape protections, and nothing is saved until the user clicks Import.
@@ -19,7 +19,7 @@ export function encodeImport(csv) {
 }
 
 /** The full link for a CSV. */
-export const importLink = (csv, base = 'https://jarbaslabs.dev/calibration/') => `${base}#import=${encodeImport(csv)}`;
+export const importLink = (csv, base = 'https://factota.dev/calibration/') => `${base}#import=${encodeImport(csv)}`;
 
 /** The raw value of import= in a location.hash ("#import=..." or "#a=1&import=..."), or null if absent. */
 export function importParam(hash) {

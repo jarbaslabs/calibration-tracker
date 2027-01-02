@@ -83,7 +83,7 @@ test('page: keyword in title/H1/URL, schema, analytics, trademark line, tracker 
   const html = readFileSync(new URL('../site/gagetrak-alternative/index.html', import.meta.url), 'utf8');
   assert.match(html, /<title>Free GAGEtrak Alternative \(no install, no signup\)/);
   assert.match(html, /<h1>Free GAGEtrak alternative/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs.dev\/calibration\/gagetrak-alternative\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota.dev\/calibration\/gagetrak-alternative\/"/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const types = ld['@graph'].map((g) => g['@type']);
   assert.deepEqual(types.sort(), ['FAQPage', 'WebApplication']);

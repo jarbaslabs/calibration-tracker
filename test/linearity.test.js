@@ -245,7 +245,7 @@ test('page: keyword in title/H1/URL, example first, JSON-LD, analytics, no inner
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   assert.match(html, /<title>Gage Linearity and Bias Study Calculator/);
   assert.match(html, /<h1>Gage Linearity and Bias Study Calculator<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/gage-linearity-and-bias-study\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/gage-linearity-and-bias-study\/">/);
   assert.match(html, /href="gage-linearity-and-bias-study-template\.xlsx" download/);
   assert.ok(html.indexOf('id="ex"') < html.indexOf('id="data"'), 'example button first');
   assert.ok(!/\son[a-z]+=/i.test(html), 'no inline handlers');

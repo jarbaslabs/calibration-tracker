@@ -195,7 +195,7 @@ export function logXLSX(opts = {}) {
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
     { name: 'docProps/core.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">' +
-      '<dc:title>Calibration log template</dc:title><dc:creator>Jarbas Labs</dc:creator></cp:coreProperties>' },
+      '<dc:title>Calibration log template</dc:title><dc:creator>Factota</dc:creator></cp:coreProperties>' },
     { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<sheets><sheet name="Calibration log" sheetId="1" r:id="rId1"/></sheets>' +
       `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Calibration log'!$A$1:$L$${lastRow}</definedName></definedNames>` +

@@ -156,7 +156,7 @@ test('page: keyword, canonical, schema, notice, no inline handlers or innerHTML,
   const pageJs = readFileSync(new URL('interval-calculator/page.js', site), 'utf8');
   assert.match(html, /<title>Calibration Interval Calculator/);
   assert.match(html, /<h1>Calibration interval calculator<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/interval-calculator\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/interval-calculator\/">/);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const types = ld['@graph'].map((g) => g['@type']);
   assert.deepEqual(types, ['WebApplication', 'FAQPage']);

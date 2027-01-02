@@ -229,7 +229,7 @@ test('page: keyword in title/H1/URL, example above the paste box, JSON-LD, analy
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   assert.match(html, /<title>Type 1 Gage Study Calculator/);
   assert.match(html, /<h1>Type 1 Gage Study Calculator<\/h1>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/jarbaslabs\.dev\/calibration\/type-1-gage-study\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/factota\.dev\/calibration\/type-1-gage-study\/">/);
   assert.match(html, /Excel template/);
   assert.match(html, /href="type-1-gage-study-template\.xlsx" download/);
   assert.ok(html.indexOf('id="ex"') < html.indexOf('id="ref"') && html.indexOf('id="ex"') < html.indexOf('id="data"'), 'example button first');

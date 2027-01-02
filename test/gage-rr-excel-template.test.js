@@ -149,7 +149,7 @@ test('page: keyword in title/H1/URL, download link, JSON-LD, analytics, links, s
   const html = readFileSync(new URL('gage-rr-excel-template/index.html', site), 'utf8');
   assert.match(html, /<title>Gage R&amp;R Excel Template/);
   assert.match(html, /<h1>Gage R&amp;R Excel Template/);
-  assert.match(html, /https:\/\/jarbaslabs\.dev\/calibration\/gage-rr-excel-template\//);
+  assert.match(html, /https:\/\/factota\.dev\/calibration\/gage-rr-excel-template\//);
   assert.match(html, /href="gage-rr-excel-template\.xlsx" download/);
   assert.match(html, /href="\.\.\/gage-rr-calculator\/"/);
   assert.match(html, /href="\.\.\/"/);

@@ -73,7 +73,7 @@ export function groups() {
   return order.map((g) => ({ name: g, items: ITEMS.filter((it) => it.group === g) }));
 }
 
-const PAGE = 'https://jarbaslabs.dev/calibration/';
+const PAGE = 'https://factota.dev/calibration/';
 
 function absolute(href) {
   return href === '../' ? PAGE : PAGE + href.replace(/^\.\.\//, '');
@@ -89,7 +89,7 @@ export function toMarkdown(state, date = '') {
       lines.push(`- [${state[it.id] ? 'x' : ' '}] ${it.text} Evidence: ${it.evidence}. Tool: [${it.tool.label}](${absolute(it.tool.href)})`);
     lines.push('');
   }
-  lines.push('General guide by Jarbas Labs, not certification advice. ' + PAGE + 'iso-9001-7-1-5/');
+  lines.push('General guide by Factota, not certification advice. ' + PAGE + 'iso-9001-7-1-5/');
   return lines.join('\n') + '\n';
 }
 
@@ -102,6 +102,6 @@ export function toText(state, date = '') {
     for (const it of g.items) lines.push(`[${state[it.id] ? 'X' : ' '}] ${it.text}`, `    Evidence: ${it.evidence}`);
     lines.push('');
   }
-  lines.push('General guide by Jarbas Labs, not certification advice.');
+  lines.push('General guide by Factota, not certification advice.');
   return lines.join('\n') + '\n';
 }

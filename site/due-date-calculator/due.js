@@ -115,8 +115,8 @@ export function dueICS({ due, title = 'Calibration due', remindDays = 0, now = n
   if (overdue) title = `OVERDUE (was due ${due}): ${title}`;
   const start = day.replace(/-/g, '');
   const end = addInterval(day, 1, 'days').replace(/-/g, '');
-  const uid = `${start}-${title.replace(/[^A-Za-z0-9._-]/g, '_')}@calibration.jarbaslabs.dev`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Due Date Calculator//EN',
+  const uid = `${start}-${title.replace(/[^A-Za-z0-9._-]/g, '_')}@calibration.factota.dev`;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Factota//Calibration Due Date Calculator//EN',
     'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`, `SUMMARY:${icsEscape(title)}`, 'TRANSP:TRANSPARENT'];
   const r = Math.min(MAX_DAYS, Math.round(Number(remindDays) || 0));

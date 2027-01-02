@@ -56,13 +56,13 @@ test('too big -> error, checked before and after decoding', () => {
 });
 
 test('stripImport removes only import= from the fragment', () => {
-  assert.equal(stripImport('https://jarbaslabs.dev/calibration/#import=QUJD'), 'https://jarbaslabs.dev/calibration/');
+  assert.equal(stripImport('https://factota.dev/calibration/#import=QUJD'), 'https://factota.dev/calibration/');
   assert.equal(stripImport('https://x.dev/c/?a=1#faq&import=QUJD'), 'https://x.dev/c/?a=1#faq');
   assert.equal(stripImport('https://x.dev/c/'), 'https://x.dev/c/');
 });
 
 test('llms.txt example link decodes and imports 3 rows through the real importRows', () => {
-  const link = llms.match(/https:\/\/jarbaslabs\.dev\/calibration\/#import=[A-Za-z0-9_-]+/)[0];
+  const link = llms.match(/https:\/\/factota\.dev\/calibration\/#import=[A-Za-z0-9_-]+/)[0];
   const block = llms.match(/```\n([\s\S]*?)```/)[1];
   const { csv } = decodeImportHash(link.slice(link.indexOf('#')));
   assert.equal(csv, block);

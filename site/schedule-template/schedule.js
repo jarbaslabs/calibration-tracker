@@ -132,7 +132,7 @@ const compact = (iso) => iso.replace(/-/g, '');
  */
 export function scheduleICS(schedule, { remindDays = 7, now = new Date() } = {}) {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Jarbas Labs//Calibration Schedule//EN', 'CALSCALE:GREGORIAN',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Factota//Calibration Schedule//EN', 'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH', 'X-WR-CALNAME:Calibration schedule'];
   const seen = new Set();
   const remind = Math.min(36525, Math.max(0, Math.floor(Number(remindDays) || 0))); // 1e21 would print TRIGGER:-P1e+21D
@@ -145,7 +145,7 @@ export function scheduleICS(schedule, { remindDays = 7, now = new Date() } = {})
       it.last && `Last calibration: ${it.last}`, `Interval: ${intervalText(it)}`,
       overdueFlag && 'OVERDUE: tag it out of use until it is calibrated.',
       o.projected && 'Projected: assumes the overdue calibration is done today.'].filter(Boolean).join('\n');
-    lines.push('BEGIN:VEVENT', `UID:${uid}@calibration.jarbaslabs.dev`, `DTSTAMP:${stamp}`,
+    lines.push('BEGIN:VEVENT', `UID:${uid}@calibration.factota.dev`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${compact(addInterval(day, 1, 'days'))}`,
       `SUMMARY:${icsEscape(`${overdueFlag ? `OVERDUE calibration (was due ${o.due})` : 'Calibration due'}: ${it.id}${it.description ? ' ' + it.description : ''}`)}`,
       `DESCRIPTION:${icsEscape(desc)}`, 'TRANSP:TRANSPARENT');

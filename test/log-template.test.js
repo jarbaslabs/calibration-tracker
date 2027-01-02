@@ -89,7 +89,7 @@ test('page has keyword title/H1, canonical, FAQ schema, downloads and links', ()
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   assert.match(html, /<title>Free Calibration Log Template \(Excel \+ CSV, no email\)/);
   assert.match(html, /<h1>Free Calibration Log Template \(Excel \+ CSV, no email\)<\/h1>/);
-  assert.ok(html.includes('<link rel="canonical" href="https://jarbaslabs.dev/calibration/log-template/">'));
+  assert.ok(html.includes('<link rel="canonical" href="https://factota.dev/calibration/log-template/">'));
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   const faq = ld['@graph'].find((x) => x['@type'] === 'FAQPage');
   assert.ok(faq.mainEntity.length >= 5);
@@ -101,5 +101,5 @@ test('page has keyword title/H1, canonical, FAQ schema, downloads and links', ()
   assert.ok(!/<form/i.test(html), 'no form before download');
   for (const p of ['../site/index.html', '../site/due-date-calculator/index.html', '../site/sticker-generator/index.html', '../site/excel-due-date-formula/index.html'])
     assert.ok(/href="(\.\.\/)?log-template\/"/.test(readFileSync(new URL(p, import.meta.url), 'utf8')), p);
-  assert.ok(readFileSync(new URL('../site/sitemap-entry.xml', import.meta.url), 'utf8').includes('https://jarbaslabs.dev/calibration/log-template/'));
+  assert.ok(readFileSync(new URL('../site/sitemap-entry.xml', import.meta.url), 'utf8').includes('https://factota.dev/calibration/log-template/'));
 });

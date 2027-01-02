@@ -59,9 +59,9 @@ test('example CSV has live formulas with quoted commas', () => {
 
 test('page: keyword in title and H1, canonical, JSON-LD parses, no external scripts, links', () => {
   const html = readFileSync(new URL('../site/excel-due-date-formula/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<title>Calibration Due Date Formula in Excel \(EDATE \+ overdue color\) \| Jarbas Labs<\/title>/);
+  assert.match(html, /<title>Calibration Due Date Formula in Excel \(EDATE \+ overdue color\) \| Factota<\/title>/);
   assert.match(html, /<h1>Excel formula for calibration due dates<\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs.dev\/calibration\/excel-due-date-formula\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota.dev\/calibration\/excel-due-date-formula\/"/);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const types = ld.flatMap((x) => x['@graph'] || [x]).map((x) => x['@type']);
   assert.ok(types.includes('HowTo') && types.includes('FAQPage'));

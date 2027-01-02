@@ -120,7 +120,7 @@ test('.ics: CRLF, all-day DTSTART, unique stable UIDs, folded lines, escaping', 
   assert.match(unfolded, /^DTSTART;VALUE=DATE:20270115\r\nDTEND;VALUE=DATE:20270116$/m);
   const uids = [...unfolded.matchAll(/^UID:(.+)$/gm)].map((m) => m[1]);
   assert.equal(new Set(uids).size, uids.length);
-  assert.ok(uids.includes('CAL-1-20270115@calibration.jarbaslabs.dev'));
+  assert.ok(uids.includes('CAL-1-20270115@calibration.factota.dev'));
   assert.match(unfolded, /SUMMARY:Calibration due: CAL-1 Caliper\\; 150 mm\\, digital/);
   assert.match(unfolded, /SUMMARY:OVERDUE calibration \(was due 2025-07-01\): OLD/);
   // Overdue goes on today (2026-12-30), not on its past due date, and reminds that day.
@@ -139,9 +139,9 @@ test('.ics: CRLF, all-day DTSTART, unique stable UIDs, folded lines, escaping', 
 const html = readFileSync(new URL('../site/schedule-template/index.html', import.meta.url), 'utf8');
 
 test('page: title, H1, canonical, JSON-LD (WebApplication price 0 + FAQPage matching the visible FAQ)', () => {
-  assert.match(html, /<title>Calibration Schedule Template for Instruments \(Excel, free\) \| Jarbas Labs<\/title>/);
+  assert.match(html, /<title>Calibration Schedule Template for Instruments \(Excel, free\) \| Factota<\/title>/);
   assert.match(html, /<h1>Calibration schedule template<\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs.dev\/calibration\/schedule-template\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota.dev\/calibration\/schedule-template\/"/);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const nodes = ld.flatMap((x) => x['@graph'] || [x]);
   const app = nodes.find((x) => x['@type'] === 'WebApplication');
@@ -166,13 +166,13 @@ test('no leaks: no local paths, no e-mail addresses, no domains other than ours'
     assert.doesNotMatch(text, /\/Users\/|\/home\/|[A-Z]:\\\\/);
     assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
     const hosts = [...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase());
-    for (const h of hosts) assert.ok(h === 'jarbaslabs.dev' || h === 'schema.org' || h === 'static.cloudflareinsights.com' || h === 'www.w3.org', h); // w3.org: SVG favicon namespace only
+    for (const h of hosts) assert.ok(h === 'factota.dev' || h === 'schema.org' || h === 'static.cloudflareinsights.com' || h === 'www.w3.org', h); // w3.org: SVG favicon namespace only
   }
 });
 
 test('sitemap entry and footer links', () => {
   const sitemap = readFileSync(new URL('../site/sitemap-entry.xml', import.meta.url), 'utf8');
-  assert.match(sitemap, /<loc>https:\/\/jarbaslabs.dev\/calibration\/schedule-template\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/factota.dev\/calibration\/schedule-template\/<\/loc>/);
   for (const p of ['index.html', 'due-date-calculator/index.html', 'sticker-generator/index.html', 'excel-due-date-formula/index.html', 'log-template/index.html']) {
     const page = readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
     assert.match(page, /schedule-template\//, p);

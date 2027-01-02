@@ -89,9 +89,9 @@ test('ICS for a past due date goes on today, flagged OVERDUE', () => {
 
 test('page: keyword in title and H1, canonical, JSON-LD parses, no external scripts', () => {
   const html = readFileSync(new URL('../site/due-date-calculator/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<title>Calibration Due Date Calculator \(interval, month-end, grace\) \| Jarbas Labs<\/title>/);
+  assert.match(html, /<title>Calibration Due Date Calculator \(interval, month-end, grace\) \| Factota<\/title>/);
   assert.match(html, /<h1>Calibration due date calculator<\/h1>/);
-  assert.match(html, /rel="canonical" href="https:\/\/jarbaslabs.dev\/calibration\/due-date-calculator\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/factota.dev\/calibration\/due-date-calculator\/"/);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const types = ld.flatMap((x) => x['@graph'] || [x]).map((x) => x['@type']);
   assert.ok(types.includes('WebApplication') && types.includes('FAQPage'));
